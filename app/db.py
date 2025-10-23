@@ -3,7 +3,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 import os
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/postgres"
+    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/expresso"
 )
 
 engine = create_async_engine(DATABASE_URL, future=True)

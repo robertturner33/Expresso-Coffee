@@ -10,17 +10,51 @@ Files provided to help local development:
 Quickstart
 ----------
 
-1. Install Poetry (https://python-poetry.org/) and create the virtual environment via:
+1. Install Scoop
+
+Run the following lines one at a time in Powershell:
+
 
 ```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+winget install --id=Python.Python.3.11 -e
+```
+
+2. Use Scoop to install pipx
+
+Open a new git bash window and run:
+```bash
+scoop install pipx
+```
+
+and then:
+```bash
+pipx ensurepath
+```
+
+Once pipx is installed, close any bash windows and open a new one before trying to use it to install poetry.
+
+
+3. Install Poetry using pipx
+
+```bash
+pipx install poetry
+```
+4. Use Poetry to install the virtual environment for this project:
+
+For this one, make sure you open a bash to the project directory before you run the following:
+
+```bash
+poetry env use 3.11
 poetry install
 poetry shell
 ```
 
-2. Run a local Postgres instance on port 5432 (not provided in this repo). Example connection string used by the app:
+5. Run a local Postgres instance on port 5432 (not provided in this repo). Example connection string used by the app:
 
 ```
-postgresql+asyncpg://postgres:postgres@localhost:5432/postgres
+postgresql+asyncpg://postgres:postgres@localhost:5432/expresso
 ```
 
 Copy `.env.example` to `.env` and edit if you need to change `DATABASE_URL`. Then run the PowerShell helper to migrate and start the app:
