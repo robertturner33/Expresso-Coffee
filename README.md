@@ -48,38 +48,31 @@ For this one, make sure you open a bash to the project directory before you run 
 ```bash
 poetry env use 3.11
 poetry install
-poetry shell
+poetry env activate
 ```
 
-5. Run a local Postgres instance on port 5432 (not provided in this repo). Example connection string used by the app:
+5. Using PGAdmin, create a database named "expresso"
 
-```
-postgresql+asyncpg://postgres:postgres@localhost:5432/expresso
-```
+6. Create and run Alembic migrations:
 
-Copy `.env.example` to `.env` and edit if you need to change `DATABASE_URL`. Then run the PowerShell helper to migrate and start the app:
-
-```powershell
-.\scripts\run_dev.ps1
+```bash
+poetry run alembic upgrade head
 ```
 
-3. Set DATABASE_URL if you want a non-default DB. Default used by the app:
-
-```
-postgresql+asyncpg://postgres:postgres@localhost:5432/postgres
-```
-
-4. Create and run Alembic migrations:
-
-```powershell
-alembic upgrade head
-```
-
-5. Run the app with Uvicorn:
+7. Run the app with Uvicorn:
 
 ```powershell
 uvicorn app.main:app --reload
 ```
+
+8. Post a customer with Postman
+
+Address:  localhost:8000/customers
+Body:
+{
+    "name": "Bob Ross"
+}
+
 
 Endpoints
 ---------
