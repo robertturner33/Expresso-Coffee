@@ -2,14 +2,28 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from .models import Customer
+from decimal import Decimal
 
 
 class CustomerRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(self, name: str) -> Customer:
-        customer = Customer(name=name)
+    async def create(
+        self,
+        active: bool,
+        firstname: str,
+        lastname: str,
+        email: str,
+        lifetime_spent: Decimal,
+    ) -> Customer:
+        customer = Customer(
+            active=active,
+            firstname=firstname,
+            lastname=lastname,
+            email=email,
+            lifetime_spent=lifetime_spent,
+        )
         self.session.add(customer)
         try:
             await self.session.commit()
