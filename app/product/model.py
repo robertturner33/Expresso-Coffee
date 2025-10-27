@@ -1,5 +1,4 @@
-from typing import List
-from sqlalchemy import Boolean, ForeignKey, Integer, Float, Numeric, String, Text
+from sqlalchemy import Boolean, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import  Mapped, mapped_column
 
 from app.db import Base

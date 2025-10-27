@@ -1,4 +1,3 @@
-from http.client import HTTPException
 from sqlalchemy.orm import Session
 from app.purchase.model import Purchase
 
