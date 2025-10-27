@@ -1,5 +1,6 @@
-from sqlalchemy import Mapped, mapped_column, Integer, Float, String, DateTime, JSON, ForeignKey, List
-from sqlalchemy.orm import relationship
+from typing import List
+from sqlalchemy import Integer, Float, String, DateTime, JSON, ForeignKey
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 from datetime import datetime
 from purchase.schema import PurchaseProductItem
 from app.db import Base

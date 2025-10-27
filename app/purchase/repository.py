@@ -1,8 +1,7 @@
 from http.client import HTTPException
-from typing import Optional
+from sqlalchemy import insert
 from sqlalchemy.orm import Session
-from sqlalchemy import select
-from app.models import Purchase, Product
+from app.purchase.model import Purchase
 
 
 class PurchaseRepository:
@@ -10,7 +9,7 @@ class PurchaseRepository:
         self.session = session
 
     
-    def create(self, purchase: Purchase) -> Purchase:
+    def create_purchase(self, purchase: Purchase) -> Purchase:
         """
         Persist a Purchase SQLAlchemy object. This should be called inside a transaction block.
         """
@@ -21,5 +20,7 @@ class PurchaseRepository:
             self.session.refresh(purchase)
             return purchase
         except Exception:
-            raise HTTPException(status_code=400, detail=str("Item couldn't be found."))
-
+            raise HTTPException(status_code=400, detail=str("Purchase could not be created due to invalid data."))
+        
+    
+        
