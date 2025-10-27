@@ -1,7 +1,8 @@
 # app/repositories/ingredient_repository.py
 from sqlalchemy.orm import Session
-from ..models import Ingredient
-from ..schemas import IngredientCreate
+from app.domains.ingredients.models import Ingredient
+from app.domains.ingredients.schemas import IngredientCreate
+
 from typing import List, Optional
 
 class IngredientRepository:
