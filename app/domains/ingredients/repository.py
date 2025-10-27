@@ -1,26 +1,30 @@
-# app/repositories/ingredient_repository.py
-from sqlalchemy.orm import Session
+# app/domains/ingredients/repository.py
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 from app.domains.ingredients.models import Ingredient
 from app.domains.ingredients.schemas import IngredientCreate
-
 from typing import List, Optional
 
 class IngredientRepository:
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
 
-    def get_by_id(self, ingredient_id: int) -> Optional[Ingredient]:
-        return self.db.query(Ingredient).filter(Ingredient.id == ingredient_id).first()
+    async def get_by_id(self, ingredient_id: int) -> Optional[Ingredient]:
+        result = await self.db.execute(select(Ingredient).filter_by(id=ingredient_id))
+        return result.scalars().first()
 
-    def get_by_name(self, name: str) -> Optional[Ingredient]:
-        return self.db.query(Ingredient).filter(Ingredient.name == name).first()
+    async def get_by_name(self, name: str) -> Optional[Ingredient]:
+        result = await self.db.execute(select(Ingredient).filter_by(name=name))
+        return result.scalars().first()
 
-    def create(self, ingredient: IngredientCreate) -> Ingredient:
+
+    async def create(self, ingredient: IngredientCreate) -> Ingredient:
         db_ingredient = Ingredient(**ingredient.dict())
         self.db.add(db_ingredient)
-        self.db.commit()
-        self.db.refresh(db_ingredient)
+        await self.db.commit()
+        await self.db.refresh(db_ingredient)
         return db_ingredient
 
-    def list_all(self) -> List[Ingredient]:
-        return self.db.query(Ingredient).all()
+    async def list_all(self) -> List[Ingredient]:
+        result = await self.db.execute(select(Ingredient))
+        return result.scalars().all()

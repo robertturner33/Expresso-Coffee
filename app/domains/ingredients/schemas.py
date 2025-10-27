@@ -1,5 +1,5 @@
-from app.domains.ingredients.schemas import IngredientBase, IngredientCreate, IngredientRead
-from pydantic import BaseModel, Field
+# app/domains/ingredients/schemas.py
+from pydantic import BaseModel
 from typing import Optional
 
 class IngredientBase(BaseModel):
@@ -18,4 +18,3 @@ class IngredientRead(IngredientBase):
 
     class Config:
         orm_mode = True
-

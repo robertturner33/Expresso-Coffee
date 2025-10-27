@@ -1,19 +1,22 @@
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+# app/db.py
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-import os
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+asyncpg://postgres:baller45@localhost:5432/expresso"
+DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso"
+
+engine = create_async_engine(DATABASE_URL, echo=True)
+
+# Async session factory
+SessionLocal = sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False
 )
 
-engine = create_async_engine(DATABASE_URL, future=True)
-AsyncSessionLocal = sessionmaker(
-    bind=engine, class_=AsyncSession, expire_on_commit=False
-)
-
+# Base class for models
 Base = declarative_base()
 
-
-async def get_session() -> AsyncSession:
-    async with AsyncSessionLocal() as session:
+# Dependency for FastAPI
+async def get_db():
+    async with SessionLocal() as session:
         yield session
