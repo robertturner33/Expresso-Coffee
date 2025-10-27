@@ -1,16 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from Promo_code import schemas, models
-from Promo_code.db import get_session
-from Promo_code.repository import PromoRepository
+from .schemas import PromoCreate, Promobase
+from .repository import PromoRepository
+from .db import get_session
 
-router = APIRouter(
-    prefix="/promos",
-    tags=["Promos"]
-)
+router = APIRouter(prefix="/promos", tags=["promos"])
 
-@router.post("/", response_model=schemas.Promobase, status_code=status.HTTP_201_CREATED)
-async def create_promo(promo: schemas.PromoCreate, session: AsyncSession = Depends(get_session)):
+
+@router.post("/", response_model=Promobase, status_code=status.HTTP_201_CREATED)
+async def create_promo(
+    promo: PromoCreate, session: AsyncSession = Depends(get_session)
+):
     """
     Create a new promo code.
     """

@@ -2,17 +2,20 @@ from pydantic import BaseModel, Field
 from datetime import date
 
 
-class Promo(BaseModel):
+class PromoCreate(BaseModel):
     name: str
-    description:str
+    description: str
     type: str
     amount: float = Field(gt=0)
     start_date: date
     end_date: date
 
-class PromoCreate(Promo):
-    pass
 
-class Promobase(Promo):
+class Promobase(PromoCreate):
     id: int
-
+    name: str
+    description: str
+    type: str
+    amount: float = Field(gt=0)
+    start_date: date
+    end_date: date

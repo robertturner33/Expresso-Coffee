@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from Promo_code import models, schemas
+from .schemas import PromoCreate
 from .models import Promo
 
 
@@ -9,7 +9,7 @@ class PromoRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(self, promo: schemas.Promo) -> Promo:
+    async def create(self, promo: PromoCreate) -> Promo:
         new_promo = Promo(**promo.model_dump())
         self.session.add(new_promo)
         try:

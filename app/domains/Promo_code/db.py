@@ -3,7 +3,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 import os
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+asyncpg://postgres:baller45@localhost:5432/expresso"
+    "DATABASE_URL", "postgresql+asyncpg://postgres:Root@localhost:5432/expresso"
 )
 
 engine = create_async_engine(DATABASE_URL, future=True)
@@ -17,4 +17,3 @@ Base = declarative_base()
 async def get_session() -> AsyncSession:
     async with AsyncSessionLocal() as session:
         yield session
-
