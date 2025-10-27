@@ -5,7 +5,7 @@ from Promo_code import models, schemas
 from .models import Promo
 
 
-class CustomerRepository:
+class PromoRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
