@@ -1,24 +1,25 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from .models import Customer
+from Promo_code import models, schemas
+from .models import Promo
 
 
 class CustomerRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(self, name: str) -> Customer:
-        customer = Customer(name=name)
-        self.session.add(customer)
+    async def create(self, promo: schemas.Promo) -> Promo:
+        new_promo = Promo(**promo.model_dump())
+        self.session.add(new_promo)
         try:
             await self.session.commit()
-            await self.session.refresh(customer)
-            return customer
+            await self.session.refresh(new_promo)
+            return new_promo
         except IntegrityError:
             await self.session.rollback()
             raise
 
-    async def get_by_id(self, id: int) -> Customer | None:
-        result = await self.session.get(Customer, id)
+    async def get_by_id(self, id: int) -> Promo | None:
+        result = await self.session.get(Promo, id)
         return result

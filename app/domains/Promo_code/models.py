@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, DECIMAL, Date
 from .db import Base
 
 
-class Customer(Base):
+class Promo(Base):
     __tablename__ = "promos"
 
     id = Column(Integer, primary_key=True, index=True)
