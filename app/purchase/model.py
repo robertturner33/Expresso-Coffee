@@ -2,7 +2,6 @@ from typing import List
 from sqlalchemy import Integer, Float, String, DateTime, JSON, ForeignKey
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from datetime import datetime
-from purchase.schema import PurchaseProductItem
 from app.db import Base
 
 
@@ -14,8 +13,8 @@ class Purchase(Base):
     promo_code_id: Mapped[int] = mapped_column(Integer, ForeignKey("promo_code.id"), nullable=True)
     purchase_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     purchase_total: Mapped[float] = mapped_column(Float, nullable=False)
-    products: Mapped[List[PurchaseProductItem]] = mapped_column(JSON, nullable=False)
-    payment_method: Mapped[str] = mapped_column(String(50), nullable=False)
+    products: Mapped[List[product.id]] = mapped_column(JSON, nullable=False)
+    payment_method: Mapped [List] = mapped_column(String(50), nullable=False)
 
     
     customer = relationship("Customer", back_populates="purchases", lazy="joined")
