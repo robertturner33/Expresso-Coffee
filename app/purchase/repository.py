@@ -12,14 +12,12 @@ class PurchaseRepository:
         """
         Persist a Purchase SQLAlchemy object. This should be called inside a transaction block.
         """
-        try:
-            with self.session.begin():
-                self.session.add(purchase)
-                self.session.flush()
-            self.session.refresh(purchase)
-            return purchase
-        except Exception:
-            raise HTTPException(status_code=400, detail=str("Purchase could not be created due to invalid data."))
+        with self.session.begin():
+            self.session.add(purchase)
+            self.session.flush()
+        self.session.refresh(purchase)
+        return purchase
+        
         
     
         
