@@ -1,4 +1,4 @@
-app/schemas.py
+from app.domains.ingredients.schemas import IngredientBase, IngredientCreate, IngredientRead
 from pydantic import BaseModel, Field
 from typing import Optional
 

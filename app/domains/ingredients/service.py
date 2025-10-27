@@ -1,8 +1,8 @@
 # app/services/ingredient_service.py
 from sqlalchemy.orm import Session
-from ..repositories.ingredient_repository import IngredientRepository
-from ..schemas import IngredientCreate
-from ..models import Ingredient
+from app.domains.ingredients.repository import IngredientRepository
+from app.domains.ingredients.schemas import IngredientCreate
+from app.domains.ingredients.models import Ingredient
 from typing import List
 
 class IngredientService:
