@@ -7,4 +7,10 @@ class CustomerService:
         self.repo = repo
 
     async def create_customer(self, payload: CustomerCreate):
-        return await self.repo.create(name=payload.name)
+        return await self.repo.create(
+            active=payload.active,
+            firstname=payload.firstname,
+            lastname=payload.lastname,
+            email=payload.email,
+            lifetime_spent=payload.lifetime_spent,
+        )

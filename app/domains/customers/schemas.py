@@ -2,12 +2,19 @@ from pydantic import BaseModel
 
 
 class CustomerCreate(BaseModel):
-    name: str
+    active: bool
+    firstname: str
+    lastname: str
+    email: str
+    lifetime_spent: float
 
 
 class CustomerRead(BaseModel):
     id: int
-    name: str
+    firstname: str
+    lastname: str
+    email: str
+    lifetime_spent: float
 
     class Config:
         orm_mode = True
