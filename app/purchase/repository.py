@@ -1,5 +1,4 @@
 from http.client import HTTPException
-from sqlalchemy import insert
 from sqlalchemy.orm import Session
 from app.purchase.model import Purchase
 
