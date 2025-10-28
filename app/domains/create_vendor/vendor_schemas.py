@@ -47,7 +47,7 @@ class VendorCreate(BaseModel):
 class VendorRead(BaseModel):
     id: int
     companyname: str
-    address: List[AddressRead]
-    contact: List[ContactRead]
+    addresses: List[AddressRead]
+    contacts: List[ContactRead]
 
     model_config = ConfigDict(from_attributes=True)

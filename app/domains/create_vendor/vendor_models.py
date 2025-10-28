@@ -25,7 +25,7 @@ class Address(Base):
     city = Column(String, nullable=False)
     state = Column(String, nullable=False)
     zip = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="address")
+    vendor = relationship("Vendor", back_populates="addresses")
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="CASCADE"),
@@ -41,7 +41,7 @@ class Contact(Base):
     email = Column(String, nullable=False)
     title = Column(String, nullable=False)
     phone = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="contact")
+    vendor = relationship("Vendor", back_populates="contacts")
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="CASCADE"),
