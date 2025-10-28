@@ -1,21 +1,17 @@
 from http.client import HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 from app.purchase.model import Purchase
 
 
 class PurchaseRepository:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession):
         self.session = session
 
-    
-    def create_purchase(self, purchase: Purchase) -> Purchase:
-        """
-        Persist a Purchase SQLAlchemy object. This should be called inside a transaction block.
-        """
-        with self.session.begin():
+    async def create_purchase(self, purchase: Purchase) -> Purchase:
+        async with self.session.begin():
             self.session.add(purchase)
-            self.session.flush()
-        self.session.refresh(purchase)
+        await self.session.refresh(purchase)
         return purchase
         
         
