@@ -3,12 +3,12 @@ import asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-from app.db import Base, get_session
+from app.domains.gift_card.gc_db import Base, get_session
 from app.main import app
 
 from httpx import AsyncClient
 
-DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso"
+DATABASE_URL = "postgresql+asyncpg://postgres:Root@localhost:5432/expresso"
 
 engine = create_async_engine(DATABASE_URL, future=True, echo=False)
 AsyncSessionTesting = sessionmaker(

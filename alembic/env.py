@@ -13,8 +13,8 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from app.db import DATABASE_URL
-from app.models import Base
+from app.domains.gift_card.gc_db import DATABASE_URL
+from app.domains.gift_card.gc_models import Base
 
 
 target_metadata = Base.metadata
