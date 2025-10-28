@@ -1,9 +1,12 @@
 import asyncio
 from logging.config import fileConfig
-
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
 from alembic import context
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 # Import your Base from models.py
 from app.domains.customers.models import Base  # <-- adjust this path if needed
