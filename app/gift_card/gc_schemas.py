@@ -2,20 +2,18 @@ from pydantic import BaseModel, Field
 from datetime import date
 
 
-class PromoCreate(BaseModel):
-    name: str
-    description: str
-    type: str
-    amount: float = Field(gt=0)
-    start_date: date
-    end_date: date
+class GCCreate(BaseModel):
+    code: str
+    purchase_date: date
+    initial_balance: float = Field(gt=0)
+    remaining_balance: float = Field(gt=0)
+    active: bool
 
 
-class Promobase(PromoCreate):
+class GCbase(GCCreate):
     id: int
-    name: str
-    description: str
-    type: str
-    amount: float = Field(gt=0)
-    start_date: date
-    end_date: date
+    code: str
+    purchase_date: date
+    initial_balance: float = Field(gt=0)
+    remaining_balance: float = Field(gt=0)
+    active: bool
