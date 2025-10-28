@@ -13,7 +13,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from app.db import DATABASE_URL
-from app.domains.Promo_code.models import Base
+from app.domains.Promo_code.promo_models import Base
 
 
 target_metadata = Base.metadata

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from .schemas import PromoCreate, Promobase
-from .repository import PromoRepository
-from .db import get_session
+from .gc_schemas import PromoCreate, Promobase
+from .gc_repository import PromoRepository
+from .gc_db import get_session
 
 router = APIRouter(prefix="/promos", tags=["promos"])
 

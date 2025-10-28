@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, DECIMAL, Date
-from .db import Base
+from .promo_db import Base
 
 
 class Promo(Base):

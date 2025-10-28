@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from .schemas import PromoCreate
-from .models import Promo
+from .gc_schemas import PromoCreate
+from .gc_models import Promo
 
 
 class PromoRepository:

@@ -1,5 +1,5 @@
-from .repository import CustomerRepository
-from .schemas import CustomerCreate
+from .promo_repository import CustomerRepository
+from .promo_schemas import CustomerCreate
 
 
 class CustomerService:
