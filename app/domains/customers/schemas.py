@@ -16,5 +16,4 @@ class CustomerRead(BaseModel):
     email: str
     lifetime_spent: float
 
-    class Config:
-        orm_mode = True
+    model_config = dict(from_attributes=True)

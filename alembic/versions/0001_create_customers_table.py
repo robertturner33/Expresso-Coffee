@@ -19,7 +19,11 @@ def upgrade() -> None:
     op.create_table(
         "customers",
         sa.Column("id", sa.Integer(), primary_key=True),
-        sa.Column("name", sa.String(), nullable=False),
+        sa.Column("active", sa.Boolean(), nullable=False, default=True),
+        sa.Column("firstname", sa.String(), nullable=False),
+        sa.Column("lastname", sa.String(), nullable=False),
+        sa.Column("email", sa.String(), nullable=False, index=True),
+        sa.Column("lifetime_spent", sa.Numeric(10, 2), nullable=False, default=0.00),
     )
 
 
