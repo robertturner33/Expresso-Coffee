@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, DECIMAL, Date, Float,Boolean
 from .gc_db import Base
 
 
-class Promo(Base):
+class GC(Base):
     __tablename__ = "giftcards"
 
     id = Column(Integer, primary_key=True, index=True)
