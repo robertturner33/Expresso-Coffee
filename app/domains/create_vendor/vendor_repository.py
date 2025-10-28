@@ -18,7 +18,9 @@ class VendorRepository:
         self.session.add(new_vendor)
         try:
             await self.session.commit()
-            await self.session.refresh(new_vendor)
+            await self.session.refresh(
+                new_vendor, attribute_names=["addresses", "contacts"]
+            )
             return new_vendor
         except IntegrityError:
             await self.session.rollback()

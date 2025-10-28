@@ -20,30 +20,30 @@ class Address(Base):
     __tablename__ = "addresses"
 
     id = Column(Integer, primary_key=True, index=True)
-    vendor_id = Column(
-        Integer,
-        ForeignKey("vendors.id", ondelete="CASCADE"),
-        index=True,
-    )
     street = Column(String, nullable=False)
     unit = Column(String, nullable=True)
     city = Column(String, nullable=False)
     state = Column(String, nullable=False)
     zip = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="addresses")
+    vendor = relationship("Vendor", back_populates="address")
+    vendor_id = Column(
+        Integer,
+        ForeignKey("vendors.id", ondelete="CASCADE"),
+        index=True,
+    )
 
 
 class Contact(Base):
     __tablename__ = "contacts"
 
     id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    title = Column(String, nullable=False)
+    phone = Column(String, nullable=False)
+    vendor = relationship("Vendor", back_populates="contact")
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
     )
-    name = Column(String, nullable=False)
-    email = Column(String, nullable=False)
-    title = Column(String, nullable=False)
-    phone = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="contacts")
