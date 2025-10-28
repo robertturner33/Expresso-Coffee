@@ -6,7 +6,7 @@ class ProductBase(BaseModel):
     type: str = Field(..., min_length=1, max_length=64)
     name: str = Field(..., min_length=1, max_length=64)
     active: bool = True
-    vendor_id: int = Field(..., ge=1)
+    vendor_id: Optional [int] = None
     purchase_cost: float = Field(..., gt=0)
     markup_percentage: float = Field(..., ge=0, le= 100)
     allergen_list: Optional[List[str]] = None
@@ -28,7 +28,7 @@ class ProductView(BaseModel):
     type: str
     name: str
     active: bool
-    vendor_id: int
+    vendor_id: Optional [int] = None
     purchase_cost: float
     markup_percentage: float
     allergen_list: Optional[List[str]]

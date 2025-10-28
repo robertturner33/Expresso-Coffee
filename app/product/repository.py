@@ -10,10 +10,10 @@ class ProductRepository:
 
     async def create_product(self, product_obj: Product) -> Product:
         try:
-            async with self.session as session:
-                session.add(product_obj)
-                await session.flush()
-                await session.refresh(product_obj)
+            async with self.session.begin():
+                self.session.add(product_obj)
+                await self.session.flush()
+                await self.session.refresh(product_obj)
             return product_obj
         except exc.SQLAlchemyError as e:
             print(f"Database Error during product creation: {e}")
