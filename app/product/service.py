@@ -23,10 +23,7 @@ class ProductService:
 
         except Exception as e:
             print(f"Error creating product: {e}")
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Product creation failed. Check input data.",
-            )
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Product creation failed. Check input data.")
 
 
 def get_product_service(repository: ProductRepository = Depends(get_product_repository)) -> ProductService:

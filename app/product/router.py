@@ -1,4 +1,3 @@
-# app/product/router.py
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
@@ -18,11 +17,11 @@ async def create_product_route(product_data: ProductCreate,product_service: Prod
         return new_product
 
     except IntegrityError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product already exists or related key is invalid.",) from e
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product already exists or related key is invalid.") from e
 
     except HTTPException:
         raise
 
     except Exception as e:
         print(f"Unexpected error during product creation: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="An unexpected server error occurred.",) from e
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="An unexpected server error occurred.") from e

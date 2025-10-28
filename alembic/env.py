@@ -15,8 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.append(str(PROJECT_ROOT))
 
-from app.db import DATABASE_URL
-from app.product.model import Base
+from app.db import DATABASE_URL, Base
+from app.product.model import Product
 
 
 target_metadata = Base.metadata
