@@ -5,13 +5,13 @@ from .vendor_models import Vendor, Address, Contact
 from .vendor_schemas import VendorCreate
 
 
-class CustomerRepository:
+class VendorRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
     async def create(self, vendor: VendorCreate) -> Vendor:
         new_vendor = Vendor(
-            vendor.companyname,
+            companyname=vendor.companyname,
             addresses=[Address(**addr.model_dump()) for addr in vendor.address],
             contacts=[Contact(**cont.model_dump()) for cont in vendor.contact],
         )

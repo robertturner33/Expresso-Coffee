@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
 
 
@@ -18,8 +18,7 @@ class AddressRead(BaseModel):
     state: str
     zip: str
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ContactCreate(BaseModel):
@@ -36,8 +35,7 @@ class ContactRead(BaseModel):
     title: str
     phone: str
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class VendorCreate(BaseModel):
@@ -52,5 +50,4 @@ class VendorRead(BaseModel):
     address: List[AddressRead]
     contact: List[ContactRead]
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

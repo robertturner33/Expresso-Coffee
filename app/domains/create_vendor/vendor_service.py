@@ -1,11 +1,12 @@
-from app.domains.create_vendor.vendor_repository import vendor_repository
-from app.domains.create_vendor.vendor_schemas import VendorCreate
-from app.domains.create_vendor.vendor_models import Vendor
+from app.domains.create_vendor.vendor_repository import VendorRepository
+from app.domains.create_vendor.vendor_schemas import VendorCreate, VendorRead
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class VendorService:
-    def __init__(self, repo: vendor_repository):
-        self.repo = repo
+    def __init__(self, session: AsyncSession):
+        self.repo = VendorRepository(session)
 
-    async def create_vendor(self, payload: VendorCreate) -> Vendor:
-        return await self.repo.create(payload)
+    async def create_vendor(self, payload: VendorCreate):
+        vendor = await self.repo.create(payload)
+        return VendorRead.model_validate(vendor)
