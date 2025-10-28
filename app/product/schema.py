@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class ProductBase(BaseModel):
@@ -32,6 +32,11 @@ class ProductView(BaseModel):
     purchase_cost: float
     markup_percentage: float
     allergen_list: Optional[List[str]]
-    sale_price: float
+    
+
+    @computed_field
+    @property
+    def sale_price(self) -> float:
+        return round(self.purchase_cost + (self.purchase_cost * self.markup_percentage / 100.0), 2)
 
     model_config = dict(from_attributes=True)

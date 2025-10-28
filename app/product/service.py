@@ -18,8 +18,9 @@ class ProductService:
         product_obj = Product(**data_dict)
 
         try:
-            created_product = await self.repository.create_product(product_obj)
-            return ProductView.model_validate(created_product)
+            created = await self.repository.create_product(product_obj)
+            return ProductView.model_validate(created)
+
         except Exception as e:
             print(f"Error creating product: {e}")
             raise HTTPException(
