@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from .schemas import CustomerCreate, CustomerRead
+from app.domains.customers.schemas import CustomerCreate, CustomerRead
 from .db import get_session
-from .repository import CustomerRepository
-from .service import CustomerService
+from app.domains.customers.repository import CustomerRepository
+from app.domains.customers.service import CustomerService
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
