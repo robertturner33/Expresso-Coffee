@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional
 
 class DrinkBase(BaseModel):
@@ -14,5 +14,7 @@ class DrinkCreate(DrinkBase):
 class DrinkRead(DrinkBase):
     id: int
 
-    class Config:
-        orm_mode = True
+    # Pydantic V2 fix: use model_config with ConfigDict and from_attributes
+    model_config = ConfigDict(
+        from_attributes=True
+    )
