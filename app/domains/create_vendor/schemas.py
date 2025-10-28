@@ -1,8 +1,8 @@
 from pydantic import BaseModel
 
 
-class CustomerCreate(BaseModel):
-    name: str
+class VendorCreate(BaseModel):
+    companyname: str
 
 
 class CustomerRead(BaseModel):
