@@ -8,4 +8,4 @@ router = APIRouter(prefix="/purchases", tags=["Purchases"])
 
 @router.post("", response_model=PurchaseView, status_code=status.HTTP_201_CREATED)
 def create_purchase(payload: dict, db: Session = Depends(get_session)) -> PurchaseView:
-    return PurchaseService(db).create(payload)
+    return PurchaseService(db).create_purchase(payload)
