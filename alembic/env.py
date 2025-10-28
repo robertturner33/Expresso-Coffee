@@ -3,7 +3,6 @@ from logging.config import fileConfig
 import os
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-
 from alembic import context
 
 config = context.config
@@ -14,7 +13,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from app.db import DATABASE_URL
-from app.models import Base
+from app.domains.Promo_code.models import Base
 
 
 target_metadata = Base.metadata
@@ -46,3 +45,5 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     asyncio.run(run_async_migrations())
+
+    
