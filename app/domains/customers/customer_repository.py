@@ -1,9 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from .models import Customer
-from app.domains.customers.models import Customer
-from app.domains.customers.schemas import CustomerCreate
+from .customer_models import Customer
+from app.domains.customers.customer_models import Customer
+from app.domains.customers.customer_schemas import CustomerCreate
 
 
 class CustomerRepository:

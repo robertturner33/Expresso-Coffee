@@ -9,7 +9,7 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 # Import your Base from models.py
-from app.domains.customers.models import Base  # <-- adjust this path if needed
+from app.domains.customers.customer_models import Base  # <-- adjust this path if needed
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file

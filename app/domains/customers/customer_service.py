@@ -1,5 +1,5 @@
-from .domains.customers.repository import CustomerRepository
-from .domains.customers.schemas import CustomerCreate
+from .customer_repository import CustomerRepository
+from .customer_schemas import CustomerCreate
 
 
 class CustomerService:
