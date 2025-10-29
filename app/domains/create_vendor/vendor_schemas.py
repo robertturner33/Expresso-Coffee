@@ -40,8 +40,8 @@ class ContactRead(BaseModel):
 
 class VendorCreate(BaseModel):
     companyname: str
-    address: List[AddressCreate]
-    contact: List[ContactCreate]
+    addresses: List[AddressCreate]
+    contacts: List[ContactCreate]
 
 
 class VendorRead(BaseModel):

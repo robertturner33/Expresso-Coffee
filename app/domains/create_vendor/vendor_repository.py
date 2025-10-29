@@ -12,8 +12,8 @@ class VendorRepository:
     async def create(self, vendor: VendorCreate) -> Vendor:
         new_vendor = Vendor(
             companyname=vendor.companyname,
-            addresses=[Address(**addr.model_dump()) for addr in vendor.address],
-            contacts=[Contact(**cont.model_dump()) for cont in vendor.contact],
+            addresses=[Address(**addr.model_dump()) for addr in vendor.addresses],
+            contacts=[Contact(**cont.model_dump()) for cont in vendor.contacts],
         )
         self.session.add(new_vendor)
         try:

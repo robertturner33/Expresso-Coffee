@@ -5,7 +5,7 @@ import pytest
 async def test_create_vendor(async_client):
     payload = {
         "companyname": "American Bakery",
-        "address": [
+        "addresses": [
             {
                 "street": "123 Main St",
                 "city": "Springfield",
@@ -13,7 +13,7 @@ async def test_create_vendor(async_client):
                 "zip": "62701",
             }
         ],
-        "contact": [
+        "contacts": [
             {
                 "name": "Michael Scott",
                 "email": "michaelscott@dundermifflin.com",
@@ -23,8 +23,7 @@ async def test_create_vendor(async_client):
         ],
     }
     resp = await async_client.post("/vendors/", json=payload)
-    print("Response JSON:", resp.json())
     assert resp.status_code == 201
     body = resp.json()
-    assert body["companyname"] == "American Bakery"
-    assert body["zip"] == "62701"
+    assert body["companyname"] == payload["companyname"]
+    assert body["contacts"] == payload["contacts"]

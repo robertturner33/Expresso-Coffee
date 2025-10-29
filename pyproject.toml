@@ -12,16 +12,19 @@ packages = [
 # (like pytest-asyncio) may not have published compatible builds yet.
 python = ">=3.11,<3.13"
 fastapi = "^0.100"
-uvicorn = {extras = ["standard"], version = "^0.22"}
+uvicorn = {version = "^0.22", extras = ["standard"]}
 sqlalchemy = "^2.0"
 asyncpg = "^0.27"
 alembic = "^1.13"
 pydantic = "^2.5"
+psycopg2-binary = "^2.9.11"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4"
 pytest-asyncio = "^0.23"
 httpx = "^0.24"
+aiosqlite = "^0.21.0"
+coverage = "^7.11.0"
 
 [build-system]
 requires = ["poetry-core>=1.5.0"]
