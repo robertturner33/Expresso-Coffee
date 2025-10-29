@@ -6,6 +6,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.exc import SQLAlchemyError
+from dotenv import load_dotenv
+
+load_dotenv()
 
 #db config
 class DBSettings(BaseSettings):
@@ -34,10 +37,7 @@ def ensure_database_exists(settings: DBSettings):
     engine = create_engine(settings.admin_url(), isolation_level="AUTOCOMMIT", future=True)
     try:
         with engine.connect() as conn:
-            exists = conn.execute(
-                text("SELECT 1 FROM pg_database WHERE datname = :name"),
-                {"name": settings.name},
-            ).scalar()
+            exists = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :name"),{"name": settings.name}).scalar()
             if not exists:
                 conn.execute(text(f'CREATE DATABASE "{settings.name}"'))
     except Exception as e:
@@ -54,7 +54,7 @@ class Database:
         self.session_factory = async_sessionmaker(bind=self.engine, expire_on_commit=False, class_=AsyncSession)
 
     @asynccontextmanager
-    async def session(self):
+    async def get_session(self):
         async with self.session_factory() as session:
             try:
                 yield session
@@ -66,7 +66,7 @@ class Database:
 
 
 database = Database()
-@asynccontextmanager
+
 async def get_session() -> AsyncSession:
-    async with database.session() as session:
+    async with database.get_session() as session:
         yield session
