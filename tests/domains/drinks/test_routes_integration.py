@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 # --- Configuration for Real PostgreSQL Test DB ---
 
 # IMPORTANT: This must point to your dedicated test database
-TEST_DATABASE_URL = "postgresql+asyncpg://user:root@localhost:5432/expresso_test"
+DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso"
 
 # Create a special engine for testing
 test_engine: AsyncEngine = create_async_engine(TEST_DATABASE_URL, echo=False)

@@ -1,13 +1,13 @@
-# app/db.py
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from typing import AsyncGenerator
 
-# NOTE: Use the actual credentials for your main (non-test) database
-DATABASE_URL = "postgresql+asyncpg://user:root@localhost:5432/expresso" 
+# FIX: Change user to 'postgres' to match the system's likely valid user
+DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso" 
 
 # Base class for models
 Base = declarative_base()
+# ... (rest of the file remains the same)
 
 # Async engine
 engine = create_async_engine(
