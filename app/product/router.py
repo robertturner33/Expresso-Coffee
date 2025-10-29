@@ -1,27 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.product.schema import ProductCreate, ProductView
-from app.product.service import ProductService, get_product_service
+from app.db import get_session
+from app.product.schema import ProductCreate, ProductOut
+from app.product.service import ProductService
 
-router = APIRouter(prefix="/products", tags=["Products"])
+router = APIRouter(prefix="/products", tags=["products"])
 
-
-@router.post("",response_model=ProductView, status_code=status.HTTP_201_CREATED, summary="Create a New Product")
-async def create_product_route(product_data: ProductCreate,product_service: ProductService = Depends(get_product_service)) -> ProductView:
-    """
-    Create a new product via the service layer.
-    """
+@router.post("/", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
+async def create_product(payload: ProductCreate, session: AsyncSession = Depends(get_session)):
     try:
-        new_product = await product_service.create_product(product_data)
-        return new_product
-
-    except IntegrityError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product already exists or related key is invalid.") from e
-
-    except HTTPException:
-        raise
-
+        svc = ProductService(session)     
+        product = await svc.create(payload)
+        return product
     except Exception as e:
-        print(f"Unexpected error during product creation: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="An unexpected server error occurred.") from e
+        raise HTTPException(status_code=500, detail=f"Database error: {e}")
