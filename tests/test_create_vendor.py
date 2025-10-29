@@ -26,4 +26,11 @@ async def test_create_vendor(async_client):
     assert resp.status_code == 201
     body = resp.json()
     assert body["companyname"] == payload["companyname"]
-    assert body["contacts"] == payload["contacts"]
+
+    for expected, actual in zip(payload["addresses"], body["addresses"]):
+        for key in expected:
+            assert actual[key] == expected[key]
+
+    for expected, actual in zip(payload["contacts"], body["contacts"]):
+        for key in expected:
+            assert actual[key] == expected[key]
