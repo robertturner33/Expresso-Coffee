@@ -1,4 +1,3 @@
-# test/conftest.py
 from __future__ import annotations
 import anyio
 import pytest

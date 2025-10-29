@@ -21,3 +21,4 @@ def test_create_valid_product_returns_201_and_json(client):
     for k in ("type", "active", "name", "vendor_id",
               "purchasing_cost", "mark_up_percentage", "allergen_list"):
         assert data[k] == body[k]
+
