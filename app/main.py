@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from .routes import router as customer_router
+from .domains.customers.customer_routes import router as customer_router
 from .db import engine, Base
 
 app = FastAPI(title="FastAPI Starter")
