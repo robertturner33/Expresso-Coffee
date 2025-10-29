@@ -8,7 +8,7 @@ from app.main import app
 
 from httpx import AsyncClient
 
-DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso"
+DATABASE_URL = "postgresql+asyncpg://postgres:Root@localhost:5432/expresso"
 
 engine = create_async_engine(DATABASE_URL, future=True, echo=False)
 AsyncSessionTesting = sessionmaker(
