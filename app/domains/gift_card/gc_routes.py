@@ -10,7 +10,7 @@ router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 @router.post("/", response_model=GCbase, status_code=status.HTTP_201_CREATED)
 async def create_gc(promo: GCCreate, session: AsyncSession = Depends(get_session)):
     """
-    Create a gift card.
+    Create a gift card..
     """
     repo = GCRepository(session)
     try:
