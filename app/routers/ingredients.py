@@ -1,11 +1,11 @@
-# app/domains/ingredients/routes.py
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
-from app.domains.ingredients.schemas import IngredientCreate, IngredientRead
-from app.domains.ingredients.service import IngredientService
-from app.db import get_db
+from ..schemas.ingredients import IngredientCreate, IngredientRead
+from ..service.ingredients import IngredientService
+from ..db import get_db
 
 router = APIRouter(prefix="/ingredients", tags=["ingredients"])
 

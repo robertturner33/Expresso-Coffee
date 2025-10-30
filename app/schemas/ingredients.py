@@ -1,4 +1,4 @@
-# app/domains/ingredients/schemas.py
+
 from pydantic import BaseModel
 from typing import Optional
 

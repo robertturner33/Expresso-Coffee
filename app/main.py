@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from app.db import engine, Base
-from app.domains.ingredients.routes import router as ingredient_router
+from app.routers.ingredients import router as ingredient_router
 
 app = FastAPI(title="Ingredient API")
 

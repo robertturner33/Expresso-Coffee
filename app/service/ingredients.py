@@ -1,8 +1,8 @@
-# app/domains/ingredients/service.py
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.domains.ingredients.repository import IngredientRepository
-from app.domains.ingredients.schemas import IngredientCreate
-from app.domains.ingredients.models import Ingredient
+from app.repository.ingredients import IngredientRepository
+from app.schemas.ingredients import IngredientCreate
+from ..models.ingredients import Ingredient
 from typing import List
 
 class IngredientService:
