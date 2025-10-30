@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.domains.customers.schemas import CustomerCreate, CustomerRead
-from .db import get_session
+from ...db import get_session
 from app.domains.customers.repository import CustomerRepository
 from app.domains.customers.service import CustomerService
 
