@@ -47,3 +47,6 @@ class Contact(Base):
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
     )
+
+
+__all__ = ["Vendor", "Address", "Contact"]
