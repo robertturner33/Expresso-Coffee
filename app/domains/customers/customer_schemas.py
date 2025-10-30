@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Optional
 
 
 class CustomerCreate(BaseModel):
@@ -6,7 +6,7 @@ class CustomerCreate(BaseModel):
     firstname: str
     lastname: str
     email: str
-    lifetime_spent: float
+    lifetime_spent: Optional[float] = 0.00
 
 
 class CustomerRead(BaseModel):
