@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from app.models import Base
 
 load_dotenv()
-from app.db import DBSettings, DatabaseConnector, database_connector
+from app.db import DBSettings, database_connector
 
 TEST_DB_SETTINGS = DBSettings()
 
@@ -41,7 +41,7 @@ async def async_client():
             await engine.dispose()
 
     from app.main import app
-    app.dependency_overrides[DatabaseConnector.get_session] = _override_dep_gen
+    app.dependency_overrides[database_connector.get_session] = _override_dep_gen
     async with AsyncClient(app=app, base_url="http://test") as client:
         yield client
 
