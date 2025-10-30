@@ -8,10 +8,14 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
 
+
 load_dotenv()
 
 #db config
 class DBSettings(BaseSettings):
+    def __init__(self):
+        super().__init__()
+
     name: str
     user: str
     password: str
@@ -46,7 +50,7 @@ def ensure_database_exists(settings: DBSettings):
         engine.dispose()
 
 #async manager  
-class Database:
+class DatabaseConnector:
     def __init__(self):
         self.settings = DBSettings()
         ensure_database_exists(self.settings)
@@ -65,8 +69,5 @@ class Database:
                 await session.close()
 
 
-database = Database()
+database_connector = DatabaseConnector()
 
-async def get_session() -> AsyncSession:
-    async with database.get_session() as session:
-        yield session

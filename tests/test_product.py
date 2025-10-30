@@ -1,6 +1,8 @@
 from http import HTTPStatus
+import pytest
 
-def test_create_valid_product_returns_201_and_json(client):
+@pytest.mark.anyio
+async def test_create_valid_product_returns_201_and_json(async_client):
     body = {
         "type": "Baked Good",
         "active": True,
@@ -11,14 +13,12 @@ def test_create_valid_product_returns_201_and_json(client):
         "allergen_list": "milk, wheat"
     }
 
-    resp = client.post("/products/", json=body)  
+    resp = await async_client.post("/products", json=body)  
+    data = resp.json()
+    data.pop("id")
+    sale_price = data.pop("sale_price")
+    assert sale_price == body["purchasing_cost"] + (body["purchasing_cost"] * (body["mark_up_percentage"] / 100))
+    assert data == body 
     assert resp.status_code == HTTPStatus.CREATED, resp.text
 
-    data = resp.json()
-    assert isinstance(data["id"], int)
-    assert data["sale_price"] == 3.0
-
-    for k in ("type", "active", "name", "vendor_id",
-              "purchasing_cost", "mark_up_percentage", "allergen_list"):
-        assert data[k] == body[k]
 
