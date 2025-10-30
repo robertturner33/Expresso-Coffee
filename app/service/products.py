@@ -8,5 +8,4 @@ class ProductService:
         product = await products_repository.create_product(payload.model_dump())
         return ProductRead.model_validate(product)
     
-
 products_service = ProductService()

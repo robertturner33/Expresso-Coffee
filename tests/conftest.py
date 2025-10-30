@@ -37,7 +37,7 @@ async def async_client():
     and override get_session to yield sessions from it.
     """
     async def _override_dep_gen():
-        engine = create_async_engine(TEST_DB_SETTINGS.async_url, echo=False, future=True)
+        engine = create_async_engine(TEST_DB_SETTINGS.async_url+"_test", echo=False, future=True)
         session_factory = async_sessionmaker(bind=engine, expire_on_commit=False, class_=AsyncSession)
         try:
             async with session_factory() as session:
