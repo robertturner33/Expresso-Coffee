@@ -1,7 +1,7 @@
 # conftest.py
 import pytest
 import asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, sessionmaker
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.db import Base # Import your Base definition
 from app.models.ingredients import Ingredient # Import the model to ensure table creation
 

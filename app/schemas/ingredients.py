@@ -1,8 +1,9 @@
-
-from pydantic import BaseModel
 from typing import Optional
+from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 
-class IngredientBase(BaseModel):
+# --- Base Schema ---
+
+class IngredientBase(ModelCreateSchema):
     name: str
     active: bool = True
     purchasing_cost: float
@@ -10,11 +11,14 @@ class IngredientBase(BaseModel):
     unit_of_measure: str
     allergens: Optional[str] = None
 
+# --- Create Schema ---
+
 class IngredientCreate(IngredientBase):
+    """Schema for creating a new ingredient."""
     pass
 
-class IngredientRead(IngredientBase):
-    id: int
+# --- Read Schema ---
 
-    class Config:
-        orm_mode = True
+class IngredientRead(IngredientBase, ModelReadSchemaWithID):
+    """Schema for reading an existing ingredient."""
+    pass

@@ -1,13 +1,6 @@
 from fastapi import FastAPI
-from app.db import engine, Base
-from app.routers.ingredients import router as ingredient_router
+from app.routers import root_router
 
-app = FastAPI(title="Ingredient API")
 
-@app.on_event("startup")
-async def startup():
-    async with engine.begin() as conn:
-        # Create all tables
-        await conn.run_sync(Base.metadata.create_all)
-
-app.include_router(ingredient_router)
+app = FastAPI(title="FastAPI")
+app.include_router(root_router)
