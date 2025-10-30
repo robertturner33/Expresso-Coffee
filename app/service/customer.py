@@ -1,16 +1,11 @@
 from ..repository.customer import CustomerRepository
-from ..schemas.customer import CustomerCreate
+from ..schemas.customer import CustomerCreate, CustomerRead
 
 
 class CustomerService:
-    def __init__(self, repo: CustomerRepository):
-        self.repo = repo
+    async def create_customer(self, payload: CustomerCreate) -> CustomerRead:
+        customer = await CustomerRepository.create(**payload.model_dump())
+        return CustomerRead.model_validate(customer)
 
-    async def create_customer(self, payload: CustomerCreate):
-        return await self.repo.create(
-            active=payload.active,
-            firstname=payload.firstname,
-            lastname=payload.lastname,
-            email=payload.email,
-            lifetime_spent=payload.lifetime_spent,
-        )
+
+customer_service = CustomerService()

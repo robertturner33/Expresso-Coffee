@@ -11,3 +11,6 @@ class Customer(Base):
     lastname = Column(String, nullable=False)
     email = Column(String, index=True, nullable=False)
     lifetime_spent = Column(Numeric(10, 2), default=0.00, nullable=False)
+
+
+__all__ = ["Customer"]

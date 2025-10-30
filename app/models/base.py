@@ -1,5 +1,4 @@
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import DeclarativeBase
 
 
-class Base(declarative_base()):
-    pass
+class Base(DeclarativeBase()): ...
