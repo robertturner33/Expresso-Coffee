@@ -1,46 +1,53 @@
-import pytest
-import asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
-
-from app._ import Base, get_session
-from app.main import app
-
+from __future__ import annotations
 from httpx import AsyncClient
+import pytest
+from dotenv import load_dotenv
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
-DATABASE_URL = "postgresql+asyncpg://postgres:Root@localhost:5432/expresso"
+load_dotenv()
 
-engine = create_async_engine(DATABASE_URL, future=True, echo=False)
-AsyncSessionTesting = sessionmaker(
-    bind=engine, class_=AsyncSession, expire_on_commit=False
-)
+from app.db import DBSettings, DatabaseConnector
+from app.models import Base
+from app.main import app 
 
-
-async def override_get_session():
-    async with AsyncSessionTesting() as session:
-        yield session
-
+TEST_DB_SETTINGS = DBSettings()
 
 @pytest.fixture(scope="session")
 def anyio_backend():
     return "asyncio"
 
 
-@pytest.fixture(scope="module", autouse=True)
-async def prepare_database():
-    # create tables
+@pytest.fixture(scope="module")
+async def prepare_db(async_url: str):
+    """Drop/create all tables on the given async engine URL."""
+    engine = create_async_engine(async_url+"_test", echo=False, future=True)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    yield
-    # drop tables after tests
-    async with engine.begin() as conn:
+        yield
         await conn.run_sync(Base.metadata.drop_all)
+    await engine.dispose()
 
 
-@pytest.fixture
+
+@pytest.fixture(scope="session")
 async def async_client():
-    # override dependency
-    app.dependency_overrides[get_session] = override_get_session
+    """
+    Per-test TestClient.
+    We create a brand-new engine/sessionmaker bound to THIS test's loop
+    and override get_session to yield sessions from it.
+    """
+    async def _override_dep_gen():
+        engine = create_async_engine(TEST_DB_SETTINGS.async_url+"_test", echo=False, future=True)
+        session_factory = async_sessionmaker(bind=engine, expire_on_commit=False, class_=AsyncSession)
+        try:
+            async with session_factory() as session:
+                yield session
+        finally:
+            await engine.dispose()
+
+    from app.main import app
+    app.dependency_overrides[DatabaseConnector.get_session] = _override_dep_gen
     async with AsyncClient(app=app, base_url="http://test") as client:
         yield client
+
     app.dependency_overrides.clear()

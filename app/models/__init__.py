@@ -1,3 +1,3 @@
-# app package
-from .base import *
+from .base import Base
+from .product import *
 from .promo_code import *
