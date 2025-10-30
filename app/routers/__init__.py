@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from ..routers.vendor import vendor_router
+from .vendor import router as vendor_router
 
-root_router = APIRouter()
-root_router.include_router(vendor_router)
+router = APIRouter()
+router.include_router(vendor_router)

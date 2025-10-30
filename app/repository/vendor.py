@@ -1,12 +1,10 @@
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
-from ..models.vendor import Vendor, Address, Contact
-from ..db import get_session
+from ..models.vendor import Vendor
+from ..db import database_connector
 
 
 class VendorRepository:
     async def create(self, **vendor) -> Vendor:
-        async with get_session() as session:
+        async with database_connector.get_session() as session:
             new_vendor = Vendor(**vendor)
             session.add(new_vendor)
             await session.commit()
