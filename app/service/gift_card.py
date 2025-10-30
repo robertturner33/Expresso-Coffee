@@ -1,10 +1,11 @@
-from .gc_repository import CustomerRepository
-from .gc_schemas import CustomerCreate
+from ..repository.gift_card import gift_card_repository
+from ..schemas.gift_card import Gift_Card_Create , Gift_Card_Read
 
 
-class CustomerService:
-    def __init__(self, repo: CustomerRepository):
-        self.repo = repo
+class PromoCodeService:
+    async def create(self, create_data: Gift_Card_Create) -> Gift_Card_Read:
+        gift_card = await gift_card_repository.create(**create_data.model_dump())
+        return Gift_Card_Read.model_validate(gift_card)
 
-    async def create_customer(self, payload: CustomerCreate):
-        return await self.repo.create(name=payload.name)
+
+gift_card_service = PromoCodeService()

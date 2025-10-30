@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from datetime import date
 
 
-class GCCreate(BaseModel):
+class Gift_Card_Create(BaseModel):
     code: str
     purchase_date: date
     initial_balance: float = Field(gt=0)
@@ -10,7 +10,7 @@ class GCCreate(BaseModel):
     active: bool
 
 
-class GCbase(GCCreate):
+class Gift_Card_Read(Gift_Card_Create):
     id: int
     code: str
     purchase_date: date

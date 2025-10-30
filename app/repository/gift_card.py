@@ -1,25 +1,15 @@
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-from .gc_schemas import GCCreate
-from .gc_models import GC
+from ..models.gift_card import Gift_Card
+from ..db import database_connector
 
 
-class GCRepository:
-    def __init__(self, session: AsyncSession):
-        self.session = session
+class GiftCardRepository:
+    async def create(self, **create_data) -> Gift_Card:
+        async with database_connector.get_session() as session:
+            new_gift_card = Gift_Card(**create_data)
+            session.add(new_gift_card)
+            await session.commit()
+            await session.refresh(new_gift_card)
+            return new_gift_card
 
-    async def create(self, gift_card: GCCreate) -> GC:
-        new_gc = GC(**gift_card.model_dump())
-        self.session.add(new_gc)
-        try:
-            await self.session.commit()
-            await self.session.refresh(new_gc)
-            return new_gc
-        except IntegrityError:
-            await self.session.rollback()
-            raise
 
-    async def get_by_id(self, id: int) -> GC | None:
-        result = await self.session.get(GC, id)
-        return result
+gift_card_repository = GiftCardRepository()    
