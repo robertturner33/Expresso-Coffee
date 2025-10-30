@@ -1,5 +1,5 @@
 from __future__ import annotations
-from pydantic import Field, computed_field, Json
+from pydantic import Field, computed_field, Json, JsonValue
 from .base import ModelCreateSchema, ModelReadSchemaWithID
 
 
@@ -20,7 +20,7 @@ class ProductRead(ModelReadSchemaWithID):
     vendor_id: int
     purchasing_cost: float = Field(gt=0)
     mark_up_percentage: float = Field(ge=0)
-    allergen_list: Json[list[str]] = Field(default_factory=list)
+    allergen_list: JsonValue = Field(default_factory=list)
 
     @computed_field
     @property
