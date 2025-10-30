@@ -2,6 +2,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
@@ -10,9 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from app.db import DBSettings
 from app.models import Base
 
-
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
- 
 
 config = context.config
 
@@ -57,4 +55,4 @@ def run_migrations_online() -> None:
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    run_migrations_online()
+    asyncio.run(run_async_migrations())

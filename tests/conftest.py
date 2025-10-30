@@ -3,12 +3,10 @@ from httpx import AsyncClient
 import pytest
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from app.models import Base
 
 load_dotenv()
-
-from app.db import DBSettings, DatabaseConnector
-from app.models import Base
-from app.main import app 
+from app.db import DBSettings, DatabaseConnector, database_connector
 
 TEST_DB_SETTINGS = DBSettings()
 
@@ -18,16 +16,13 @@ def anyio_backend():
 
 
 @pytest.fixture(scope="module")
-async def prepare_db(async_url: str):
+async def prepare_db():
     """Drop/create all tables on the given async engine URL."""
-    engine = create_async_engine(async_url+"_test", echo=False, future=True)
+    engine = create_async_engine(TEST_DB_SETTINGS.async_url+"_test", echo=False, future=True)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         yield
-        await conn.run_sync(Base.metadata.drop_all)
     await engine.dispose()
-
-
 
 @pytest.fixture(scope="session")
 async def async_client():
