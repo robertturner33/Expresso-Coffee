@@ -15,6 +15,7 @@ async def create_customer(
     repo = CustomerRepository(session)
     try:
         new_customer = await repo.create(entry)
+        new_customer.lifetime_spent = float(f"{new_customer.lifetime_spent:.2f}")
         return new_customer
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Optional
+from pydantic import BaseModel, ConfigDict
+from typing import Optional
 
 
 class CustomerCreate(BaseModel):
@@ -15,5 +16,3 @@ class CustomerRead(BaseModel):
     lastname: str
     email: str
     lifetime_spent: float
-
-    model_config = dict(from_attributes=True)
