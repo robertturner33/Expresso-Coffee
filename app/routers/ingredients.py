@@ -28,24 +28,3 @@ async def create_ingredient(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-
-@router.get("/", response_model=List[IngredientRead])
-async def list_ingredients(service: IngredientService = Depends(get_ingredient_service)):
-    """
-    List all ingredients.
-    """
-    return await service.list_ingredients()
-
-
-@router.get("/{ingredient_id}", response_model=IngredientRead)
-async def get_ingredient(
-    ingredient_id: int,
-    service: IngredientService = Depends(get_ingredient_service),
-):
-    """
-    Get a single ingredient by its ID. Raises 404 if not found.
-    """
-    try:
-        return await service.get_ingredient(ingredient_id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))

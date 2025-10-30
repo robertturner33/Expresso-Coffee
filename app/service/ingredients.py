@@ -15,11 +15,5 @@ class IngredientService:
             raise ValueError(f"Ingredient '{ingredient_data.name}' already exists.")
         return await self.repo.create(ingredient_data)
 
-    async def list_ingredients(self) -> List[Ingredient]:
-        return await self.repo.list_all()
-
-    async def get_ingredient(self, ingredient_id: int) -> Ingredient:
-        ingredient = await self.repo.get_by_id(ingredient_id)
-        if not ingredient:
-            raise ValueError(f"Ingredient with id {ingredient_id} not found.")
-        return ingredient
+   
+    
