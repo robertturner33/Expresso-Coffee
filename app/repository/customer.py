@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.customer import Customer
 from app.models.customer import Customer
-from app.domains.customers.customer_schemas import CustomerCreate
+from app.schemas.customer import CustomerCreate
 
 
 class CustomerRepository:
