@@ -8,8 +8,8 @@ class Gift_Card(Base):
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String, nullable=False)
     purchase_date = Column(Date, nullable=False)
-    intial_balance = Column(Float, nullable=False)
-    intial_balance = Column(Float, nullable=False)
+    initial_balance = Column(Float, nullable=False)
+    remaining_balance = Column(Float, nullable=False)
     active = Column(Boolean, nullable=False, delfault=True)
     
 
