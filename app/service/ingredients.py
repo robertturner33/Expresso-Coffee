@@ -8,14 +8,17 @@ class IngredientService:
         self.repository = IngredientRepository(db)
 
     async def create_ingredient(self, ingredient_data: IngredientCreate) -> Ingredient:
-        # ⚠️ We are REMOVING the explicit 'if await self.repository.get_by_name(...):' check here
-        # and relying on the repository to handle the duplicate check via DB constraint
-        # (which raises IntegrityError -> ValueError).
+        # ✅ CLEANER LOGIC: Explicitly check for duplicate before calling create.
+        existing_ingredient = await self.repository.get_by_name(ingredient_data.name)
+        if existing_ingredient:
+            # Raise the ValueError that the router is configured to catch and convert to 400.
+            raise ValueError(f"Ingredient with name '{ingredient_data.name}' already exists.")
         
+        # Call the repository, which will handle persistence and DB integrity errors.
         try:
             db_ingredient = await self.repository.create(ingredient_data)
             return db_ingredient
         except ValueError as e:
-            # Catch the ValueError raised by the repository upon IntegrityError (duplicate)
-            # and re-raise it, allowing the router to catch it and convert to HTTP 400.
+            # Re-raise any ValueError (from the repository's IntegrityError catch)
+            # This is a safety net if the pre-check somehow failed.
             raise e

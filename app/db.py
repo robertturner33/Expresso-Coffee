@@ -1,10 +1,11 @@
 from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
+from typing import AsyncGenerator, Iterator # Added AsyncGenerator and Iterator
 from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import declarative_base # Need this for Base = declarative_base()
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv 
 
@@ -70,3 +71,9 @@ class DatabaseConnector:
 
 
 database_connector = DatabaseConnector()
+
+# 🟢 NEW: FastAPI dependency to provide the session
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """FastAPI dependency that yields a production database session."""
+    async with database_connector.get_session() as session:
+        yield session

@@ -2,15 +2,18 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+# 💡 FIX: Ensure the app path is added so imports work inside Alembic
+sys.path.append(os.path.dirname(os.path.dirname(__file__))) 
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from app.db import DBSettings
-from app.models import Base
+from app.db import Base # Assuming Base is defined in app.db
 
+# NOTE: The migration context requires the DBSettings class to be importable
+# This relies on app/db.py being correct.
 
 config = context.config
 
@@ -20,7 +23,8 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 settings = DBSettings()
-ASYNC_DB_URL = settings.async_url  
+# 💡 FIX: Ensure ASYNC_DB_URL is correctly built from DBSettings
+ASYNC_DB_URL = settings.async_url 
 
 
 def run_migrations_offline() -> None:
@@ -39,6 +43,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     """Create async engine/connection and run migrations."""
+    # 💡 FIX: This directly uses the correct ASYNC URL and driver
     connectable: AsyncEngine = create_async_engine(ASYNC_DB_URL,poolclass=pool.NullPool,future=True)
 
     async with connectable.connect() as connection:
@@ -49,10 +54,12 @@ async def run_async_migrations() -> None:
 
 def run_migrations_online() -> None:
     """Dispatch to async runner."""
+    # 💡 FIX: This function should only call the async runner
     asyncio.run(run_async_migrations())
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
+    # 💡 FIX: We call the function here, not the incorrect configuration loader
     asyncio.run(run_async_migrations())
