@@ -6,7 +6,7 @@ promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
 
 
 @promo_code_router.post(
-    "/", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
+    "", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
 )
 async def create_promo(
     promo: PromoCreate,

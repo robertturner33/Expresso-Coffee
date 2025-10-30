@@ -1,6 +1,6 @@
 from __future__ import annotations
 from ..models import Product
-from ..db import database_connector
+from ..db import database_connector  
 
 
 class ProductRepository:
@@ -10,6 +10,6 @@ class ProductRepository:
             session.add(product)
             await session.commit()
             await session.refresh(product)
-            return product
+            return product 
 
 products_repository= ProductRepository()

@@ -1,10 +1,10 @@
 from ..models.promo_code import PromoCode
-from ..db import get_session
+from ..db import database_connector
 
 
 class PromoCodeRepository:
     async def create(self, **create_data) -> PromoCode:
-        async with get_session() as session:
+        async with database_connector.get_session() as session:
             new_promo = PromoCode(**create_data)
             session.add(new_promo)
             await session.commit()
@@ -12,4 +12,4 @@ class PromoCodeRepository:
             return new_promo
 
 
-promo_code_repository = PromoCodeRepository()
+promo_code_repository = PromoCodeRepository() 
