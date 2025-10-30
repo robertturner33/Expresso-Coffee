@@ -65,9 +65,12 @@ poetry run alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
+
+Endpoints
+----------
 8. Post a customer with Postman
 
-Address:  localhost:8000/customers
+Address:  localhost:8000/products
 Body:
 {
     "name": "Bob Ross"
@@ -77,4 +80,13 @@ Body:
 Endpoints
 ---------
 
-- POST /customers/ - create a customer
+- POST /products - create a product <br>
+payload: {
+  "type": "Baked Good",
+  "active": true,
+  "name": "Blueberry Muffin",
+  "vendor_id": 1,
+  "purchasing_cost": 2.0,
+  "mark_up_percentage": 50.0,
+  "allergen_list": "milk, wheatz"
+}
