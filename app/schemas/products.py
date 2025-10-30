@@ -20,7 +20,7 @@ class ProductRead(ModelReadSchemaWithID):
     vendor_id: int
     purchasing_cost: float = Field(gt=0)
     mark_up_percentage: float = Field(ge=0)
-    allergen_list: str | None = None
+    allergen_list: list[str] = Field(default_factory=list)
 
     @computed_field
     @property

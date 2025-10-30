@@ -1,5 +1,5 @@
 from __future__ import annotations
-from sqlalchemy import Integer, String, Boolean, Float, Text, Computed
+from sqlalchemy import JSON, Integer, String, Boolean, Float, Text, Computed
 from sqlalchemy.orm import Mapped, mapped_column
 from .base import Base
 
@@ -14,5 +14,5 @@ class Product(Base):
     vendor_id: Mapped[int] = mapped_column(Integer, nullable=False)
     purchasing_cost: Mapped[float] = mapped_column(Float, nullable=False)
     mark_up_percentage: Mapped[float] = mapped_column(Float, nullable=False)
-    allergen_list: Mapped[str | None] = mapped_column(Text, nullable=True)
+    allergen_list: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     
