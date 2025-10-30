@@ -10,7 +10,6 @@ async def test_create_promo(async_client):
   "amount": 10,
   "start_date": "2001-01-01",
   "end_date": "2002-02-01",
-  "id": 1
 }
     resp = await async_client.post("/customers/", json=payload)
     assert resp.status_code == 201

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from .domains.Promo_code.routes import router as promo_router
+from app.routers import root_router
 
 app = FastAPI(title="FastAPI Starter")
-app.include_router(promo_router)
+app.include_router(root_router)

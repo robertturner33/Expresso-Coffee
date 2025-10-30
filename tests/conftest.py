@@ -3,7 +3,7 @@ import asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-from app.db import Base, get_session
+from app._ import Base, get_session
 from app.main import app
 
 from httpx import AsyncClient
