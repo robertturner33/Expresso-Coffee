@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
-from app.db import Base
+from .base import Base
 from sqlalchemy.orm import relationship
 
 

@@ -7,10 +7,10 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from app.db import DBSettings
-from app.models import Base
+from app.db import DBSettings, Base
+from app.models import Vendor
 
-
+target_metadata = Base.metadata
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 
