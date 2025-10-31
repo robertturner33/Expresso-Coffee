@@ -1,3 +1,5 @@
+from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 from ..models.vendor import Vendor, Address, Contact
 from ..db import database_connector
 
@@ -9,18 +11,24 @@ class VendorRepository:
 
         async with database_connector.get_session() as session:
             new_vendor = Vendor(**vendor_data)
-            for addr in addresses_data:
-                address = Address(**addr)
-                new_vendor.addresses.append(address)
 
+            for addr in addresses_data:
+                new_vendor.addresses.append(Address(**addr))
             for contact in contacts_data:
-                contact_obj = Contact(**contact)
-                new_vendor.contacts.append(contact_obj)
+                new_vendor.contacts.append(Contact(**contact))
 
             session.add(new_vendor)
             await session.commit()
             await session.refresh(new_vendor)
-            return new_vendor
+            stmt = (
+                select(Vendor)
+                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
+                .where(Vendor.id == new_vendor.id)
+            )
+
+            result = await session.execute(stmt)
+            vendor_with_relationships = result.scalar_one()
+            return vendor_with_relationships
 
 
 vendor_repository = VendorRepository()
