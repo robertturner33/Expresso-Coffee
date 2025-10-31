@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class ModelCreateSchema(BaseModel):
-    """Base schema for creating models."""
+    """Base class for Create schemas"""
 
     model_config = {"extra": "forbid"}
 

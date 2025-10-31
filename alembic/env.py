@@ -2,16 +2,15 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from app.db import DBSettings, Base
-from app.models import Vendor
-
-target_metadata = Base.metadata
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from app.db import DBSettings
+from app.models import Base
 
 
 config = context.config
