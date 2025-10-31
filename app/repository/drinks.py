@@ -19,11 +19,7 @@ class DrinkRepository:
             sale_price = prod_cost + (prod_cost * (markup / 100))
             payload["sale_price"] = sale_price
 
-        # convert ingredients list to JSON string for DB storage
-        ingredients = payload.get("ingredients")
-        if ingredients is not None:
-            payload["ingredients"] = json.dumps(ingredients)
-
+        # Use model's property setter for ingredients JSON handling
         db_drink = Drink(**payload)
         self.db.add(db_drink)
 

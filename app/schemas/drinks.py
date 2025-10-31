@@ -8,6 +8,8 @@ class IngredientEntry(ModelCreateSchema):
     amount: float
     unit: str
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class DrinkBase(ModelCreateSchema):
     name: str
