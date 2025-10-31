@@ -6,13 +6,16 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from app.models import Base
 
 load_dotenv()
-from app.db import DBSettings, DatabaseConnector, database_connector
+from app.db import DBSettings, database_connector
 
 TEST_DB_SETTINGS = DBSettings()
 
 @pytest.fixture(scope="session")
-def anyio_backend():
-    return "asyncio"
+def event_loop():
+    """Custom event loop fixture for async tests."""
+    loop = asyncio.get_event_loop_policy().new_event_loop()
+    yield loop
+    loop.close()
 
 
 @pytest.fixture(scope="module")
@@ -20,6 +23,7 @@ async def prepare_db():
     """Drop/create all tables on the given async engine URL."""
     engine = create_async_engine(TEST_DB_SETTINGS.async_url+"_test", echo=False, future=True)
     async with engine.begin() as conn:
+        # Assuming Base.metadata is imported from app.db
         await conn.run_sync(Base.metadata.create_all)
         yield
     await engine.dispose()
@@ -41,7 +45,7 @@ async def async_client():
             await engine.dispose()
 
     from app.main import app
-    app.dependency_overrides[DatabaseConnector.get_session] = _override_dep_gen
+    app.dependency_overrides[database_connector.get_session] = _override_dep_gen
     async with AsyncClient(app=app, base_url="http://test") as client:
         yield client
 
