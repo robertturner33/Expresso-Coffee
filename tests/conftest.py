@@ -1,13 +1,22 @@
-
-from pathlib import Path
+from __future__ import annotations
 from httpx import AsyncClient
 import pytest
 from dotenv import load_dotenv
 from app.models import BaseORMModel   
 
-project_root = Path(__file__).parent.parent.as_posix()
-env_file = Path(project_root, 'environments', '.test.env')
-load_dotenv(env_file)
+DATABASE_URL = "postgresql+asyncpg://postgres:Root@localhost:5432/expresso"
+
+engine = create_async_engine(DATABASE_URL, future=True, echo=False)
+AsyncSessionTesting = sessionmaker(
+    bind=engine, class_=AsyncSession, expire_on_commit=False
+)
+
+
+async def override_get_session():
+    async with AsyncSessionTesting() as session:
+        yield session
+
+TEST_DB_SETTINGS = DBSettings()
 
 @pytest.fixture(scope="session")
 def anyio_backend():
