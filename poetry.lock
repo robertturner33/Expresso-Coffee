@@ -1500,4 +1500,8 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.13"
+<<<<<<< HEAD
+content-hash = "f013d2749ad4e056d8386931e45e12111aa129bd0d57d26e67f9a91f9dcfdf51"
+=======
 content-hash = "8d5f647f26726d6bdd5a98c93c08ee11c7b2a24c3a4b54344ef5120961840534"
+>>>>>>> 9ca611b88a52eb81e1b432907cc0b8ede7ef596f
