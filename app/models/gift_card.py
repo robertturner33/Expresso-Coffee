@@ -10,7 +10,7 @@ class Gift_Card(Base):
     purchase_date = Column(Date, nullable=False)
     initial_balance = Column(Float, nullable=False)
     remaining_balance = Column(Float, nullable=False)
-    active = Column(Boolean, nullable=False, delfault=True)
+    active = Column(Boolean, nullable=False, default=True)
     
 
 

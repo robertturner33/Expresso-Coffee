@@ -11,9 +11,10 @@ class Gift_Card_Create(BaseModel):
 
 
 class Gift_Card_Read(Gift_Card_Create):
+    model_config = {"from_attributes": True}
     id: int
-    code: str
-    purchase_date: date
-    initial_balance: float = Field(gt=0)
-    remaining_balance: float = Field(gt=0)
-    active: bool
+    # code: str
+    # purchase_date: date
+    # initial_balance: float = Field(gt=0)
+    # remaining_balance: float = Field(gt=0)
+    # active: bool

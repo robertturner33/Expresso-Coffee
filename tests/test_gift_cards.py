@@ -2,9 +2,9 @@ import pytest
 
 
 @pytest.mark.anyio
-async def test_create_promo(async_client):
+async def test_create_gift_card(async_client):
     payload = {
-  "code": "GIFT2025ABC",
+  "code": "GIFT2025WEC",
   "purchase_date": "2025-10-30",
   "initial_balance": 100.0,
   "remaining_balance": 100.0,
