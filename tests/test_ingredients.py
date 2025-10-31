@@ -15,5 +15,5 @@ async def test_create_valid_ingredient_returns_201_and_json(async_client):
     resp = await async_client.post("/ingredients", json=body)
     data = resp.json()
     data.pop("id") 
-    assert data == body
+    assert data == body # the variable "data" is not defined.
     assert resp.status_code == HTTPStatus.CREATED, resp.text
