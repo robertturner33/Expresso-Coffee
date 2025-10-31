@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Boolean, Numeric
-from ..db import Base
+from .base import Base
 
 
 class Customer(Base):
