@@ -27,4 +27,9 @@ async def prepare_db():
 async def async_client():
     from app.setup import create_app
     async with AsyncClient(app=create_app(), base_url="http://test") as client:
+<<<<<<< HEAD
         yield client
+=======
+        yield client
+
+>>>>>>> 94ca98b93bd87244499457b880d2b1a971b066de

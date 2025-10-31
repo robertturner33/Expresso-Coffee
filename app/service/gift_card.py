@@ -1,0 +1,11 @@
+from ..repository.gift_card import gift_card_repository
+from ..schemas.gift_card import Gift_Card_Create , Gift_Card_Read
+
+
+class GiftCardService:
+    async def create(self, create_data: Gift_Card_Create) -> Gift_Card_Read:
+        gift_card = await gift_card_repository.create(**create_data.model_dump())
+        return Gift_Card_Read.model_validate(gift_card)
+
+
+gift_card_service = GiftCardService()
