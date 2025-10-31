@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
-from app.domains.drinks.schemas import DrinkCreate, DrinkRead
-from app.domains.drinks.service import DrinkService
-from app.db import get_db
+from ..schemas.drinks import DrinkCreate, DrinkRead
+from ..service.drinks import DrinkService
+from ..db import get_db
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
 

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from app.db import engine, Base
-from app.domains.drinks.routes import router as drink_router
+from app.routers.drinks import router as drink_router
 
 app = FastAPI(title="Drink API")
 

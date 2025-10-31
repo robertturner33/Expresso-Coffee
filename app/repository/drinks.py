@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from app.domains.drinks.models import Drink
-from app.domains.drinks.schemas import DrinkCreate
+from ..models.drinks import Drink
+from ..schemas.drinks import DrinkCreate
 
 class DrinkRepository:
     def __init__(self, db: AsyncSession):

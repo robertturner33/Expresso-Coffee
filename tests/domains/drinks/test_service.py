@@ -1,8 +1,8 @@
 import pytest
 from unittest.mock import AsyncMock, MagicMock
-from app.domains.drinks.service import DrinkService
-from app.domains.drinks.schemas import DrinkCreate
-from app.domains.drinks.models import Drink
+from app.service.drinks import DrinkService
+from app.schemas.drinks import DrinkCreate
+from app.models.drinks import Drink
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import cast
 

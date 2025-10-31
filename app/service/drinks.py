@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.domains.drinks.repository import DrinkRepository
-from app.domains.drinks.schemas import DrinkCreate
-from app.domains.drinks.models import Drink
+from app.repository.drinks import DrinkRepository
+from app.schemas.drinks import DrinkCreate
+from app.models.drinks import Drink
 from typing import List
 
 class DrinkService:
