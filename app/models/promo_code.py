@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, Float, Date
-from .base import BaseORMModel
+from .base import Base
 
 
-class PromoCode(BaseORMModel):
+class PromoCode(Base):
     __tablename__ = "promo_codes"
 
     id = Column(Integer, primary_key=True, index=True)

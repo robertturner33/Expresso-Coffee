@@ -12,7 +12,7 @@ async def test_create_promo(async_client):
   "end_date": "2002-02-01",
 }
     resp = await async_client.post("/promos", json=payload)
-    body = resp.json()
     assert resp.status_code == 201
+    body = resp.json()
     assert body["name"] == payload["name"]
     assert "email" not in body

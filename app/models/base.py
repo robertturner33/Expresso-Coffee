@@ -1,5 +1,4 @@
 from sqlalchemy.orm import DeclarativeBase
 
-class BaseORMModel(DeclarativeBase):
+class Base(DeclarativeBase):
     pass
-__all__ = ["BaseORMModel"]
