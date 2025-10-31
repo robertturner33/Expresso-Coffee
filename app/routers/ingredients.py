@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.ingredients import IngredientCreate, IngredientRead
-from app.service.ingredients import IngredientService
-from app.db import database_connector 
+from ..schemas.ingredients import IngredientCreate, IngredientRead
+from ..service.ingredients import IngredientService
+from ..db import database_connector 
 
 
 async def get_db_session() -> AsyncSession:

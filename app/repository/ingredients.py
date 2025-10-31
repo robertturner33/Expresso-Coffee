@@ -3,8 +3,8 @@ from sqlalchemy.future import select
 from sqlalchemy.exc import IntegrityError # Import for potential DB errors
 from typing import List, Optional
 
-from app.models.ingredients import Ingredient
-from app.schemas.ingredients import IngredientCreate
+from ..models.ingredients import Ingredient
+from ..schemas.ingredients import IngredientCreate
 
 class IngredientRepository:
     def __init__(self, db: AsyncSession):
