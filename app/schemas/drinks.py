@@ -1,20 +1,30 @@
-from pydantic import BaseModel, ConfigDict
-from typing import Optional
+from typing import Optional, List
+from pydantic import ConfigDict
+from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 
-class DrinkBase(BaseModel):
+
+class IngredientEntry(ModelCreateSchema):
+    id: int
+    amount: float
+    unit: str
+
+
+class DrinkBase(ModelCreateSchema):
     name: str
     active: bool = True
-    price: float
-    size: str
-    ingredients: Optional[str] = None
+    description: Optional[str] = None
+    ingredients: Optional[List[IngredientEntry]] = None
+    type: str
+    production_cost: float
+    mark_up_percentage: float
+
 
 class DrinkCreate(DrinkBase):
     pass
 
-class DrinkRead(DrinkBase):
-    id: int
 
-    # Pydantic V2 fix: use model_config with ConfigDict and from_attributes
-    model_config = ConfigDict(
-        from_attributes=True
-    )
+class DrinkRead(DrinkBase, ModelReadSchemaWithID):
+    sale_price: float
+
+    # ensure pydantic reads attributes from the ORM model
+    model_config = ConfigDict(from_attributes=True)
