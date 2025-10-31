@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, DECIMAL, Date, Float,Boolean
-from .base import Base
+from .base import BaseORMModel
 
 
-class Gift_Card(Base):
+class Gift_Card(BaseORMModel):
     __tablename__ = "giftcards"
 
     id = Column(Integer, primary_key=True, index=True)

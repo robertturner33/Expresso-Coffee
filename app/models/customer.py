@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, Boolean, Numeric
-from ..db import Base
+from app.models import BaseORMModel
 
 
-class Customer(Base):
+class Customer(BaseORMModel):
     __tablename__ = "customers"
 
     id = Column(Integer, primary_key=True, index=True)

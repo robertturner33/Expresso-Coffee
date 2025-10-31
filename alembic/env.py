@@ -9,7 +9,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from app.db import DBSettings
-from app.models import Base
+from app.models import BaseORMModel
 
 
 config = context.config
@@ -18,7 +18,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 
-target_metadata = Base.metadata
+target_metadata = BaseORMModel.metadata
 settings = DBSettings()
 ASYNC_DB_URL = settings.async_url  
 
