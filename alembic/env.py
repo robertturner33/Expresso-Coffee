@@ -9,7 +9,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from app.db import DBSettings
-from app.models import Base
+from app.models import BaseORMModel
 
 
 config = context.config
