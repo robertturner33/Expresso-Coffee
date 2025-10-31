@@ -1,5 +1,5 @@
 from ..models.gift_card import Gift_Card
-from ..db import database_connector
+from app.db import database_connector
 
 
 class GiftCardRepository:
