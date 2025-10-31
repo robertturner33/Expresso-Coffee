@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Float, Boolean
-from app.db import Base
+from .base import BaseORMModel
 
-class Drink(Base):
+class Drink(BaseORMModel):
     __tablename__ = "drinks"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
