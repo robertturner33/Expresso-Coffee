@@ -2,10 +2,8 @@ import pytest
 import asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-
-from app.db import Base, get_session
+from app.db import Base, database_connector
 from app.main import app
-
 from httpx import AsyncClient
 
 DATABASE_URL = "postgresql+asyncpg://postgres:root@localhost:5432/expresso"
@@ -40,7 +38,7 @@ async def prepare_database():
 @pytest.fixture
 async def async_client():
     # override dependency
-    app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[database_connector.get_session()] = override_get_session
     async with AsyncClient(app=app, base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()
