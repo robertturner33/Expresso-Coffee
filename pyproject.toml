@@ -26,9 +26,12 @@ psycopg2-binary = "^2.9.11"
 pytest = "^7.4"
 pytest-asyncio = "^0.23"
 httpx = "^0.24"
+<<<<<<< HEAD
+=======
 alembic = "^1.17.1"
 asgi-lifespan = "^2.1.0"
 aiosqlite = "^0.21.0"
+>>>>>>> 9ca611b88a52eb81e1b432907cc0b8ede7ef596f
 coverage = "^7.11.0"
 
 [build-system]
