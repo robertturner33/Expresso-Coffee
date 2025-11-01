@@ -4,14 +4,14 @@ from contextlib import asynccontextmanager
 from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy.orm import declarative_base
 from sqlalchemy.exc import SQLAlchemyError
-from dotenv import load_dotenv 
+from dotenv import load_dotenv
 
 
 load_dotenv()
 
-#db config
+
+# db config
 class DBSettings(BaseSettings):
     def __init__(self):
         super().__init__()
@@ -34,28 +34,17 @@ class DBSettings(BaseSettings):
     def admin_url(self, database: str = "postgres") -> str:
         return f"postgresql+{self.admin_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
 
-Base = declarative_base()
 
-#base & db creation 
-def ensure_database_exists(settings: DBSettings):
-    engine = create_engine(settings.admin_url(), isolation_level="AUTOCOMMIT", future=True)
-    try:
-        with engine.connect() as conn:
-            exists = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :name"),{"name": settings.name}).scalar()
-            if not exists:
-                conn.execute(text(f'CREATE DATABASE "{settings.name}"'))
-    except Exception as e:
-        raise RuntimeError(f"Failed to ensure database exists: {e}")
-    finally:
-        engine.dispose()
-
-#async manager  
+# async manager
 class DatabaseConnector:
     def __init__(self):
         self.settings = DBSettings()
-        ensure_database_exists(self.settings)
-        self.engine = create_async_engine(self.settings.async_url, echo=False, future=True)
-        self.session_factory = async_sessionmaker(bind=self.engine, expire_on_commit=False, class_=AsyncSession)
+        self.engine = create_async_engine(
+            self.settings.async_url, echo=False, future=True
+        )
+        self.session_factory = async_sessionmaker(
+            bind=self.engine, expire_on_commit=False, class_=AsyncSession
+        )
 
     @asynccontextmanager
     async def get_session(self):
@@ -68,6 +57,11 @@ class DatabaseConnector:
             finally:
                 await session.close()
 
+    @asynccontextmanager
+    async def get_connection(self):
+        async with self.engine.begin() as conn:
+            yield conn
+        await conn.close()
+
 
 database_connector = DatabaseConnector()
-
