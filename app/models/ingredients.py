@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, Float
 from .base import BaseORMModel
 
+
 class Ingredient(BaseORMModel):
     __tablename__ = "ingredients"
 
