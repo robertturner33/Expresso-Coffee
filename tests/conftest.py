@@ -20,8 +20,6 @@ async def prepare_db():
 
     """Drop/create all tables on the given async engine URL."""
     async with database_connector.get_connection() as conn:
-        print("Tables in metadata:", BaseORMModel.metadata.tables.keys())
-
         await conn.run_sync(BaseORMModel.metadata.create_all)
     yield
     async with database_connector.get_connection() as conn:
