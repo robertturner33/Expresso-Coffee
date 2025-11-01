@@ -1,9 +1,9 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
-from .base import Base
+from .base import BaseORMModel
 from sqlalchemy.orm import relationship
 
 
-class Vendor(Base):
+class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -16,7 +16,7 @@ class Vendor(Base):
     )
 
 
-class Address(Base):
+class Address(BaseORMModel):
     __tablename__ = "addresses"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -33,7 +33,7 @@ class Address(Base):
     )
 
 
-class Contact(Base):
+class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -47,6 +47,3 @@ class Contact(Base):
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
     )
-
-
-__all__ = ["Vendor", "Address", "Contact"]
