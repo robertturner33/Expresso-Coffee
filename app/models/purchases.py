@@ -1,9 +1,9 @@
 from sqlalchemy import Integer, Float, String, DateTime, JSON, func
 from sqlalchemy.orm import Mapped, mapped_column
-from .base import Base
+from .base import BaseORMModel
 
 
-class Purchase(Base):
+class Purchase(BaseORMModel):
     __tablename__ = "purchases"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

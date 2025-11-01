@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "Expresso API",
+    "_postman_id": "12345678-90ab-cdef-1234-567890abcdef",
+    "description": "Collection for testing Ingredients and Drinks endpoints in the Expresso FastAPI app.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Ingredients",
+      "item": [
+        {
+          "name": "Create Ingredient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sugar\",\n  \"active\": true,\n  \"purchasing_cost\": 1.25,\n  \"unit_amount\": 5.0,\n  \"unit_of_measure\": \"kg\",\n  \"allergens\": \"None\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/ingredients/",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "ingredients",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Ingredients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://127.0.0.1:8000/ingredients/",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "ingredients",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Ingredient by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://127.0.0.1:8000/ingredients/1",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "ingredients",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "item": [
+        {
+          "name": "Create Drink",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Latte\",\n  \"active\": true,\n  \"price\": 4.50,\n  \"size\": \"medium\",\n  \"ingredients\": \"Milk, Coffee\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/drinks/",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "drinks",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Drinks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://127.0.0.1:8000/drinks/",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "drinks",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Drink by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://127.0.0.1:8000/drinks/1",
+              "protocol": "http",
+              "host": [
+                "127.0.0.1"
+              ],
+              "port": "8000",
+              "path": [
+                "drinks",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
