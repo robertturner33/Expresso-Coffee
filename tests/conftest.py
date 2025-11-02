@@ -29,3 +29,4 @@ async def async_client():
     from app.setup import create_app
     async with AsyncClient(app=create_app(), base_url="http://test") as client:
         yield client
+
