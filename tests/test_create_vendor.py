@@ -1,4 +1,5 @@
 import pytest
+from http import HTTPStatus
 
 
 @pytest.mark.anyio
