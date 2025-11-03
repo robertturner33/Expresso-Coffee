@@ -1,5 +1,5 @@
 from __future__ import annotations
-from pydantic import Field, computed_field, Json, JsonValue
+from pydantic import Field, computed_field, JsonValue
 from .base import ModelCreateSchema, ModelReadSchemaWithID
 
 
