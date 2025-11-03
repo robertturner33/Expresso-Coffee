@@ -10,7 +10,7 @@ class DrinkRepository:
         self.db = db
 
     async def create(self, drink: DrinkCreate) -> Drink:
-        # prepare payload dict and compute sale_price
+    
         payload = drink.model_dump()
 
         prod_cost = payload.get("production_cost")
@@ -19,7 +19,7 @@ class DrinkRepository:
             sale_price = prod_cost + (prod_cost * (markup / 100))
             payload["sale_price"] = sale_price
 
-        # Use model's property setter for ingredients JSON handling
+    
         db_drink = Drink(**payload)
         self.db.add(db_drink)
 

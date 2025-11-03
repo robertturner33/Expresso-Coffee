@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# db config
+
 class DBSettings(BaseSettings):
     def __init__(self):
         super().__init__()
@@ -35,7 +35,7 @@ class DBSettings(BaseSettings):
         return f"postgresql+{self.admin_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
 
 
-# async manager
+
 class DatabaseConnector:
     def __init__(self):
         self.settings = DBSettings()

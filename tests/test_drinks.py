@@ -18,23 +18,19 @@ async def test_create_valid_drink_returns_201_and_json(async_client):
         "mark_up_percentage": 100.0,
     }
 
-    resp = await async_client.post("/drinks/", json=body)
+    resp = await async_client.post("/drinks", json=body)
 
-    # Assert status before attempting to decode JSON (avoids JSONDecodeError on error pages)
+    
     assert resp.status_code == HTTPStatus.CREATED, resp.text
 
     data = resp.json()
     assert "id" in data
     data_id = data.pop("id")
 
-    # sale_price should be calculated as production_cost + production_cost * (markup/100)
     expected_sale = body["production_cost"] + (
         body["production_cost"] * (body["mark_up_percentage"] / 100)
     )
-
     assert data.pop("sale_price") == expected_sale
-
-    # ingredients should be returned as list of dicts
     assert data == body
 
 
