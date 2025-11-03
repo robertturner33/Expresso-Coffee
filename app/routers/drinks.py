@@ -16,7 +16,7 @@ async def get_drink_service(db: AsyncSession = Depends(get_db_session)) -> Drink
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
 
-@router.post("/", response_model=DrinkRead, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=DrinkRead, status_code=status.HTTP_201_CREATED)
 async def create_drink(
     drink: DrinkCreate,
     service: DrinkService = Depends(get_drink_service),
