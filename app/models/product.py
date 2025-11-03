@@ -1,5 +1,5 @@
 from __future__ import annotations
-from sqlalchemy import JSON, Integer, String, Boolean, Float, Text, Computed
+from sqlalchemy import JSON, Integer, String, Boolean, Float
 from sqlalchemy.orm import Mapped, mapped_column
 from .base import BaseORMModel
 
