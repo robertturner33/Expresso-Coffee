@@ -15,6 +15,6 @@ class CustomerRead(BaseModel):
     firstname: str
     lastname: str
     email: str
-    lifetime_spent: str
+    lifetime_spent: float
 
     model_config = ConfigDict(from_attributes=True)
