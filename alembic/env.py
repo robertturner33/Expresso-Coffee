@@ -2,8 +2,14 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-
+from pathlib import Path
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
+from dotenv import load_dotenv
+project_root = Path(__file__).resolve().parents[1]
+env_path = project_root / "environments" / ".env"
+load_dotenv(env_path.as_posix())
+
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
