@@ -3,16 +3,21 @@ from pydantic import BaseModel, Field
 
 class ModelCreateSchema(BaseModel):
     """Base class for Create schemas"""
-    model_config = {"extra":"forbid"}
+
+    model_config = {"extra": "forbid"}
 
 
 class ModelReadSchema(BaseModel):
-    model_config = {"from_attributes":True, "extra":"ignore"}
+    model_config = {"from_attributes": True, "extra": "ignore"}
+
 
 class ModelReadSchemaWithID(ModelReadSchema):
     """Base class for Read schemas"""
+
     id: int = Field()
+
 
 class ModelUpdateSchema(BaseModel):
     """Base class for Create schemas"""
-    model_config = {"extra":"forbid"}
+
+    model_config = {"extra": "forbid"}

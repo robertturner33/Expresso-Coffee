@@ -2,14 +2,12 @@ from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
 from pydantic_settings import BaseSettings
-from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 from dotenv import load_dotenv
 
 
 load_dotenv()
-
 
 
 class DBSettings(BaseSettings):
@@ -33,7 +31,6 @@ class DBSettings(BaseSettings):
 
     def admin_url(self, database: str = "postgres") -> str:
         return f"postgresql+{self.admin_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
-
 
 
 class DatabaseConnector:
