@@ -1,6 +1,11 @@
-from fastapi import FastAPI
-from app.routers import root_router
+from pathlib import Path
+import os
+from dotenv import load_dotenv
 
+project_root_dir = Path(__file__).parent.parent.as_posix()
+env_file = Path(project_root_dir, "environment", ".env")
 
-app = FastAPI(title="FastAPI")
-app.include_router(root_router)
+load_dotenv(env_file)
+
+from app.setup import create_app
+app = create_app()
