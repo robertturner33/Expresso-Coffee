@@ -1,13 +1,16 @@
 from sqlalchemy import Column, Integer, String, Boolean, Numeric
 from app.models import BaseORMModel
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Customer(BaseORMModel):
     __tablename__ = "customers"
 
-    id = Column(Integer, primary_key=True, index=True)
-    active = Column(Boolean, default=True, nullable=False)
-    firstname = Column(String, nullable=False)
-    lastname = Column(String, nullable=False)
-    email = Column(String, index=True, nullable=False)
-    lifetime_spent = Column(Numeric(10, 2), default=0.00, nullable=False)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    active: Mapped[Boolean] = mapped_column(Boolean, default=True, nullable=False)
+    firstname: Mapped[String] = mapped_column(String(50), nullable=False)
+    lastname: Mapped[String] = mapped_column(String(50), nullable=False)
+    email: Mapped[String] = mapped_column(String(100), index=True, nullable=False)
+    lifetime_spent: Mapped[Numeric] = mapped_column(
+        Numeric(10, 2), default=0.00, nullable=False
+    )
