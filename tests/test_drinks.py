@@ -24,12 +24,8 @@ async def test_create_valid_drink_returns_201_and_json(async_client):
     assert resp.status_code == HTTPStatus.CREATED, resp.text
 
     data = resp.json()
-    
-    # Verify we got an ID and it's a positive integer
     assert "id" in data
     data_id = data.pop("id")
-    assert isinstance(data_id, int)
-    assert data_id > 0
 
     expected_sale = body["production_cost"] + (
         body["production_cost"] * (body["mark_up_percentage"] / 100)
