@@ -25,7 +25,7 @@ async def test_create_valid_drink_returns_201_and_json(async_client):
 
     data = resp.json()
     
-    # Verify we got an ID and it's a positive integer
+    
     assert "id" in data
     data_id = data.pop("id")
     assert isinstance(data_id, int)
