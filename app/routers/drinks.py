@@ -1,32 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from ..schemas.drinks import DrinkCreate, DrinkRead
-from ..service.drinks import DrinkService
-from ..db import database_connector 
+from fastapi import APIRouter, HTTPException, status
+from app.schemas.drinks import DrinkCreate, DrinkRead
+from app.service.drinks import drinks_service
+from app.exceptions import BadRequest
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
 
-async def get_db_session() -> AsyncSession:
-    """Dependency for getting a database session."""
-    async with database_connector.get_session() as session:
-        yield session
-
-async def get_drink_service(db: AsyncSession = Depends(get_db_session)) -> DrinkService:
-    return DrinkService(db)
-
-router = APIRouter(prefix="/drinks", tags=["drinks"])
 
 @router.post("", response_model=DrinkRead, status_code=status.HTTP_201_CREATED)
-async def create_drink(
-    drink: DrinkCreate,
-    service: DrinkService = Depends(get_drink_service),
-):
-    """
-    Create a new drink. Raises 400 if drink already exists.
-    """
+async def create_drink(drink: DrinkCreate) -> DrinkRead:
     try:
-
-        return await service.create_drink(drink)
-    except ValueError as e:
-        
+        return await drinks_service.create_drink(drink.model_dump())
+    except BadRequest as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
