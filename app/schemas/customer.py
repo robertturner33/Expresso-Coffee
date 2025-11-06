@@ -4,16 +4,16 @@ from typing import Optional
 
 class CustomerCreate(BaseModel):
     active: bool
-    firstname: str
-    lastname: str
+    first_name: str
+    last_name: str
     email: str
     lifetime_spent: Optional[float] = 0.00
 
 
 class CustomerRead(BaseModel):
     id: int
-    firstname: str
-    lastname: str
+    first_name: str
+    last_name: str
     email: str
     lifetime_spent: float
 
