@@ -17,14 +17,14 @@ class PromoCreate(BaseModel):
         if not re.fullmatch(r"[A-Z0-9]+",value):
             raise ValueError("Promo Code should include only capital letters and numbers.")
         if len(value) > 25:
-            raise ValueError("Promo Code can not be longer than 25 characters")
+            raise ValueError("Promo Code can not be longer than 25 characters.")
         return value
     
     @field_validator("description")
     @classmethod
     def valid_description(cls,value:str):
         if len(value) > 75:
-            raise ValueError("Promo Code can not be longer than 75 characters")
+            raise ValueError("Promo Code can not be longer than 75 characters.")
         if not re.fullmatch(r"[A-Za-z0-9 ]+", value):
             raise ValueError("Description should include only letters, numbers and spaces.")
         return value
