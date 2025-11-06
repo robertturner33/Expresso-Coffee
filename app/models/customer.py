@@ -20,6 +20,7 @@ class Customer(BaseORMModel):
     lifetime_spent: Mapped[Numeric] = mapped_column(
         Numeric(10, 2), default=0.00, nullable=False
     )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -30,5 +31,5 @@ class Customer(BaseORMModel):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
-        nullable=False,
+        nullable=True,
     )
