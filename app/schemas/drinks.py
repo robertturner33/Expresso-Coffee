@@ -1,9 +1,10 @@
+from __future__ import annotations
 from typing import Optional, List
-from pydantic import ConfigDict
-from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
+from pydantic import BaseModel, ConfigDict
+from datetime import datetime
 
 
-class IngredientEntry(ModelCreateSchema):
+class IngredientEntry(BaseModel):
     id: int
     amount: float
     unit: str
@@ -11,7 +12,7 @@ class IngredientEntry(ModelCreateSchema):
     model_config = ConfigDict(from_attributes=True)
 
 
-class DrinkBase(ModelCreateSchema):
+class DrinkBase(BaseModel):
     name: str
     active: bool = True
     description: Optional[str] = None
@@ -25,8 +26,17 @@ class DrinkCreate(DrinkBase):
     pass
 
 
-class DrinkRead(DrinkBase, ModelReadSchemaWithID):
+class DrinkRead(BaseModel):
+    id: int
+    name: str
+    active: bool = True
+    description: Optional[str] = None
+    ingredients: Optional[list[IngredientEntry]] = None
+    type: str
+    production_cost: float
+    mark_up_percentage: float
     sale_price: float
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
-   
     model_config = ConfigDict(from_attributes=True)
