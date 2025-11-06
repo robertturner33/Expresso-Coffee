@@ -90,3 +90,97 @@ payload: {
   "mark_up_percentage": 50.0,
   "allergen_list": "milk, wheatz"
 }
+
+- POST/ drinks - create drinks
+body: {
+        "name": "Green Tea",
+        "active": true,
+        "description": "Green Tea",
+        "ingredients": [
+            {"id": 3, "amount": 200.0, "unit": "ml"},
+            {"id": 5, "amount": 50.0, "unit": "ml"}
+        ],
+        "type": "Tea",
+        "production_cost": 1.5,
+        "mark_up_percentage": 100.0
+    }
+
+- POST/ vendors - create vendors
+body: {
+ "companyname": "American Bakery", 
+  "addresses": [{
+    "street": "Some St",
+    "city": "Chicago", 
+    "state": "IL", 
+    "zip": "12345" 
+  }],
+  "contacts": [{
+    "name": "Joe", 
+    "email": "joe@mail.com", 
+    "title": "manager", 
+    "phone": "1234567890"
+  }]
+}
+
+- POST/ Purchases - create purchase
+body : {
+ "companyname": "American Bakery", 
+  "addresses": [{
+    "street": "Some St",
+    "city": "Chicago", 
+    "state": "IL", 
+    "zip": "12345" 
+  }],
+  "contacts": [{
+    "name": "Joe", 
+    "email": "joe@mail.com", 
+    "title": "manager", 
+    "phone": "1234567890"
+  }]
+}
+
+- POST/ Customer - create customer
+body: {
+ "companyname": "American Bakery", 
+  "addresses": [{
+    "street": "Some St",
+    "city": "Chicago", 
+    "state": "IL", 
+    "zip": "12345" 
+  }],
+  "contacts": [{
+    "name": "Joe", 
+    "email": "joe@mail.com", 
+    "title": "manager", 
+    "phone": "1234567890"
+  }]
+}
+
+- POST/ Gift Cards - create gift card
+{
+  "code": "GIFT2025WEB",
+  "purchase_date": "2025-10-30",
+  "initial_balance": 100.0,
+  "remaining_balance": 100.0,
+  "active": true
+}
+
+-POST /ingredients - create ingredient
+{
+		"name": "Tomato",
+		"active": true,
+		"purchasing_cost": 1.25,
+		"unit_amount": 100.0,
+		"unit_of_measure": "grams",
+		"allergens": null
+	}
+
+- POST /promos - create promo code
+{
+  "name": "Bob Ross",
+  "description": "summer sale",
+  "type": "Flat",
+  "amount": 10,
+  "start_date": "2001-01-01",
+  "end_date": "2002-02-01"
+}

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter,status
 from ..schemas.customer import CustomerCreate, CustomerRead
 from ..service.customer import customer_service
 

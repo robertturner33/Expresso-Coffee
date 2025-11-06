@@ -10,14 +10,13 @@ class Drink(BaseORMModel):
     active = Column(Boolean, default=True)
     name = Column(String, nullable=False, unique=True)
     description = Column(String, nullable=True)
-    # store ingredients as JSON string in the DB (column name 'ingredients'), expose as Python list via property
     _ingredients = Column('ingredients', String, nullable=True)
     type = Column(String, nullable=False)
     production_cost = Column(Float, nullable=False)
     mark_up_percentage = Column(Float, nullable=False)
     sale_price = Column(Float, nullable=True)
 
-    # helper property to get/set ingredients as Python list/dict rather than raw JSON string
+    
     @property
     def ingredients(self):
         val = getattr(self, "_ingredients", None)

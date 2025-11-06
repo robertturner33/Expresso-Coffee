@@ -2,7 +2,14 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+from pathlib import Path
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
+from dotenv import load_dotenv
+project_root = Path(__file__).resolve().parents[1]
+env_path = project_root / "environments" / ".env"
+load_dotenv(env_path.as_posix())
+
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
@@ -20,26 +27,39 @@ if config.config_file_name is not None:
 
 target_metadata = BaseORMModel.metadata
 settings = DBSettings()
-ASYNC_DB_URL = settings.async_url  
+ASYNC_DB_URL = settings.async_url
 
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
-    context.configure(url=ASYNC_DB_URL,target_metadata=target_metadata,literal_binds=True,compare_type=True,compare_server_default=True)
+    context.configure(
+        url=ASYNC_DB_URL,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        compare_type=True,
+        compare_server_default=True,
+    )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def do_run_migrations(connection: Connection) -> None:
     """Actual migration runner when a connection is present."""
-    context.configure(connection=connection,target_metadata=target_metadata,compare_type=True,compare_server_default=True,)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        compare_type=True,
+        compare_server_default=True,
+    )
     with context.begin_transaction():
         context.run_migrations()
 
 
 async def run_async_migrations() -> None:
     """Create async engine/connection and run migrations."""
-    connectable: AsyncEngine = create_async_engine(ASYNC_DB_URL,poolclass=pool.NullPool,future=True)
+    connectable: AsyncEngine = create_async_engine(
+        ASYNC_DB_URL, poolclass=pool.NullPool, future=True
+    )
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

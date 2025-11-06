@@ -1,0 +1,280 @@
+{
+	"info": {
+		"_postman_id": "46731919-a893-4638-b35f-ea808e3860bb",
+		"name": "Sprint 1",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48950225",
+		"_collection_link": "https://rturner-e9fbb0a5-5547926.postman.co/workspace/rturner-e9fbb0a5's-Workspace~de21ef7d-293a-4cba-85ba-fc32731addd9/collection/48950225-46731919-a893-4638-b35f-ea808e3860bb?action=share&source=collection_link&creator=48950225"
+	},
+	"item": [
+		{
+			"name": "Purchase",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"customer_id\": 12,\r\n  \"promo_code_id\": null,\r\n  \"purchase_total\": 27.0,\r\n  \"products\": [\r\n    { \"product_id\": 1, \"quantity\": 2 },\r\n    { \"product_id\": 2, \"quantity\": 1 }\r\n  ],\r\n  \"payment_method\": \"cash\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/purchases",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"purchases"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Products",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"type\": \"Baked Good\",\r\n  \"active\": true,\r\n  \"name\": \"Blueberry Muffin\",\r\n  \"vendor_id\": 2,\r\n  \"purchasing_cost\": 2.0,\r\n  \"mark_up_percentage\": 50.0\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/products",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Vendors",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n \"companyname\": \"American Bakery\", \r\n  \"addresses\": [{\r\n    \"street\": \"Some St\",\r\n    \"city\": \"Chicago\", \r\n    \"state\": \"IL\", \r\n    \"zip\": \"12345\" \r\n  }],\r\n  \"contacts\": [{\r\n    \"name\": \"Joe\", \r\n    \"email\": \"joe@mail.com\", \r\n    \"title\": \"manager\", \r\n    \"phone\": \"1234567890\"\r\n  }]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/vendors",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"vendors"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Drinks",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"name\": \"Iced Coffee\",\r\n        \"active\": true,\r\n        \"description\": \"Cold brewed coffee with ice and milk\",\r\n        \"ingredients\": [\r\n            {\"id\": 1, \"amount\": 200.0, \"unit\": \"ml\"},\r\n            {\"id\": 2, \"amount\": 50.0, \"unit\": \"ml\"}\r\n        ],\r\n        \"type\": \"coffee\",\r\n        \"production_cost\": 1.5,\r\n        \"mark_up_percentage\": 100.0\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/drinks",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"drinks"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Customers",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"active\": true,\r\n        \"firstname\": \"Alice\",\r\n        \"lastname\": \"Johnson\",\r\n        \"email\": \"alice@example.com\",\r\n        \"lifetime_spent\": 0.0\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/customers",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"customers"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GiftCards",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"code\": \"GIFT2025WEB\",\r\n  \"purchase_date\": \"2025-10-30\",\r\n  \"initial_balance\": 100.0,\r\n  \"remaining_balance\": 100.0,\r\n  \"active\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/giftcards",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"giftcards"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Ingredients",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\t\t\"name\": \"Tomato\",\r\n\t\t\"active\": true,\r\n\t\t\"purchasing_cost\": 1.25,\r\n\t\t\"unit_amount\": 100.0,\r\n\t\t\"unit_of_measure\": \"grams\",\r\n\t\t\"allergens\": null\r\n\t}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/ingredients",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"ingredients"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Promo Code",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Bob Ross\",\r\n  \"description\": \"summer sale\",\r\n  \"type\": \"Flat\",\r\n  \"amount\": 10,\r\n  \"start_date\": \"2001-01-01\",\r\n  \"end_date\": \"2002-02-01\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/promos",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"promos"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

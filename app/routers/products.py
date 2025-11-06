@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter,status
 from ..schemas.products import ProductCreate, ProductRead
 from ..service.products import products_service
 

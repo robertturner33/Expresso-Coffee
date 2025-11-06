@@ -28,5 +28,5 @@ class DrinkCreate(DrinkBase):
 class DrinkRead(DrinkBase, ModelReadSchemaWithID):
     sale_price: float
 
-    # ensure pydantic reads attributes from the ORM model
+   
     model_config = ConfigDict(from_attributes=True)
