@@ -39,14 +39,14 @@ class ContactRead(BaseModel):
 
 
 class VendorCreate(BaseModel):
-    companyname: str
+    company_name: str
     addresses: List[AddressCreate]
     contacts: List[ContactCreate]
 
 
 class VendorRead(BaseModel):
     id: int
-    companyname: str
+    company_name: str
     addresses: List[AddressRead]
     contacts: List[ContactRead]
 
