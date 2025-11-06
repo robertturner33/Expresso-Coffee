@@ -1,17 +1,22 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
 from .base import BaseORMModel
 from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import validates
 
 
 class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
-    id = Column(Integer, primary_key=True, index=True)
-    company_name = Column(String, nullable=False)
-    addresses = relationship(
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=True, unique=True
+    )
+    company_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+
+    addresses: Mapped[list["Address"]] = relationship(
         "Address", back_populates="vendor", cascade="all, delete-orphan"
     )
-    contacts = relationship(
+    contacts: Mapped[list["Contact"]] = relationship(
         "Contact", back_populates="vendor", cascade="all, delete-orphan"
     )
 
@@ -19,31 +24,47 @@ class Vendor(BaseORMModel):
 class Address(BaseORMModel):
     __tablename__ = "addresses"
 
-    id = Column(Integer, primary_key=True, index=True)
-    street = Column(String, nullable=False)
-    unit = Column(String, nullable=True)
-    city = Column(String, nullable=False)
-    state = Column(String, nullable=False)
-    zip = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="addresses")
-    vendor_id = Column(
-        Integer,
+    id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    street: Mapped[String] = mapped_column(String(50), nullable=False)
+    unit: Mapped[String] = mapped_column(String(50), nullable=False)
+    city: Mapped[String] = mapped_column(String(50), nullable=False)
+    state: Mapped[String] = mapped_column(String(50), nullable=False)
+    zip: Mapped[String] = mapped_column(String(50), nullable=False)
+    vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
+        nullable=False,
     )
+    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="addresses")
 
 
 class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
-    email = Column(String, nullable=False)
-    title = Column(String, nullable=False)
-    phone = Column(String, nullable=False)
+    id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[String] = mapped_column(String(50), nullable=False)
+    email: Mapped[String] = mapped_column(String(100), nullable=False)
+    title: Mapped[String] = mapped_column(String(50), nullable=False)
+    phone: Mapped[String] = mapped_column(String(50), nullable=False)
     vendor = relationship("Vendor", back_populates="contacts")
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
     )
+
+    @validates("email", "phone")
+    def validate_contact_info(self, key, value):
+        if key == "email":
+            current_email = value
+            current_phone = self.phone
+        else:
+            current_email = self.email
+            current_phone = value
+
+        if not (current_email or current_phone):
+            raise ValueError(
+                "You must provide either an email address or a phone number for the contact."
+            )
+
+        return value
