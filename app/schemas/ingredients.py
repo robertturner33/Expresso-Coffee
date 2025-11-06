@@ -5,7 +5,7 @@ from pydantic import Field, field_validator
 from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 import re
 
-VALID_UNITS = Literal["g", "lbs", "c", "oz", "fl oz", "L", "pt", "qt"]
+VALID_UNITS = Literal["g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"]
 
 
 class IngredientBase(ModelCreateSchema):
@@ -28,15 +28,15 @@ class IngredientBase(ModelCreateSchema):
     )
     unit_of_measure: VALID_UNITS = Field(
         ...,
-        description="One of: g (gram), lbs (pounds), c (cup), oz (dry ounce), fl oz(fluid oz), L (liter), pt (pint), qt (quart)"
+        description="One of: g (gram), lbs (pounds), c (cup), oz (dry ounce), fl_oz (fluid oz), L (liter), pt (pint), qt (quart)"
     )
     
     @field_validator('unit_of_measure')
     @classmethod
     def validate_unit(cls, v: str):
-        allowed = {"g", "lbs", "c", "oz", "fl oz", "L", "pt", "qt"}
+        allowed = {"g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"}
         if v not in allowed:
-            raise ValueError("Input should be 'g', 'lbs', 'c', 'oz', 'fl oz', 'L', 'pt' or 'qt'")
+            raise ValueError("Input_should_be_'g',_'lbs',_'c',_'oz',_'fl_oz',_'L',_'pt'_or_'qt'")
         return v
     allergens: Optional[str] = Field(
         None,
@@ -50,18 +50,18 @@ class IngredientBase(ModelCreateSchema):
             exp_raw = int(v.as_tuple().exponent)
             exp = -exp_raw if exp_raw < 0 else 0
         except Exception:
-            raise ValueError('ensure that there are no more than 2 decimal places')
+            raise ValueError('ensure_that_there_are_no_more_than_2_decimal_places')
         if exp > 2:
-            raise ValueError('ensure that there are no more than 2 decimal places')
+            raise ValueError('ensure_that_there_are_no_more_than_2_decimal_places')
         return v
 
     @field_validator('name')
     @classmethod
     def validate_name(cls, v: str):
         if len(v) > 100:
-            raise ValueError('String should have at most 100 characters')
+            raise ValueError('String_should_have_at_most_100_characters')
         if not re.match(r"^[a-zA-Z0-9\s']+$", v):
-            raise ValueError('string does not match pattern')
+            raise ValueError('string_does_not_match_pattern')
         return v
 
     @field_validator('allergens')
@@ -71,7 +71,7 @@ class IngredientBase(ModelCreateSchema):
             return v
         parts = [p.strip() for p in v.split(',')]
         if not all(p.replace(' ', '').isalpha() for p in parts if p):
-            raise ValueError("Allergens must be words separated by commas")
+            raise ValueError("Allergens_must_be_words_separated_by_commas")
         return v
 
 
