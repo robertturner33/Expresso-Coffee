@@ -10,6 +10,7 @@ class PromoCreate(BaseModel):
     amount: float = Field(gt=0)
     start_date: date
     end_date: date
+    minimum_purchase_amount: float
     
     @field_validator("name")
     @classmethod
@@ -61,6 +62,12 @@ class PromoCreate(BaseModel):
             raise ValueError("End date must be a valid date in mm/dd/yyyy format.")
         if start_date and value <= start_date:
             raise ValueError("End date must occur after start date.")
+        return value
+    @field_validator("minimum_purchase_amount")
+    @classmethod
+    def valid_minimum_purchase_amount(cls, value: float):
+        if value < 0:
+            raise ValueError("Minimum purchase amount must be entered and be above $0.")
         return value
 
 class PromoCodeRead(PromoCreate):
