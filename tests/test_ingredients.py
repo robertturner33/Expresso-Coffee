@@ -15,7 +15,7 @@ async def test_create_valid_ingredient_returns_201_and_json(async_client):
         "allergens": None
     }
 
-    resp = await async_client.post("/ingredients/", json=body)
+    resp = await async_client.post("ingredients", json=body)
     assert resp.status_code == HTTPStatus.CREATED, resp.text
 
     data = resp.json()
@@ -67,7 +67,7 @@ async def test_ingredient_validation_errors(async_client, invalid_data, expected
         **invalid_data
     }
 
-    resp = await async_client.post("/ingredients/", json=body)
+    resp = await async_client.post("ingredients", json=body)
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
     assert expected_error in resp.text, f"Expected '{expected_error}' in response: {resp.text}"
