@@ -20,6 +20,18 @@ class Vendor(BaseORMModel):
         "Contact", back_populates="vendor", cascade="all, delete-orphan"
     )
 
+    @validates("contacts")
+    def validate_contact_count(self, key, contact):
+        """
+        Validator to limit the number of contacts to 3.
+        This is called when appending to the 'contacts' list.
+        """
+        if len(self.contacts) >= 3:
+            raise ValueError(
+                f"Vendor '{self.company_name}' cannot have more than 3 contacts."
+            )
+        return contact
+
 
 class Address(BaseORMModel):
     __tablename__ = "addresses"
