@@ -12,5 +12,4 @@ async def create_drink(drink: DrinkCreate) -> DrinkRead:
         return await drinks_service.create_drink(drink.model_dump())
     except BadRequest as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
