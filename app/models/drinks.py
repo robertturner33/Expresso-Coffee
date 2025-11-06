@@ -1,4 +1,5 @@
-from sqlalchemy import Computed, Integer, Numeric, String, Float, Boolean
+from datetime import datetime
+from sqlalchemy import Computed, Integer, Numeric, String, Boolean, func, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 from .base import BaseORMModel
 import json
@@ -16,6 +17,8 @@ class Drink(BaseORMModel):
     production_cost: Mapped[float] = mapped_column(Numeric(12,2), nullable= False)
     mark_up_percentage: Mapped[float] = mapped_column(Numeric(5,2), nullable=False)
     sale_price: Mapped[float] = mapped_column(Numeric(12, 2),Computed("(production_cost * (1 + (mark_up_percentage / 100.0)))", persisted=True),nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
     @property

@@ -1,41 +1,72 @@
 from __future__ import annotations
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Any, Dict, Iterable, List
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from zoneinfo import ZoneInfo
-from typing import Dict, Any, List
 from app.db import database_connector
+from app.exceptions import BadRequest
 from app.models.drinks import Drink
-from app.validators.drinks import validate_payload, verify_ingredient_ids
+from app.models.ingredients import Ingredient
+from app.validators.drinks import validate_payload
 
-CENTRAL = ZoneInfo("America/Chicago")
+try:
+    CENTRAL = ZoneInfo("America/Chicago")
+except Exception:
+    CENTRAL = timezone.utc
+
+
+async def verify_ingredient_ids(session: AsyncSession, ids: Iterable[int]) -> None:
+    """
+    Ensure every provided ingredient id exists; otherwise raise BadRequest.
+    No-op if ids is empty/None.
+    """
+    ids_list: List[int] = [int(i) for i in ids if i is not None]
+    if not ids_list:
+        return
+
+    stmt = select(func.count(Ingredient.id)).where(Ingredient.id.in_(ids_list))
+    res = await session.execute(stmt)
+    found = int(res.scalar_one() or 0)
+
+    if found != len(set(ids_list)):
+        raise BadRequest("One or more ingredient ids are invalid")
 
 
 class DrinksRepository:
     async def create_drink(self, data: Dict[str, Any]) -> Drink:
         """
-        - Validates input per AC
-        - Verifies all ingredient IDs exist (400 if any invalid)
-        - Sets created_at/updated_at (Central) on the model
-        - Never inserts sale_price (DB computed); flush+refresh to load it
+        - Validate input per AC (validators.drinks.validate_payload)
+        - Verify ingredient IDs exist (400 if any invalid)
+        - Never insert sale_price (DB computed)
+        - Set created_at/updated_at if those columns exist on the model
         """
+        # 1) Validate + sanitize
         payload = validate_payload(dict(data))
-        payload.pop("sale_price", None)
+        payload.pop("sale_price", None)  # generated column in DB
 
-        
+        # 2) Gather ingredient IDs for DB check
         ids: List[int] = []
         if payload.get("ingredients"):
             ids = [int(item["id"]) for item in payload["ingredients"]]
 
-        now_cst = datetime.now(tz=CENTRAL)
-        payload["created_at"] = now_cst
-        payload["updated_at"] = now_cst
+        # 3) Conditionally set timestamps (only if model actually has these attrs)
+        now_ts = datetime.now(tz=CENTRAL)
+        if hasattr(Drink, "created_at"):
+            payload["created_at"] = now_ts
+        if hasattr(Drink, "updated_at"):
+            payload["updated_at"] = now_ts
 
+        # 4) DB work
         async with database_connector.get_session() as session:
             await verify_ingredient_ids(session, ids)
-            obj = Drink(**payload)
+
+            obj = Drink(**payload)  # ingredients setter will JSON-serialize
             session.add(obj)
-            await session.flush()  
-            await session.refresh(obj)  
+            await session.flush()
+            await session.refresh(obj)  # loads computed sale_price
             await session.commit()
             return obj
+
 
 drinks_repository = DrinksRepository()

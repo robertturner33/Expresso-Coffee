@@ -19,23 +19,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    # Drop existing plain column (nullable True in base)
-    op.drop_column("drinks", "sale_price")
-
-    # Re-add as a computed / generated column (Postgres)
-    # NOTE: Uses Float (to match your current columns). If you later switch
-    # to Numeric for money math, do another migration.
     op.add_column(
         "drinks",
-        sa.Column(
-            "sale_price",
-            sa.Float(),
-            sa.Computed("(production_cost * (1 + (mark_up_percentage / 100.0)))", persisted=True),
-            nullable=False,
-        ),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+    )
+    op.add_column(
+        "drinks",
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
     )
 
+
 def downgrade() -> None:
-    # Revert to a regular nullable column
-    op.drop_column("drinks", "sale_price")
-    op.add_column("drinks", sa.Column("sale_price", sa.Float(), nullable=True))
+    op.drop_column("drinks", "updated_at")
+    op.drop_column("drinks", "created_at")
