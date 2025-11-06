@@ -4,7 +4,7 @@ import pytest
 @pytest.mark.anyio
 async def test_create_vendor(async_client):
     payload = {
-        "companyname": "American Bakery",
+        "company_name": "American Bakery",
         "addresses": [
             {
                 "street": "123 Main St",
@@ -22,10 +22,10 @@ async def test_create_vendor(async_client):
             }
         ],
     }
-    resp = await async_client.post("/vendors/", json=payload)
+    resp = await async_client.post("/vendors", json=payload)
     assert resp.status_code == 201
     body = resp.json()
-    assert body["companyname"] == payload["companyname"]
+    assert body["company_name"] == payload["company_name"]
 
     for expected, actual in zip(payload["addresses"], body["addresses"]):
         for key in expected:

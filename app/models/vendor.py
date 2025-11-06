@@ -7,7 +7,7 @@ class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
     id = Column(Integer, primary_key=True, index=True)
-    companyname = Column(String, nullable=False)
+    company_name = Column(String, nullable=False)
     addresses = relationship(
         "Address", back_populates="vendor", cascade="all, delete-orphan"
     )
