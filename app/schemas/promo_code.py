@@ -29,7 +29,7 @@ class PromoCreate(BaseModel):
             raise ValueError("Description should include only letters, numbers and spaces.")
         return value
     
-    @field_validator("Type")
+    @field_validator("type")
     @classmethod
     def valid_type(cls,value:str): 
         if value not in ["flat", "percent"]:
