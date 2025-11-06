@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ValidationInfo
 from datetime import date
 import re
 
@@ -11,7 +11,7 @@ class PromoCreate(BaseModel):
     start_date: date
     end_date: date
     
-    @field_validator("code")
+    @field_validator("name")
     @classmethod
     def valid_name(cls,value:str):
         if not re.fullmatch(r"[A-Z0-9]+",value):
@@ -38,8 +38,8 @@ class PromoCreate(BaseModel):
     
     @field_validator("amount")
     @classmethod
-    def valid_amount(cls, value: float, values):
-        promo_type = values.get("type")
+    def valid_amount(cls, value: float, info: ValidationInfo):
+        promo_type = info.data.get("type")
         if promo_type == "percent":
             if not value.is_integer():
                 raise ValueError("Amount must be a whole number when type is 'percent'.")
@@ -55,8 +55,8 @@ class PromoCreate(BaseModel):
         return value
     @field_validator("end_date")
     @classmethod
-    def valid_end_date(cls, value: date, values):
-        start_date = values.get("start_date")
+    def valid_end_date(cls, value: date, info: ValidationInfo):
+        start_date = info.data.get("start_date")
         if not isinstance(value, date):
             raise ValueError("End date must be a valid date in mm/dd/yyyy format.")
         if start_date and value <= start_date:

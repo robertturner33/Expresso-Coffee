@@ -7,7 +7,7 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
 
-
+promo_code_service = PromoCodeService()
 
 
 
