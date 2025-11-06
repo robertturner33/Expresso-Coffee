@@ -14,7 +14,6 @@ class Ingredient(BaseORMModel):
     unit_of_measure = Column(String, nullable=False)
     allergens = Column(String)
 
-    # Audit timestamps with automatic updates
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),

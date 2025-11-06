@@ -5,10 +5,8 @@ from pydantic import Field, field_validator, BeforeValidator
 from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 import re
 
-# Valid units of measure
 VALID_UNITS = Literal["g", "lbs", "c", "oz", "fl oz", "L", "pt", "qt"]
 
-# Convert float to Decimal for exact decimal precision
 FloatToDecimal = BeforeValidator(lambda x: Decimal(str(float(x))))
 
 class IngredientBase(ModelCreateSchema):
@@ -48,7 +46,7 @@ class IngredientBase(ModelCreateSchema):
     def validate_allergens(cls, v):
         if v is None:
             return v
-        # Split by commas and check that each part is a word
+        
         parts = [p.strip() for p in v.split(',')]
         if not all(p.replace(' ', '').isalpha() for p in parts if p):
             raise ValueError("Allergens must be words separated by commas")
