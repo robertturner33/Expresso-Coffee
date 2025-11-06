@@ -5,7 +5,7 @@ from app.models import BaseORMModel
 class Customer(BaseORMModel):
     __tablename__ = "customers"
 
-    id = Column(Integer, primary_key=True, index=True)
+    # id = Column(Integer, primary_key=True, index=True)
     active = Column(Boolean, default=True, nullable=False)
     first_name = Column(String, nullable=False)
     last_name = Column(String, nullable=False)

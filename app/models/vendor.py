@@ -6,7 +6,7 @@ from sqlalchemy.orm import relationship
 class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
-    id = Column(Integer, primary_key=True, index=True)
+    # id = Column(Integer, primary_key=True, index=True)
     company_name = Column(String, nullable=False)
     addresses = relationship(
         "Address", back_populates="vendor", cascade="all, delete-orphan"
@@ -19,7 +19,7 @@ class Vendor(BaseORMModel):
 class Address(BaseORMModel):
     __tablename__ = "addresses"
 
-    id = Column(Integer, primary_key=True, index=True)
+    # id = Column(Integer, primary_key=True, index=True)
     street = Column(String, nullable=False)
     unit = Column(String, nullable=True)
     city = Column(String, nullable=False)
@@ -36,7 +36,7 @@ class Address(BaseORMModel):
 class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
-    id = Column(Integer, primary_key=True, index=True)
+    # id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     email = Column(String, nullable=False)
     title = Column(String, nullable=False)

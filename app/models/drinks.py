@@ -6,7 +6,7 @@ import json
 class Drink(BaseORMModel):
     __tablename__ = "drinks"
 
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    # id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     active = Column(Boolean, default=True)
     name = Column(String, nullable=False, unique=True)
     description = Column(String, nullable=True)

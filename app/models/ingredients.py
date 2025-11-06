@@ -5,7 +5,7 @@ from .base import BaseORMModel
 class Ingredient(BaseORMModel):
     __tablename__ = "ingredients"
 
-    id = Column(Integer, primary_key=True, index=True)
+    # id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, nullable=False)
     active = Column(Boolean, default=True)
     purchasing_cost = Column(Float)
