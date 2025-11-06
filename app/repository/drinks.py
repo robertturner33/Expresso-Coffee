@@ -1,32 +1,41 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import IntegrityError
-from ..models.drinks import Drink
-from ..schemas.drinks import DrinkCreate
-import json
+from __future__ import annotations
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from typing import Dict, Any, List
+from app.db import database_connector
+from app.models.drinks import Drink
+from app.validators.drinks import validate_payload, verify_ingredient_ids
+
+CENTRAL = ZoneInfo("America/Chicago")
 
 
-class DrinkRepository:
-    def __init__(self, db: AsyncSession):
-        self.db = db
+class DrinksRepository:
+    async def create_drink(self, data: Dict[str, Any]) -> Drink:
+        """
+        - Validates input per AC
+        - Verifies all ingredient IDs exist (400 if any invalid)
+        - Sets created_at/updated_at (Central) on the model
+        - Never inserts sale_price (DB computed); flush+refresh to load it
+        """
+        payload = validate_payload(dict(data))
+        payload.pop("sale_price", None)
 
-    async def create(self, drink: DrinkCreate) -> Drink:
-    
-        payload = drink.model_dump()
+        
+        ids: List[int] = []
+        if payload.get("ingredients"):
+            ids = [int(item["id"]) for item in payload["ingredients"]]
 
-        prod_cost = payload.get("production_cost")
-        markup = payload.get("mark_up_percentage")
-        if prod_cost is not None and markup is not None:
-            sale_price = prod_cost + (prod_cost * (markup / 100))
-            payload["sale_price"] = sale_price
+        now_cst = datetime.now(tz=CENTRAL)
+        payload["created_at"] = now_cst
+        payload["updated_at"] = now_cst
 
-    
-        db_drink = Drink(**payload)
-        self.db.add(db_drink)
+        async with database_connector.get_session() as session:
+            await verify_ingredient_ids(session, ids)
+            obj = Drink(**payload)
+            session.add(obj)
+            await session.flush()  
+            await session.refresh(obj)  
+            await session.commit()
+            return obj
 
-        try:
-            await self.db.commit()
-            await self.db.refresh(db_drink)
-            return db_drink
-        except IntegrityError as e:
-            await self.db.rollback()
-            raise ValueError(f"Database integrity error: {e}")
+drinks_repository = DrinksRepository()

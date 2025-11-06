@@ -25,8 +25,14 @@ class DrinkCreate(DrinkBase):
     pass
 
 
-class DrinkRead(DrinkBase, ModelReadSchemaWithID):
+class DrinkRead(ModelReadSchemaWithID):
+    name: str
+    active: bool = True
+    description: Optional[str] = None
+    ingredients: Optional[List[IngredientEntry]] = None
+    type: str
+    production_cost: float
+    mark_up_percentage: float
     sale_price: float
-
-   
+    
     model_config = ConfigDict(from_attributes=True)

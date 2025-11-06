@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean
+from sqlalchemy import Computed, Integer, Numeric, String, Float, Boolean
+from sqlalchemy.orm import Mapped, mapped_column
 from .base import BaseORMModel
 import json
 
@@ -6,17 +7,17 @@ import json
 class Drink(BaseORMModel):
     __tablename__ = "drinks"
 
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    active = Column(Boolean, default=True)
-    name = Column(String, nullable=False, unique=True)
-    description = Column(String, nullable=True)
-    _ingredients = Column('ingredients', String, nullable=True)
-    type = Column(String, nullable=False)
-    production_cost = Column(Float, nullable=False)
-    mark_up_percentage = Column(Float, nullable=False)
-    sale_price = Column(Float, nullable=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    name: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    description: Mapped[str] = mapped_column(String, nullable=True)
+    _ingredients: Mapped[str] = mapped_column('ingredients', String, nullable=True)
+    type: Mapped[str] = mapped_column(String, nullable=False)
+    production_cost: Mapped[float] = mapped_column(Numeric(12,2), nullable= False)
+    mark_up_percentage: Mapped[float] = mapped_column(Numeric(5,2), nullable=False)
+    sale_price: Mapped[float] = mapped_column(Numeric(12, 2),Computed("(production_cost * (1 + (mark_up_percentage / 100.0)))", persisted=True),nullable=False)
 
-    
+
     @property
     def ingredients(self):
         val = getattr(self, "_ingredients", None)
