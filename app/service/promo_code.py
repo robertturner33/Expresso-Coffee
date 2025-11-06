@@ -8,4 +8,6 @@ class PromoCodeService:
         return PromoCodeRead.model_validate(promo_code)
 
 
-promo_code_service = PromoCodeService()
+
+
+
