@@ -10,6 +10,7 @@ async def test_create_promo(async_client):
   "amount": 10,
   "start_date": "2001-01-01",
   "end_date": "2002-02-01",
+  "minimum_purchase_amount": 5.00
 }
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
@@ -17,3 +18,20 @@ async def test_create_promo(async_client):
     assert promo_code_id is not None
     assert resp.status_code == 201
     assert body == payload
+
+@pytest.mark.anyio
+async def test_create_promo_invalid_name(async_client):
+    payload = {
+  "name": "Bob Ross!",
+  "description": "summer sale",
+  "type": "Flat",
+  "amount": 10,
+  "start_date": "2001-01-01",
+  "end_date": "2002-02-01",
+  "minimum_purchase_amount": 5.00
+}
+    resp = await async_client.post("/promos", json=payload)
+    body = resp.json()
+    assert resp.status_code == 400
+    assert body["detail"] == "Promo Code should include only capital letters and numbers."
+
