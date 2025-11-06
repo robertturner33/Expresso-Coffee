@@ -24,6 +24,6 @@ class CustomerRead(BaseModel):
     phone_number: PhoneNumber
     lifetime_spent: float
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
