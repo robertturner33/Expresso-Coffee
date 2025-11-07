@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Integer, String, ForeignKey
 from .base import BaseORMModel
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import Mapped, mapped_column
@@ -54,29 +54,13 @@ class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
     id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    name: Mapped[String] = mapped_column(String(50), nullable=False)
-    email: Mapped[String] = mapped_column(String(100), nullable=False)
+    name: Mapped[String] = mapped_column(String(50), nullable=True)
+    email: Mapped[String] = mapped_column(String(100), nullable=True)
     title: Mapped[String] = mapped_column(String(50), nullable=False)
     phone: Mapped[String] = mapped_column(String(50), nullable=False)
-    vendor = relationship("Vendor", back_populates="contacts")
-    vendor_id = Column(
-        Integer,
+    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="contacts")
+    vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
+        nullable=False,
     )
-
-    @validates("email", "phone")
-    def validate_contact_info(self, key, value):
-        if key == "email":
-            current_email = value
-            current_phone = self.phone
-        else:
-            current_email = self.email
-            current_phone = value
-
-        if not (current_email or current_phone):
-            raise ValueError(
-                "You must provide either an email address or a phone number for the contact."
-            )
-
-        return value

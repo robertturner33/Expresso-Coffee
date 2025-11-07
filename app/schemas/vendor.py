@@ -1,4 +1,11 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    ValidationInfo,
+)
 from typing import Optional, List
 from datetime import datetime
 from typing import Annotated
@@ -22,27 +29,33 @@ class AddressRead(BaseModel):
     city: str
     state: str
     zip: str
-    created_at: datetime
-    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class ContactCreate(BaseModel):
     name: AlphanumericStr
-    email: EmailStr
+    email: Optional[EmailStr] = None
     title: str
-    phone: str
+    phone: Optional[PhoneNumber] = None
+
+    @field_validator("phone", mode="before")
+    def check_email_or_phone(cls, v, info: ValidationInfo):
+        email_value = info.data.get("email")
+
+        if v is None and email_value is None:
+            raise ValueError(
+                "You must provide either an email address or a phone number for the contact."
+            )
+        return v
 
 
 class ContactRead(BaseModel):
     id: int
     name: AlphanumericStr
-    email: EmailStr
+    email: Optional[EmailStr]
     title: str
-    phone: str
-    created_at: datetime
-    updated_at: datetime
+    phone: Optional[PhoneNumber]
 
     model_config = ConfigDict(from_attributes=True)
 
