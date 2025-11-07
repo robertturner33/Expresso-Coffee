@@ -3,7 +3,7 @@ from ..schemas.promo_code import PromoCreate, PromoCodeRead
 
 
 class PromoCodeService:
-    async def create(self, create_data: PromoCreate) -> PromoCodeRead:
+    async def create_promo(self, create_data: PromoCreate) -> PromoCodeRead:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
 

@@ -5,8 +5,8 @@ from datetime import datetime
 class PromoCode(BaseORMModel):
     __tablename__ = "promo_codes"
 
-    name:Mapped[str] = mapped_column(String(25), nullable=False)
-    description:Mapped[str] = mapped_column(String(75), nullable=False)
+    name:Mapped[str] = mapped_column(String, nullable=False)
+    description:Mapped[str] = mapped_column(String, nullable=False)
     type:Mapped[str] = mapped_column(String, nullable=False)
     amount:Mapped[float] = mapped_column(Float, nullable=False)
     start_date:Mapped[datetime] = mapped_column(TIMESTAMP, nullable=False)
