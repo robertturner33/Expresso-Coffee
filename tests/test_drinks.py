@@ -5,9 +5,22 @@ import pytest
 @pytest.mark.anyio
 async def test_create_drink_returns_201_with_expected_payload(async_client):
     seed_ings = [
-        {"name": "Espresso Shot", "active": True, "unit_of_measure": "mL", "unit_amount": 1.0, "purchasing_cost": 0.50},
-        {"name": "Caramel Syrup", "active": True, "unit_of_measure": "mL", "unit_amount": 1.0, "purchasing_cost": 0.40},
+        {
+            "name": "Espresso Shot",
+            "active": True,
+            "unit_of_measure": "fl_oz",
+            "unit_amount": 1.0,
+            "purchasing_cost": 0.50,
+        },
+        {
+            "name": "Caramel Syrup",
+            "active": True,
+            "unit_of_measure": "fl_oz",
+            "unit_amount": 1.0,
+            "purchasing_cost": 0.40,
+        },
     ]
+
     created_ids = []
     for ing in seed_ings:
         r = await async_client.post("/ingredients", json=ing)
@@ -16,6 +29,7 @@ async def test_create_drink_returns_201_with_expected_payload(async_client):
         created_ids.append(r.json()["id"])
 
     ing1, ing2 = created_ids
+
 
     payload = {
         "name": "Iced Caramel Latte",
@@ -50,6 +64,7 @@ async def test_create_drink_returns_201_with_expected_payload(async_client):
         "updated_at",
     ):
         assert key in data, f"Missing key {key} in response: {data}"
+
     assert data["name"] == "Iced Caramel Latte"
     assert data["active"] is True
     assert data["description"] == "Chilled espresso with caramel"
@@ -57,11 +72,14 @@ async def test_create_drink_returns_201_with_expected_payload(async_client):
     assert round(float(data["production_cost"]), 2) == 4.50
     assert round(float(data["mark_up_percentage"]), 2) == 60.00
     assert round(float(data["sale_price"]), 2) == 7.20
+
     assert isinstance(data["ingredients"], list) and len(data["ingredients"]) == 2
     by_id = {i["id"]: i for i in data["ingredients"]}
+
     assert ing1 in by_id and ing2 in by_id, f"Returned ingredient IDs: {list(by_id)}"
     assert by_id[ing1]["amount"] == 2.0 and by_id[ing1]["unit"] == "mL"
     assert by_id[ing2]["amount"] == 1.5 and by_id[ing2]["unit"] == "mL"
+
     assert isinstance(data["created_at"], str) and data["created_at"]
     assert isinstance(data["updated_at"], str) and data["updated_at"]
 
