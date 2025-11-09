@@ -8,7 +8,6 @@ class Gift_Card_Create(BaseModel):
     code: str
     purchase_date: date
     initial_balance: float = Field(gt=0)
-    # allow zero remaining balance so we can mark the card inactive
     remaining_balance: float = Field(ge=0)
     active: bool
 
