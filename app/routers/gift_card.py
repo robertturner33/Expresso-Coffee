@@ -8,8 +8,8 @@ gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 
 
 @gift_card_router.post("", response_model=Gift_Card_Read, status_code=status.HTTP_201_CREATED)
-async def create_gift_card(payload: dict = Body(...)):
-    """Create a new gift card using manual validation.
+async def create_gift_card(payload: dict = Body()):
+    """Create a new gift card using validation.
 
     Args:
         payload (dict): The gift card data.

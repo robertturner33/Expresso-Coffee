@@ -14,4 +14,4 @@ async def create_promo(
     """
     Create a new promo code.
     """
-    return await promo_code_service.create(promo)
+    return await promo_code_service.create(promo)     
