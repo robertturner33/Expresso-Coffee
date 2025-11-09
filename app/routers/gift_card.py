@@ -11,10 +11,10 @@ gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 async def create_gift_card(payload: dict = Body(...)):
     """Create a new gift card using manual validation.
 
-    The endpoint validates the incoming payload using the Pydantic
-    `Gift_Card_Create` model so we can convert validation errors to
-    HTTP 400 responses. On success the validated model is passed to the
-    service layer which persists the new gift card.
+    Args:
+        payload (dict): The gift card data.
+    Returns:
+        Gift_Card_Read: The created gift card.
     """
     try:
         gift_card = Gift_Card_Create.model_validate(payload)
