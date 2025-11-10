@@ -1,18 +1,3 @@
-"""Pydantic schemas and validators for promo code creation and reading.
-
-This module defines the request/response models for promo codes and
-contains field validators that enforce business rules such as:
-- promo code name character set and length
-- description character set and length
-- promo type values
-- amount precision and integer rules depending on type
-- date validation and ordering
-- minimum purchase amount rules
-
-Validators raise ValueError on invalid input which Pydantic converts to
-validation errors returned by FastAPI.
-"""
-
 from pydantic import BaseModel, Field, field_validator, ValidationInfo
 from datetime import datetime
 import re
@@ -31,6 +16,9 @@ class PromoCreate(BaseModel):
     @classmethod
     def valid_name(cls,value:str):
         """Validate the promo code name.
+        
+        Args:
+            value (str): the promo code name to validate.
 
         Rules:
         - Only uppercase letters A-Z and digits 0-9 are allowed.
@@ -52,6 +40,8 @@ class PromoCreate(BaseModel):
     @classmethod
     def valid_description(cls,value:str):
         """Validate the promo description.
+        Args:
+            value (str): the promo description to validate.
 
         Rules:
         - Maximum length is 75 characters.
@@ -74,6 +64,9 @@ class PromoCreate(BaseModel):
     def valid_type(cls,value:str): 
         """Validate promo type.
 
+        Args:
+            value (str): the promo type to validate.
+
         Accepts 'flat' or 'percent' (case-insensitive) and returns the
         lowercase normalized value.
 
@@ -91,9 +84,6 @@ class PromoCreate(BaseModel):
     @classmethod
     def valid_amount(cls, value: float, info: ValidationInfo):
         """Validate amount according to promo type rules.
-
-        - If type == 'percent': amount must be a whole number (no fractional part).
-        - If type == 'flat': amount may have up to two decimal places.
 
         Args:
             value (float): provided amount value
@@ -118,6 +108,9 @@ class PromoCreate(BaseModel):
     def valid_start_date(cls, value: datetime):
         """Validate the start date is a datetime instance.
 
+        Args:
+            value (datetime): the start date to validate.   
+
         Raises:
             ValueError: when the value is not a datetime instance.
 
@@ -132,8 +125,9 @@ class PromoCreate(BaseModel):
     def valid_end_date(cls, value: datetime, info: ValidationInfo):
         """Validate the end date is after the start date.
 
-        Ensures value is a datetime and (if start_date provided) the end date
-        occurs after the start date.
+        Args:
+            value (datetime): the end date to validate.
+            info (ValidationInfo): pydantic validation context (used to access other fields).
 
         Raises:
             ValueError: when the end date is not a datetime or not after start_date.
@@ -151,8 +145,8 @@ class PromoCreate(BaseModel):
     @classmethod
     def valid_minimum_purchase_amount(cls, value: float):
         """Validate minimum purchase amount.
-
-        The value must be non-negative (strictly greater than or equal to 0).
+        Args:
+            value (float): the minimum purchase amount to validate.
 
         Raises:
             ValueError: when the minimum purchase amount is negative.

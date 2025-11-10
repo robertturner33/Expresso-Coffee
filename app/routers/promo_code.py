@@ -1,37 +1,37 @@
-from fastapi import APIRouter, status
-from fastapi.responses import JSONResponse
-from pydantic import ValidationError
+from fastapi import APIRouter, status, HTTPException, Body
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 from ..service.promo_code import promo_code_service
-
+from pydantic import ValidationError
 
 promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
 
-@promo_code_router.post("", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED)
-async def create_promo(promo: PromoCreate):
-    """Creates a new promo code.
 
-    Validates the incoming `promo` payload (Pydantic will raise
-    `ValidationError` for schema issues). On successful creation the
-    created promo is returned as `PromoCodeRead` and the response uses
-    HTTP 201 Created.
-
+@promo_code_router.post(
+    "", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
+)
+async def create_promo(
+    promo: dict = Body()
+):
+    """Create a new promo code using validation.
     Args:
-        promo (PromoCreate): Promo creation payload.
-
+        promo (dict): The promo code data.
     Returns:
-        PromoCodeRead | JSONResponse: The created promo on success or a
-        JSONResponse with HTTP 400 if a validation error occurs.
-
-    Notes:
-        - Pydantic validation errors are captured and the first error
-          message is returned in a 400 response to the client.
-    """
+        PromoCodeRead: The created promo code."""
     try:
-        return await promo_code_service.create_promo(promo)
+        promo_card = PromoCreate.model_validate(promo)
     except ValidationError as exc:
-        first_error = exc.errors()[0]
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"detail": first_error["msg"]})
+        first = exc.errors()[0]
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=first.get("msg", "Invalid input"),
+        )   
+    try:
+        return await promo_code_service.create_promo(promo_card)  
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)
+        )   
+
 
 
     
