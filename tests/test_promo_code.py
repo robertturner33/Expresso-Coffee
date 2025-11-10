@@ -32,4 +32,4 @@ async def test_create_promo_invalid_name(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body["detail"] == "Value error, Promo Code should include only capital letters and numbers."
+    assert body["msg"] == "Value error, Promo Code should include only capital letters and numbers."
