@@ -1,12 +1,10 @@
 import pytest
-import uuid
 
 
 @pytest.mark.anyio
 async def test_create_vendor(async_client):
-    unique_suffix = str(uuid.uuid4().hex)
     payload = {
-        "company_name": f"Some Bakery {unique_suffix}",
+        "company_name": "Some Bakery",
         "addresses": [
             {
                 "street": "123 Main St",
