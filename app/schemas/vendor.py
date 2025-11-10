@@ -10,8 +10,9 @@ from typing import Optional, List
 from datetime import datetime
 from typing import Annotated
 
-AlphanumericStr = Annotated[str, Field(pattern=r"^[a-zA-Z0-9]+$")]
+AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
 PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
+CompanyName = Annotated[str, Field(pattern=r"^[A-Za-z0-9' ]{1,100}$", max_length=100)]
 
 
 class AddressCreate(BaseModel):
@@ -39,7 +40,7 @@ class ContactCreate(BaseModel):
     title: str
     phone: Optional[PhoneNumber] = None
 
-    @field_validator("phone", mode="before")
+    @field_validator("phone", mode="after")
     def check_email_or_phone(cls, v, info: ValidationInfo):
         email_value = info.data.get("email")
 
@@ -61,14 +62,14 @@ class ContactRead(BaseModel):
 
 
 class VendorCreate(BaseModel):
-    company_name: str
+    company_name: CompanyName
     addresses: List[AddressCreate]
     contacts: List[ContactCreate]
 
 
 class VendorRead(BaseModel):
     id: int
-    company_name: str
+    company_name: CompanyName
     addresses: List[AddressRead]
     contacts: List[ContactRead]
     created_at: datetime

@@ -38,7 +38,7 @@ class Address(BaseORMModel):
 
     id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
     street: Mapped[String] = mapped_column(String(50), nullable=False)
-    unit: Mapped[String] = mapped_column(String(50), nullable=False)
+    unit: Mapped[String] = mapped_column(String(50), nullable=True)
     city: Mapped[String] = mapped_column(String(50), nullable=False)
     state: Mapped[String] = mapped_column(String(50), nullable=False)
     zip: Mapped[String] = mapped_column(String(50), nullable=False)
