@@ -12,6 +12,11 @@ promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
 async def create_promo(
     promo: dict = Body()
 ):
+    """Create a new promo code using validation.
+    Args:
+        promo (dict): The promo code data.
+    Returns:
+        PromoCodeRead: The created promo code."""
     try:
         promo_card = PromoCreate.model_validate(promo)
     except ValidationError as exc:
