@@ -24,7 +24,6 @@ async def test_create_promo(async_client):
         assert k in body
     for key, value in payload.items():
         assert body[key] == value
-  
 
 
 @pytest.mark.anyio
@@ -41,7 +40,10 @@ async def test_create_promo_invalid_name(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body['detail'] == "Value error, Promo Code should include only capital letters and numbers."
+    assert (
+        body["detail"][0]
+        == "Value error, Promo Code should include only capital letters and numbers."
+    )
 
 
 @pytest.mark.anyio
@@ -58,7 +60,8 @@ async def test_create_promo_mpa_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body['detail'] == "Input should be greater than 0"
+    assert body["detail"][0] == "Input should be greater than 0"
+
 
 @pytest.mark.anyio
 async def test_create_promo_validation(async_client):
@@ -66,7 +69,7 @@ async def test_create_promo_validation(async_client):
         "name": "BLACKFRIDAY50",
         "description": "50 percent off site wide special",
         "type": "percent",
-        "amount": .05,
+        "amount": 0.05,
         "start_date": "2025-11-20T00:00:00",
         "end_date": "2025-11-28T23:59:59",
         "minimum_purchase_amount": 100.00,
@@ -74,5 +77,7 @@ async def test_create_promo_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body['detail'] == "Value error, Amount must be a whole number when type is 'percent'."
-
+    assert (
+        body["detail"][0]
+        == "Value error, Amount must be a whole number when type is 'percent'."
+    )

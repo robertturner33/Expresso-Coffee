@@ -16,10 +16,8 @@ async def create_promo(promo: dict = Body()):
     Returns:
         PromoCodeRead: The created promo code."""
     try:
-        return await promo_code_service.create_promo(PromoCreate.model_validate(promo))
+        promo_code_data = PromoCreate.model_validate(promo)
+        return await promo_code_service.create_promo(promo_code_data)
     except ValidationError as e:
-        first = e.errors()[0]
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=first.get("msg", "Invalid input"),
-        )
+        messages = [err["msg"] for err in e.errors()]
+        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
