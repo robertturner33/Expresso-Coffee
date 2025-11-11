@@ -19,7 +19,7 @@ async def test_create_gift_card(async_client):
 
 
 @pytest.mark.anyio
-async def test_create_gift_card_invalid_code(async_client):
+async def test_create_gift_card_invalid_code_400(async_client):
     payload = {
   "code": "INVALIDCODE",
   "purchase_date": "2025-10-30",
@@ -33,7 +33,7 @@ async def test_create_gift_card_invalid_code(async_client):
     assert body["detail"][0] == "Value error, Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
 
 @pytest.mark.anyio
-async def test_create_gift_card_validation(async_client):
+async def test_create_gift_card_validation_400(async_client):
     payload = {
   "code": "GIFT-2022-5WEB-7XYZ",
   "purchase_date": "2025-10-30",
