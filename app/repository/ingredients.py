@@ -1,6 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
-
 from ..models.ingredients import Ingredient
 from ..schemas.ingredients import IngredientCreate
 
