@@ -1,72 +1,65 @@
 from __future__ import annotations
-from datetime import datetime, timezone
-from typing import Any, Dict, Iterable, List
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
 from zoneinfo import ZoneInfo
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import database_connector
-from app.exceptions import BadRequest
 from app.models.drinks import Drink
 from app.models.ingredients import Ingredient
-from app.validators.drinks import validate_payload
-
-try:
-    CENTRAL = ZoneInfo("America/Chicago")
-except Exception:
-    CENTRAL = timezone.utc
+from app.exceptions import BadRequest
+from app.schemas.drinks import DrinkCreate
 
 
-async def verify_ingredient_ids(session: AsyncSession, ids: Iterable[int]) -> None:
-    """
-    Ensure every provided ingredient id exists; otherwise raise BadRequest.
-    No-op if ids is empty/None.
-    """
-    ids_list: List[int] = [int(i) for i in ids if i is not None]
-    if not ids_list:
-        return
-
-    stmt = select(func.count(Ingredient.id)).where(Ingredient.id.in_(ids_list))
-    res = await session.execute(stmt)
-    found = int(res.scalar_one() or 0)
-
-    if found != len(set(ids_list)):
-        raise BadRequest("One or more ingredient ids are invalid")
+CENTRAL = ZoneInfo("America/Chicago")
 
 
 class DrinksRepository:
-    async def create_drink(self, data: Dict[str, Any]) -> Drink:
+    """Repository for Drink CRUD operations."""
+
+    async def create_drink(self, payload: DrinkCreate) -> Drink:
         """
-        - Validate input per AC (validators.drinks.validate_payload)
-        - Verify ingredient IDs exist (400 if any invalid)
-        - Never insert sale_price (DB computed)
-        - Set created_at/updated_at if those columns exist on the model
+        Create a new Drink record.
+        - Verifies all ingredient IDs exist.
+        - Applies timestamps (Central Time).
+        - Commits and returns the new Drink.
         """
-        # 1) Validate + sanitize
-        payload = validate_payload(dict(data))
-        payload.pop("sale_price", None)  # generated column in DB
-
-        # 2) Gather ingredient IDs for DB check
-        ids: List[int] = []
-        if payload.get("ingredients"):
-            ids = [int(item["id"]) for item in payload["ingredients"]]
-
-        # 3) Conditionally set timestamps (only if model actually has these attrs)
-        now_ts = datetime.now(tz=CENTRAL)
-        if hasattr(Drink, "created_at"):
-            payload["created_at"] = now_ts
-        if hasattr(Drink, "updated_at"):
-            payload["updated_at"] = now_ts
-
-        # 4) DB work
         async with database_connector.get_session() as session:
-            await verify_ingredient_ids(session, ids)
+            await self._verify_ingredient_ids(session, payload)
 
-            obj = Drink(**payload)  # ingredients setter will JSON-serialize
-            session.add(obj)
-            await session.flush()
-            await session.refresh(obj)  # loads computed sale_price
+            now_central = datetime.now(CENTRAL)
+
+            drink = Drink(
+                name=payload.name,
+                active=payload.active,
+                description=payload.description,
+                type=payload.type,
+                production_cost=payload.production_cost,
+                mark_up_percentage=payload.mark_up_percentage,
+                created_at=now_central,
+                updated_at=now_central,
+            )
+            if payload.ingredients:
+                drink.ingredients = [
+                    {"id": ing.id, "amount": ing.amount, "unit": ing.unit}
+                    for ing in payload.ingredients
+                ]
+
+            session.add(drink)
             await session.commit()
-            return obj
+            await session.refresh(drink)
+            return drink
+
+    async def _verify_ingredient_ids(self, session: AsyncSession, payload: DrinkCreate) -> None:
+        """Ensure all ingredient IDs exist, otherwise raise BadRequest."""
+        if not payload.ingredients:
+            return
+
+        ids = [ing.id for ing in payload.ingredients]
+        result = await session.execute(select(Ingredient.id).where(Ingredient.id.in_(ids)))
+        existing = {row[0] for row in result.all()}
+        missing = set(ids) - existing
+        if missing:
+            raise BadRequest(f"Invalid ingredient IDs: {sorted(missing)}")
 
 
 drinks_repository = DrinksRepository()
