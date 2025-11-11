@@ -9,6 +9,7 @@ from pydantic import (
 from typing import Optional, List
 from datetime import datetime
 from typing import Annotated
+from sqlalchemy.orm import validates
 
 AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
 PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
@@ -65,6 +66,18 @@ class VendorCreate(BaseModel):
     company_name: CompanyName
     addresses: List[AddressCreate]
     contacts: List[ContactCreate]
+
+    @validates("contacts")
+    def validate_contact_count(self, key, contact):
+        """
+        Validator to limit the number of contacts to 3.
+        This is called when appending to the 'contacts' list.
+        """
+        if len(self.contacts) >= 3:
+            raise ValueError(
+                f"Vendor '{self.company_name}' cannot have more than 3 contacts."
+            )
+        return contact
 
 
 class VendorRead(BaseModel):
