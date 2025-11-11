@@ -30,7 +30,7 @@ async def test_create_gift_card_invalid_code(async_client):
     resp = await async_client.post("/giftcards", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body["detail"] == "Value error, Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
+    assert body["detail"][0] == "Value error, Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
 
 @pytest.mark.anyio
 async def test_create_gift_card_validation(async_client):
@@ -44,4 +44,4 @@ async def test_create_gift_card_validation(async_client):
     resp = await async_client.post("/giftcards", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body["detail"] == "Input should be greater than 0"
+    assert body["detail"][0] == "Input should be greater than 0"

@@ -19,10 +19,8 @@ async def create_gift_card(payload: dict = Body()):
         Gift_Card_Read: The created gift card.
     """
     try:
-        return await gift_card_service.create(Gift_Card_Create.model_validate(payload))
-    except ValidationError as exc:
-        first = exc.errors()[0]
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=first.get("msg", "Invalid input"),
-        )
+        gift_card_data = Gift_Card_Create.model_validate(payload)
+        return await gift_card_service.create(gift_card_data)
+    except ValidationError as e:
+        messages = [err["msg"] for err in e.errors()]
+        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
