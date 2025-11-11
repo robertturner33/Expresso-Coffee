@@ -7,7 +7,9 @@ from ..service.gift_card import gift_card_service
 gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 
 
-@gift_card_router.post("", response_model=Gift_Card_Read, status_code=status.HTTP_201_CREATED)
+@gift_card_router.post(
+    "", response_model=Gift_Card_Read, status_code=status.HTTP_201_CREATED
+)
 async def create_gift_card(payload: dict = Body()):
     """Create a new gift card using validation.
 
@@ -17,12 +19,10 @@ async def create_gift_card(payload: dict = Body()):
         Gift_Card_Read: The created gift card.
     """
     try:
-        gift_card = Gift_Card_Create.model_validate(payload)
+        return await gift_card_service.create(Gift_Card_Create.model_validate(payload))
     except ValidationError as exc:
         first = exc.errors()[0]
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=first.get("msg", "Invalid input"))
-
-    try:
-        return await gift_card_service.create(gift_card)
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=first.get("msg", "Invalid input"),
+        )
