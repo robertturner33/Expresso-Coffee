@@ -18,8 +18,8 @@ class CustomerCreate(BaseModel):
 
 class CustomerRead(BaseModel):
     id: int
-    first_name: str
-    last_name: str
+    first_name: AlphanumericStr
+    last_name: AlphanumericStr
     email: EmailStr
     phone_number: PhoneNumber
     lifetime_spent: float

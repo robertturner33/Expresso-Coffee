@@ -10,6 +10,8 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import TIMESTAMP
+from sqlalchemy.sql import func
 
 
 # revision identifiers, used by Alembic.
@@ -26,11 +28,25 @@ def upgrade() -> None:
         "customers",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("active", sa.Boolean(), nullable=False),
-        sa.Column("firstname", sa.String(), nullable=False),
-        sa.Column("lastname", sa.String(), nullable=False),
+        sa.Column("first_name", sa.String(), nullable=False),
+        sa.Column("last_name", sa.String(), nullable=False),
         sa.Column("email", sa.String(), nullable=False),
+        sa.Column("phone_number", sa.String(length=10), nullable=False),
         sa.Column("lifetime_spent", sa.Numeric(precision=10, scale=2), nullable=False),
         sa.PrimaryKeyConstraint("id"),
+        sa.Column(
+            "created_at",
+            TIMESTAMP(timezone=False),
+            server_default=func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            TIMESTAMP(timezone=False),
+            server_default=func.now(),
+            server_onupdate=func.current_timestamp(),
+            nullable=False,
+        ),
     )
     op.create_index(op.f("ix_customers_email"), "customers", ["email"], unique=False)
     op.create_index(op.f("ix_customers_id"), "customers", ["id"], unique=False)
@@ -116,7 +132,7 @@ def upgrade() -> None:
     op.create_table(
         "vendors",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("companyname", sa.String(), nullable=False),
+        sa.Column("company_name", sa.String(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
         sa.Column(
             "created_at",
