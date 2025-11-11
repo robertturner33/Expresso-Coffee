@@ -1,5 +1,6 @@
 from sqlalchemy.orm import DeclarativeBase, declared_attr
-from sqlalchemy import Column, DateTime
+from sqlalchemy import TIMESTAMP, Column, DateTime, Integer, func
+from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
 class TimestampMixin:
