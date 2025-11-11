@@ -789,7 +789,6 @@ files = [
 
 [package.dependencies]
 annotated-types = ">=0.6.0"
-email-validator = {version = ">=2.0.0", optional = true, markers = "extra == \"email\""}
 pydantic-core = "2.41.5"
 typing-extensions = ">=4.14.1"
 typing-inspection = ">=0.4.2"
@@ -1601,4 +1600,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.13"
-content-hash = "efe0ee3a606d00ebe461b8777c24627c1f52d42369be8ff037bf565530566b70"
+content-hash = "1a1225f98141dc1cc06484ebef9a5b242396225a5c390afd0ac53bfe6a8a3c62"
