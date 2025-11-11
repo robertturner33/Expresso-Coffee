@@ -32,12 +32,12 @@ async def test_customer_validation(async_client):
         "lifetime_spent": 0.0,
     }
     resp = await async_client.post("/customers", json=payload)
-    assert resp.status_code == 422
     data = resp.json()
-    assert data["detail"][0]["loc"] == ["body", "email"]
-    assert data["detail"][1]["loc"] == ["body", "phone_number"]
+    print(data)
+    assert resp.status_code == 400
     assert (
-        data["detail"][0]["msg"]
+        data["detail"][0]
         == "value is not a valid email address: An email address must have an @-sign."
     )
-    assert data["detail"][1]["msg"] == "String should match pattern '^\d{10}$'"
+
+    assert data["detail"][1] == "String should match pattern '^\d{10}$'"
