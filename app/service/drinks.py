@@ -1,0 +1,21 @@
+from __future__ import annotations
+from app.schemas.drinks import DrinkCreate, DrinkRead
+from app.repository.drinks import drinks_repository
+
+
+class DrinksService:
+    """
+    Service layer for Drink use cases.
+    - Validates the incoming payload using DrinkCreate.
+    - Delegates DB logic to DrinksRepository.
+    - Returns DrinkRead for API responses.
+    """
+
+    @staticmethod
+    async def create_drink(payload: dict) -> DrinkRead:
+        dto = DrinkCreate.model_validate(payload)
+        drink_obj = await drinks_repository.create_drink(dto)
+        return DrinkRead.model_validate(drink_obj, from_attributes=True)
+
+
+drinks_service = DrinksService()

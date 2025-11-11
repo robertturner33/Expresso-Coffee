@@ -1,0 +1,49 @@
+[tool.poetry]
+name = "fastapi-starter"
+version = "0.1.0"
+description = "Minimal FastAPI + SQLAlchemy + Alembic starter for teaching (uses a local Postgres on port 5432)"
+authors = ["Your Team <dev@example.com>"]
+packages = [
+    { include = "app" }
+]
+
+[tool.poetry.dependencies]
+# Supported Python versions: >=3.11,<3.13 to avoid picking Python 3.13 where some dev deps
+# (like pytest-asyncio) may not have published compatible builds yet.
+python = ">=3.11,<3.13"
+fastapi = "^0.100"
+uvicorn = {version = "^0.22", extras = ["standard"]}
+sqlalchemy = "^2.0"
+asyncpg = "^0.27"
+alembic = "^1.13"
+pydantic = {extras = ["email"], version = "^2.12.4"}
+python-dotenv = "^1.2.1"
+psycopg2 = "^2.9.11"
+pydantic-settings = "^2.11.0"
+psycopg2-binary = "^2.9.11"
+pytest-cov = "^7.0.0"
+coverage = "^7.11.0"
+tzdata = "^2025.2"
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+python-dateutil = "^2.9.0.post0"
+>>>>>>> 4a618632e011284baaaf0deb99110bbae2bdcfc0
+=======
+python-dateutil = "^2.9.0.post0"
+email-validator = "^2.3.0"
+>>>>>>> ef96f01710f0808e12d2da3cc3f03797ed7bcc5c
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4"
+pytest-asyncio = "^0.23"
+alembic = "^1.17.1"
+asgi-lifespan = "^2.1.0"
+aiosqlite = "^0.21.0"
+coverage = "^7.11.0"
+httpx = "^0.24"
+
+[build-system]
+requires = ["poetry-core>=1.5.0"]
+build-backend = "poetry.core.masonry.api"
+
