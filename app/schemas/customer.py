@@ -3,7 +3,10 @@ from typing import Optional
 from datetime import datetime
 from typing import Annotated
 
-AlphanumericStr = Annotated[str, Field(pattern=r"^[a-zA-Z0-9]+$")]
+AlphanumericStr = Annotated[
+    str,
+    Field(pattern=r"^[a-zA-Z0-9]+$"),
+]
 PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
 
 

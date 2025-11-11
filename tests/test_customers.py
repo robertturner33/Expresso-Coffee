@@ -40,4 +40,4 @@ async def test_customer_validation(async_client):
         data["detail"][0]["msg"]
         == "value is not a valid email address: An email address must have an @-sign."
     )
-    assert data["detail"][1]["msg"] == "String should match pattern '^\\d{10}$'"
+    assert data["detail"][1]["msg"] == "String should match pattern '^\d{10}$'"
