@@ -1,16 +1,18 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, Body
 from ..schemas.vendor import VendorCreate, VendorRead
 from ..service.vendor import vendor_service
 from ..schemas.vendor import VendorCreate, VendorRead
-from app.exceptions import BadRequest
+from pydantic import ValidationError
 
 
 router = APIRouter(prefix="/vendors", tags=["vendors"])
 
 
 @router.post("", response_model=VendorRead, status_code=status.HTTP_201_CREATED)
-async def create_vendor(vendor: VendorCreate):
+async def create_vendor(payload: dict = Body()):
     try:
-        return await vendor_service.create_vendor(vendor)
-    except BadRequest as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        vendor_data = VendorCreate.model_validate(payload)
+        return await vendor_service.create_vendor(vendor_data)
+    except ValidationError as e:
+        messages = [err["msg"] for err in e.errors()]
+        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])

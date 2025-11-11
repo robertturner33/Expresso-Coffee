@@ -8,9 +8,6 @@ from sqlalchemy.orm import validates
 class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
-    id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, autoincrement=True, unique=True
-    )
     company_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
 
     addresses: Mapped[list["Address"]] = relationship(
@@ -24,7 +21,6 @@ class Vendor(BaseORMModel):
 class Address(BaseORMModel):
     __tablename__ = "addresses"
 
-    id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
     street: Mapped[String] = mapped_column(String(50), nullable=False)
     unit: Mapped[String] = mapped_column(String(50), nullable=True)
     city: Mapped[String] = mapped_column(String(50), nullable=False)
@@ -41,7 +37,6 @@ class Address(BaseORMModel):
 class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
-    id: Mapped[Integer] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[String] = mapped_column(String(50), nullable=True)
     email: Mapped[String] = mapped_column(String(100), nullable=True)
     title: Mapped[String] = mapped_column(String(50), nullable=False)
