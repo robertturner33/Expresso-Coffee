@@ -15,3 +15,4 @@ async def create_promo(
     Create a new gift card.
     """
     return await gift_card_service.create(gift_card)
+
