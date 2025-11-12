@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, field_validator, model_validator, Field
 from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_EVEN, InvalidOperation
 import re
@@ -9,6 +9,7 @@ class Gift_Card_Create(BaseModel):
     purchase_date: date
     initial_balance: Decimal
     remaining_balance: Decimal
+    active: bool = Field(default=True)
 
     @field_validator("code")
     @classmethod
@@ -136,4 +137,4 @@ class Gift_Card_Create(BaseModel):
 class Gift_Card_Read(Gift_Card_Create):
     model_config = {"from_attributes": True}
     id: int
-    active: bool
+    
