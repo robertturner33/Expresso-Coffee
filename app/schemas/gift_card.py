@@ -1,13 +1,14 @@
 from pydantic import BaseModel, field_validator, model_validator
 from datetime import date, datetime
+from decimal import Decimal, ROUND_HALF_EVEN, InvalidOperation
 import re
 
 
 class Gift_Card_Create(BaseModel):
     code: str
     purchase_date: date
-    initial_balance: float
-    remaining_balance: float
+    initial_balance: Decimal
+    remaining_balance: Decimal
 
     @field_validator("code")
     @classmethod
@@ -63,30 +64,60 @@ class Gift_Card_Create(BaseModel):
 
     @field_validator("initial_balance")
     @classmethod
-    def valid_initial_balance(cls, value: float):
+    def valid_initial_balance(cls, value: Decimal):
         """Validate that the initial balance is positive.
         Args:
-            value (float): The initial balance to validate.
-            Returns:
-            float: The validated initial balance."""
-        if value <= 0 or value % 5 != 0:
+            value (Decimal): The initial balance to validate.
+        Returns:
+            Decimal: The validated initial balance.
+        """
+        # Coerce floats/ints/strings to Decimal safely
+        try:
+            value = Decimal(value)
+        except (InvalidOperation, TypeError):
+            raise ValueError("Invalid initial balance value.")
+
+        if value <= Decimal("0") or (value % Decimal("5") != 0):
             raise ValueError(
                 "Initial balance must be greater than zero and divisible by 5."
             )
+
+        # enforce two-decimal precision using quantize
+        try:
+            quantized = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+        except InvalidOperation:
+            raise ValueError("Initial balance supports up to two decimal places.")
+        if quantized != value:
+            raise ValueError("Initial balance supports up to two decimal places.")
+
         return value
 
     @field_validator("remaining_balance")
     @classmethod
-    def valid_remaining_balance(cls, value: float):
-        """Validate that the remaining balance is non-negative.
+    def valid_remaining_balance(cls, value: Decimal):
+        """Validate that the remaining balance is non-negative and two-decimal precision.
 
         Args:
-            value (float): The remaining balance to validate.
+            value (Decimal): The remaining balance to validate.
+
         Returns:
-            float: The validated remaining balance.
+            Decimal: The validated remaining balance.
         """
-        if value < 0:
+        try:
+            value = Decimal(value)
+        except (InvalidOperation, TypeError):
+            raise ValueError("Invalid remaining balance value.")
+
+        if value < Decimal("0"):
             raise ValueError("Remaining balance cannot be negative.")
+
+        try:
+            quantized = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+        except InvalidOperation:
+            raise ValueError("Remaining balance supports up to two decimal places.")
+        if quantized != value:
+            raise ValueError("Remaining balance supports up to two decimal places.")
+
         return value
 
     @model_validator(mode="after")
