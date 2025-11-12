@@ -1,15 +1,13 @@
-from pydantic import BaseModel, Field, field_validator, model_validator
-from datetime import date
+from pydantic import BaseModel, field_validator, model_validator
+from datetime import date, datetime
 import re
-
 
 
 class Gift_Card_Create(BaseModel):
     code: str
     purchase_date: date
-    initial_balance: float = Field(gt=0)
-    remaining_balance: float = Field(ge=0)
-    active: bool
+    initial_balance: float
+    remaining_balance: float
 
     @field_validator("code")
     @classmethod
@@ -22,22 +20,47 @@ class Gift_Card_Create(BaseModel):
         """
         pattern = r"[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}"
         if not re.fullmatch(pattern, value):
-            raise ValueError("Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters.")
+            raise ValueError(
+                "Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
+            )
         return value
 
-    @field_validator("purchase_date")
-    @classmethod 
-    def valid_purchase_date(cls, value: date):
-        """Validate that the purchase date is not in the future.
-        Args:
-            value (date): The purchase date to validate.
-        Returns:
-            date: The validated purchase date."""
+    @field_validator("purchase_date", mode="before")
+    @classmethod
+    def parse_mmddyyyy_dates(cls, value):
+        """Validate and convert purchase_date to date object.
+
+        Accepts either:
+        - A date object (passed through after future validation)
+        - A string in mm/dd/yyyy format (parsed and validated)
+
+        Validates that the date is not in the future.
+        Raises ValueError if format is invalid or date is in the future.
+        """
+        if isinstance(value, date):
+            today = date.today()
+            if value > today:
+                raise ValueError("Purchase date cannot be in the future.")
+            return value
+
+        if not isinstance(value, str):
+            raise ValueError(
+                "Purchase date must be a string in mm/dd/yyyy format or a date object."
+            )
+
         today = date.today()
-        if value > today:
+        try:
+            parsed_date = datetime.strptime(value, "%m/%d/%Y").date()
+        except ValueError:
+            raise ValueError(
+                "Purchase date must be in mm/dd/yyyy format (e.g., 03/15/2025)."
+            )
+
+        if parsed_date > today:
             raise ValueError("Purchase date cannot be in the future.")
-        return value
-    
+
+        return parsed_date
+
     @field_validator("initial_balance")
     @classmethod
     def valid_initial_balance(cls, value: float):
@@ -47,9 +70,11 @@ class Gift_Card_Create(BaseModel):
             Returns:
             float: The validated initial balance."""
         if value <= 0 or value % 5 != 0:
-            raise ValueError("Initial balance must be greater than zero and divisible by 5.")
+            raise ValueError(
+                "Initial balance must be greater than zero and divisible by 5."
+            )
         return value
-    
+
     @field_validator("remaining_balance")
     @classmethod
     def valid_remaining_balance(cls, value: float):
@@ -77,8 +102,7 @@ class Gift_Card_Create(BaseModel):
         return self
 
 
-
 class Gift_Card_Read(Gift_Card_Create):
     model_config = {"from_attributes": True}
     id: int
-
+    active: bool
