@@ -6,9 +6,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 class Customer(BaseORMModel):
     __tablename__ = "customers"
 
-    id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, autoincrement=True, unique=True
-    )
     active: Mapped[Boolean] = mapped_column(Boolean, default=True, nullable=False)
     first_name: Mapped[String] = mapped_column(String(50), nullable=False)
     last_name: Mapped[String] = mapped_column(String(50), nullable=False)
