@@ -56,7 +56,7 @@ class PromoCreate(BaseModel):
             str: the validated description.
         """
         if len(value) > 75:
-            raise ValueError("Promo Code can not be longer than 75 characters.")
+            raise ValueError("Description can not be longer than 75 characters.")
         if not re.fullmatch(r"[A-Za-z0-9 %.,!'-]+", value):
             raise ValueError(
                 "Description should include only letters, numbers and spaces."
@@ -110,6 +110,8 @@ class PromoCreate(BaseModel):
                 raise ValueError(
                     "Amount only supports two decimal precision when type is 'flat'."
                 )
+            if value <= 0:
+                raise ValueError("Amount must be a positive number.")
         return value
 
     @field_validator("start_date")
