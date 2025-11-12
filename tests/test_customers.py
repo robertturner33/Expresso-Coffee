@@ -22,7 +22,7 @@ async def test_create_customer(async_client):
 
 
 @pytest.mark.anyio
-async def test_customer_validation_422(async_client):
+async def test_customer_validation_400(async_client):
     payload = {
         "active": True,
         "first_name": "Alice",
