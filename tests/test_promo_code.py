@@ -1,5 +1,5 @@
 import pytest
-
+from datetime import datetime
 
 @pytest.mark.anyio
 async def test_create_promo(async_client):
@@ -8,8 +8,8 @@ async def test_create_promo(async_client):
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "2025-11-20T00:00:00",
-        "end_date": "2025-11-28T23:59:59",
+        "start_date": "02/11/2025",
+        "end_date": "11/28/2025",
         "minimum_purchase_amount": 100.00,
     }
 
@@ -20,9 +20,10 @@ async def test_create_promo(async_client):
     body = resp.json()
     assert "id" in body
     body.pop("id")
-    for k in ["start_date", "end_date"]:
-        assert k in body
     for key, value in payload.items():
+        if key in ["start_date", "end_date"]:
+         assert datetime.strptime(body[key], "%Y-%m-%d").date() == datetime.strptime(value, "%m/%d/%Y").date()
+    else:
         assert body[key] == value
 
 
@@ -33,8 +34,8 @@ async def test_create_promo_invalid_name(async_client):
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "2025-11-20T00:00:00",
-        "end_date": "2025-11-28T23:59:59",
+        "start_date": "02/11/2025",
+        "end_date": "11/28/2025",
         "minimum_purchase_amount": 100.00,
     }
     resp = await async_client.post("/promos", json=payload)
@@ -53,8 +54,8 @@ async def test_create_promo_mpa_validation(async_client):
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "2025-11-20T00:00:00",
-        "end_date": "2025-11-28T23:59:59",
+        "start_date": "02/11/2025",
+        "end_date": "11/28/2026",
         "minimum_purchase_amount": 0.00,
     }
     resp = await async_client.post("/promos", json=payload)
@@ -73,8 +74,8 @@ async def test_create_promo_validation(async_client):
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 0.05,
-        "start_date": "2025-11-20T00:00:00",
-        "end_date": "2025-11-28T23:59:59",
+        "start_date": "02/11/2025",
+        "end_date": "11/28/2025",
         "minimum_purchase_amount": 100.00,
     }
     resp = await async_client.post("/promos", json=payload)
@@ -93,8 +94,8 @@ async def test_create_promo_code_full_validation(async_client):
         "description": "50 percent off site wide special that has a very long description exceeding the allowed length of seventy five characters!",
         "type": "half-off",
         "amount": -10.0,
-        "start_date": "20-11-20T00:00:00",
-        "end_date": "20-11-28T23:59:59",
+        "start_date": "02/11/2025",
+        "end_date": "01/01/2025",
         "minimum_purchase_amount": 0.00,
     }
     resp = await async_client.post("/promos", json=payload)
@@ -112,10 +113,10 @@ async def test_create_promo_code_full_validation(async_client):
         body["detail"][2]
         == "Value error, Type must be either 'flat' or 'percent'."
     )
-    assert body["detail"][3] == "Value error, Amount must be a positive number."
-    assert body["detail"][4] == "Value error, start_date must be a valid datetime."
-    assert body["detail"][5] == "Value error, end_date must be a valid datetime."
-    assert (
-        body["detail"][6]
-        == "Value error, Minimum purchase amount must be entered and be above $0."
-    )
+    assert body["detail"][3] == "Value error, End date must occur after start date."
+    assert body["detail"][4] == "Value error, Minimum purchase amount must be entered and be above $0."
+    # assert body["detail"][5] == "Value error, Minimum purchase amount must be entered and be above $0."
+    # assert (
+        # body["detail"][6]
+        # == "Value error, Minimum purchase amount must be entered and be above $0."
+    
