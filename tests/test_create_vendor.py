@@ -4,7 +4,7 @@ import pytest
 @pytest.mark.anyio
 async def test_create_vendor(async_client):
     payload = {
-        "company_name": "American Bakery",
+        "company_name": "Some Bakery",
         "addresses": [
             {
                 "street": "123 Main St",
@@ -18,7 +18,7 @@ async def test_create_vendor(async_client):
                 "name": "Michael Scott",
                 "email": "michaelscott@dundermifflin.com",
                 "title": "Manager",
-                "phone": "555-1234",
+                "phone": "1235551234",
             }
         ],
     }
