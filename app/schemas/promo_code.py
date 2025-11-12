@@ -10,13 +10,13 @@ class PromoCreate(BaseModel):
     amount: float = Field(gt=0)
     start_date: datetime
     end_date: datetime
-    minimum_purchase_amount: float = Field(gt=0) 
-    
+    minimum_purchase_amount: float
+
     @field_validator("name")
     @classmethod
-    def valid_name(cls,value:str):
+    def valid_name(cls, value: str):
         """Validate the promo code name.
-        
+
         Args:
             value (str): the promo code name to validate.
 
@@ -30,15 +30,17 @@ class PromoCreate(BaseModel):
         Returns:
             str: the validated name (unchanged).
         """
-        if not re.fullmatch(r"[A-Z0-9]+",value):
-            raise ValueError("Promo Code should include only capital letters and numbers.")
+        if not re.fullmatch(r"[A-Z0-9]+", value):
+            raise ValueError(
+                "Promo Code should include only capital letters and numbers."
+            )
         if len(value) > 25:
             raise ValueError("Promo Code can not be longer than 25 characters.")
         return value
-    
+
     @field_validator("description")
     @classmethod
-    def valid_description(cls,value:str):
+    def valid_description(cls, value: str):
         """Validate the promo description.
         Args:
             value (str): the promo description to validate.
@@ -56,12 +58,14 @@ class PromoCreate(BaseModel):
         if len(value) > 75:
             raise ValueError("Promo Code can not be longer than 75 characters.")
         if not re.fullmatch(r"[A-Za-z0-9 %.,!'-]+", value):
-            raise ValueError("Description should include only letters, numbers and spaces.")
+            raise ValueError(
+                "Description should include only letters, numbers and spaces."
+            )
         return value
-    
+
     @field_validator("type")
     @classmethod
-    def valid_type(cls,value:str): 
+    def valid_type(cls, value: str):
         """Validate promo type.
 
         Args:
@@ -79,7 +83,7 @@ class PromoCreate(BaseModel):
         if value.lower() not in ["flat", "percent"]:
             raise ValueError("Type must be either 'flat' or 'percent'.")
         return value.lower()
-    
+
     @field_validator("amount")
     @classmethod
     def valid_amount(cls, value: float, info: ValidationInfo):
@@ -98,18 +102,23 @@ class PromoCreate(BaseModel):
         promo_type = info.data.get("type")
         if promo_type == "percent":
             if not value.is_integer():
-                raise ValueError("Amount must be a whole number when type is 'percent'.")
+                raise ValueError(
+                    "Amount must be a whole number when type is 'percent'."
+                )
         if promo_type == "flat":
             if round(value, 2) != value:
-                raise ValueError("Amount only supports two decimal precision when type is 'flat'.")
+                raise ValueError(
+                    "Amount only supports two decimal precision when type is 'flat'."
+                )
         return value
+
     @field_validator("start_date")
     @classmethod
     def valid_start_date(cls, value: datetime):
         """Validate the start date is a datetime instance.
 
         Args:
-            value (datetime): the start date to validate.   
+            value (datetime): the start date to validate.
 
         Raises:
             ValueError: when the value is not a datetime instance.
@@ -120,6 +129,7 @@ class PromoCreate(BaseModel):
         if not isinstance(value, datetime):
             raise ValueError("Start date must be a valid date in mm/dd/yyyy format.")
         return value
+
     @field_validator("end_date")
     @classmethod
     def valid_end_date(cls, value: datetime, info: ValidationInfo):
@@ -141,6 +151,7 @@ class PromoCreate(BaseModel):
         if start_date and value <= start_date:
             raise ValueError("End date must occur after start date.")
         return value
+
     @field_validator("minimum_purchase_amount")
     @classmethod
     def valid_minimum_purchase_amount(cls, value: float):
@@ -154,9 +165,10 @@ class PromoCreate(BaseModel):
         Returns:
             float: the validated minimum purchase amount.
         """
-        if value < 0:
+        if value <=0:
             raise ValueError("Minimum purchase amount must be entered and be above $0.")
         return value
+
 
 class PromoCodeRead(PromoCreate):
     model_config = {"from_attributes": True}

@@ -60,7 +60,7 @@ async def test_create_promo_mpa_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert body["detail"][0] == "Input should be greater than 0"
+    assert body["detail"][0] == "Value error, Minimum purchase amount must be entered and be above $0." 
 
 
 @pytest.mark.anyio
