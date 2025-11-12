@@ -24,3 +24,5 @@ async def create_gift_card(payload: dict = Body()):
     except ValidationError as e:
         messages = [err["msg"] for err in e.errors()]
         raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+    
+
