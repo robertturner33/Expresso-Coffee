@@ -115,8 +115,4 @@ async def test_create_promo_code_full_validation(async_client):
     )
     assert body["detail"][3] == "Value error, End date must occur after start date."
     assert body["detail"][4] == "Value error, Minimum purchase amount must be entered and be above $0."
-    # assert body["detail"][5] == "Value error, Minimum purchase amount must be entered and be above $0."
-    # assert (
-        # body["detail"][6]
-        # == "Value error, Minimum purchase amount must be entered and be above $0."
     

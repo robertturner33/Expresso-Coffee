@@ -114,24 +114,6 @@ class PromoCreate(BaseModel):
                 raise ValueError("Amount must be greater than 0.")
         return value
 
-    # @field_validator("start_date")
-    # @classmethod
-    # def valid_start_date(cls, value: date):
-    #     """Validate the start date is a datetime instance.
-
-    #     Args:
-    #         value (datetime): the start date to validate.
-
-    #     Raises:
-    #         ValueError: when the value is not a datetime instance.
-
-    #     Returns:
-    #         datetime: the validated start date.
-    #     """
-    #     if not isinstance(value, date):
-    #         raise ValueError("Start date must be a valid date in mm/dd/yyyy format.")
-    #     return value
-
     @field_validator("end_date")
     @classmethod
     def valid_end_date(cls, value: date, info: ValidationInfo):
@@ -148,11 +130,10 @@ class PromoCreate(BaseModel):
             datetime: the validated end date.
         """
         start_date = info.data.get("start_date")
-        # if not isinstance(value, date):
-        #     raise ValueError("End date must be a valid date in mm/dd/yyyy format.")
         if start_date and value <= start_date:
             raise ValueError("End date must occur after start date.")
         return value
+    
     @field_validator("start_date", "end_date", mode="before")
     @classmethod
     def parse_mmddyyyy_dates(cls, value):
