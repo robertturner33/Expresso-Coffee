@@ -6,8 +6,9 @@ async def test_create_gift_card(async_client):
     payload = {
         "code": "GIFT-2022-5WEB-7XYZ",
         "purchase_date": "10/30/2025",
-        "initial_balance": 100.00,
-        "remaining_balance": 100.00,
+        "initial_balance": "100.0",
+        "remaining_balance": "100.0",
+        "active": True,
     }
     resp = await async_client.post("/giftcards", json=payload)
     body = resp.json()
