@@ -6,7 +6,7 @@ from .base import BaseORMModel
 class Purchase(BaseORMModel):
     __tablename__ = "purchases"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     customer_id: Mapped[int] = mapped_column(Integer, nullable=False)
     promo_code_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     purchase_date: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

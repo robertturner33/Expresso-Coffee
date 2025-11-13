@@ -8,7 +8,7 @@ import json
 class Drink(BaseORMModel):
     __tablename__ = "drinks"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     name: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     description: Mapped[str] = mapped_column(String, nullable=True)
