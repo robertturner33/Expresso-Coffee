@@ -19,8 +19,8 @@ async def test_create_gift_card(async_client):
     assert body["code"] == payload["code"]
     assert body["purchase_date"] == "2025-10-30"
     assert body["active"] is True
-    assert float(body["initial_balance"]) == payload["initial_balance"]
-    assert float(body["remaining_balance"]) == payload["remaining_balance"]
+    assert (body["initial_balance"]) == payload["initial_balance"]
+    assert (body["remaining_balance"]) == payload["remaining_balance"]
 
 @pytest.mark.anyio
 async def test_create_gift_card_invalid_code_400(async_client):
