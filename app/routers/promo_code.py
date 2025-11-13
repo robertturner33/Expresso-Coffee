@@ -9,15 +9,25 @@ promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
 @promo_code_router.post(
     "", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
 )
-async def create_promo(promo: dict = Body()):
+async def create_promo(
+    promo: dict = Body()
+):
     """Create a new promo code using validation.
     Args:
         promo (dict): The promo code data.
     Returns:
         PromoCodeRead: The created promo code."""
     try:
-        promo_code_data = PromoCreate.model_validate(promo)
-        return await promo_code_service.create_promo(promo_code_data)
-    except ValidationError as e:
-        messages = [err["msg"] for err in e.errors()]
-        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+        promo_card = PromoCreate.model_validate(promo)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=first.get("msg", "Invalid input"),
+        )   
+    try:
+        return await promo_code_service.create_promo(promo_card)  
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)
+        )   

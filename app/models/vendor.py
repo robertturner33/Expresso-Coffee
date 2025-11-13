@@ -1,17 +1,19 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Integer, String, ForeignKey
 from .base import BaseORMModel
 from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import validates
 
 
 class Vendor(BaseORMModel):
     __tablename__ = "vendors"
 
-    # id = Column(Integer, primary_key=True, index=True)
-    company_name = Column(String, nullable=False)
-    addresses = relationship(
+    company_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+
+    addresses: Mapped[list["Address"]] = relationship(
         "Address", back_populates="vendor", cascade="all, delete-orphan"
     )
-    contacts = relationship(
+    contacts: Mapped[list["Contact"]] = relationship(
         "Contact", back_populates="vendor", cascade="all, delete-orphan"
     )
 
@@ -19,31 +21,29 @@ class Vendor(BaseORMModel):
 class Address(BaseORMModel):
     __tablename__ = "addresses"
 
-    # id = Column(Integer, primary_key=True, index=True)
-    street = Column(String, nullable=False)
-    unit = Column(String, nullable=True)
-    city = Column(String, nullable=False)
-    state = Column(String, nullable=False)
-    zip = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="addresses")
-    vendor_id = Column(
-        Integer,
+    street: Mapped[String] = mapped_column(String(50), nullable=False)
+    unit: Mapped[String] = mapped_column(String(50), nullable=True)
+    city: Mapped[String] = mapped_column(String(50), nullable=False)
+    state: Mapped[String] = mapped_column(String(50), nullable=False)
+    zip: Mapped[String] = mapped_column(String(50), nullable=False)
+    vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
+        nullable=False,
     )
+    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="addresses")
 
 
 class Contact(BaseORMModel):
     __tablename__ = "contacts"
 
-    # id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
-    email = Column(String, nullable=False)
-    title = Column(String, nullable=False)
-    phone = Column(String, nullable=False)
-    vendor = relationship("Vendor", back_populates="contacts")
-    vendor_id = Column(
-        Integer,
+    name: Mapped[String] = mapped_column(String(50), nullable=True)
+    email: Mapped[String] = mapped_column(String(100), nullable=True)
+    title: Mapped[String] = mapped_column(String(50), nullable=False)
+    phone: Mapped[String] = mapped_column(String(50), nullable=False)
+    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="contacts")
+    vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
+        nullable=False,
     )
