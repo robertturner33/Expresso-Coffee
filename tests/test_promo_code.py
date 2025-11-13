@@ -1,6 +1,7 @@
 import pytest
 from datetime import datetime
 
+
 @pytest.mark.anyio
 async def test_create_promo(async_client):
     payload = {
@@ -22,7 +23,10 @@ async def test_create_promo(async_client):
     body.pop("id")
     for key, value in payload.items():
         if key in ["start_date", "end_date"]:
-         assert datetime.strptime(body[key], "%Y-%m-%d").date() == datetime.strptime(value, "%m/%d/%Y").date()
+            assert (
+                datetime.strptime(body[key], "%Y-%m-%d").date()
+                == datetime.strptime(value, "%m/%d/%Y").date()
+            )
     else:
         assert body[key] == value
 
@@ -109,10 +113,9 @@ async def test_create_promo_code_full_validation(async_client):
         body["detail"][1]
         == "Value error, Description can not be longer than 75 characters."
     )
-    assert (
-        body["detail"][2]
-        == "Value error, Type must be either 'flat' or 'percent'."
-    )
+    assert body["detail"][2] == "Value error, Type must be either 'flat' or 'percent'."
     assert body["detail"][3] == "Value error, End date must occur after start date."
-    assert body["detail"][4] == "Value error, Minimum purchase amount must be entered and be above $0."
-    
+    assert (
+        body["detail"][4]
+        == "Value error, Minimum purchase amount must be entered and be above $0."
+    )
