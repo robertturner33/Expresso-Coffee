@@ -11,7 +11,6 @@ PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
 
 
 class CustomerCreate(BaseModel):
-    active: bool = True
     first_name: AlphanumericStr
     last_name: AlphanumericStr
     email: EmailStr
@@ -21,5 +20,6 @@ class CustomerCreate(BaseModel):
 
 class CustomerRead(CustomerCreate):
     id: int
+    active: bool = True
 
     model_config = ConfigDict(from_attributes=True)
