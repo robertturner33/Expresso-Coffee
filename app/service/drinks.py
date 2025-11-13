@@ -1,4 +1,5 @@
 from __future__ import annotations
+from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate, DrinkRead
 from app.repository.drinks import drinks_repository
 
@@ -14,6 +15,8 @@ class DrinksService:
     @staticmethod
     async def create_drink(payload: dict) -> DrinkRead:
         dto = DrinkCreate.model_validate(payload)
+        if dto.active is None:
+            raise BadRequest("active field is required")
         drink_obj = await drinks_repository.create_drink(dto)
         return DrinkRead.model_validate(drink_obj, from_attributes=True)
 

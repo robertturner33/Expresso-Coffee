@@ -2,7 +2,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List, Optional
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import BaseModel, ConfigDict, computed_field, field_validator
 
 
 _ALLOWED_UNITS = {"mL", "tbsp", "tsp"}
@@ -99,7 +99,7 @@ class DrinkBase(BaseModel):
 
 
 class DrinkCreate(DrinkBase):
-    pass
+    active: bool | None = None
 
 
 
