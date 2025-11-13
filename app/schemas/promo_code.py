@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, ValidationInfo
 from datetime import date
+import re
 
 
 class PromoCreate(BaseModel):
