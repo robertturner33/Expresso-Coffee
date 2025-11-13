@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field, field_validator, ValidationInfo
-from datetime import date,datetime 
+from pydantic import BaseModel, field_validator, ValidationInfo
+from datetime import date
 import re
 
 
