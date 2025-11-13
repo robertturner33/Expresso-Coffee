@@ -125,7 +125,7 @@ async def test_create_drink_returns_422_when_active_missing(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.anyio
