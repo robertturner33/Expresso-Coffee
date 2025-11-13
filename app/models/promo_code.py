@@ -1,16 +1,18 @@
-from sqlalchemy import Column, Integer, String, Float, Date
+from sqlalchemy import String, Float, Date
 from .base import BaseORMModel
-
-
+from sqlalchemy.orm import Mapped, mapped_column 
+from datetime import date 
 class PromoCode(BaseORMModel):
     __tablename__ = "promo_codes"
-    
-    name = Column(String, nullable=False)
-    description = Column(String, nullable=False)
-    type = Column(String(20), nullable=False)
-    amount = Column(Float, nullable=False)
-    start_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=False)
+
+    name:Mapped[str] = mapped_column(String, nullable=False)
+    description:Mapped[str] = mapped_column(String, nullable=False)
+    type:Mapped[str] = mapped_column(String, nullable=False)
+    amount:Mapped[float] = mapped_column(Float, nullable=False)
+    start_date:Mapped[date] = mapped_column(Date, nullable=False)
+    end_date:Mapped[date] = mapped_column(Date, nullable=False)
+    minimum_purchase_amount:Mapped[float] = mapped_column(Float, nullable=False)
+
 
 
 __all__ = ["PromoCode"]
