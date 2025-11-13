@@ -72,7 +72,6 @@ class Gift_Card_Create(BaseModel):
         Returns:
             Decimal: The validated initial balance.
         """
-        # Coerce floats/ints/strings to Decimal safely
         try:
             value = Decimal(value)
         except (InvalidOperation, TypeError):
@@ -83,7 +82,6 @@ class Gift_Card_Create(BaseModel):
                 "Initial balance must be greater than zero and divisible by 5."
             )
 
-        # enforce two-decimal precision using quantize
         try:
             quantized = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
         except InvalidOperation:
