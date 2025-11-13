@@ -3,9 +3,9 @@ from ..db import database_connector
 
 
 class CustomerRepository:
-    async def create(self, **customer) -> Customer:
+    async def create_customer(self, **customer_data) -> Customer:
         async with database_connector.get_session() as session:
-            new_customer = Customer(**customer)
+            new_customer = Customer(**customer_data)
             session.add(new_customer)
             await session.commit()
             await session.refresh(new_customer)

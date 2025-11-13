@@ -16,7 +16,7 @@ uvicorn = {version = "^0.22", extras = ["standard"]}
 sqlalchemy = "^2.0"
 asyncpg = "^0.27"
 alembic = "^1.13"
-pydantic = "^2.5"
+pydantic = {extras = ["all"], version = "^2.12.4"}
 python-dotenv = "^1.2.1"
 psycopg2 = "^2.9.11"
 pydantic-settings = "^2.11.0"
@@ -25,6 +25,7 @@ pytest-cov = "^7.0.0"
 coverage = "^7.11.0"
 tzdata = "^2025.2"
 python-dateutil = "^2.9.0.post0"
+email-validator = "^2.3.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4"
@@ -38,4 +39,5 @@ httpx = "^0.24"
 [build-system]
 requires = ["poetry-core>=1.5.0"]
 build-backend = "poetry.core.masonry.api"
+
 

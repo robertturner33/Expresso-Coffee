@@ -4,7 +4,6 @@ from .base import BaseORMModel
 
 class PromoCode(BaseORMModel):
     __tablename__ = "promo_codes"
-
     
     name = Column(String, nullable=False)
     description = Column(String, nullable=False)
