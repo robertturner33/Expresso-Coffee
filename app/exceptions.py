@@ -11,3 +11,7 @@ class NotFound(ValueError):
 class Conflict(ValueError):
     """Raised when a unique or business constraint is violated (409)."""
     pass
+
+class UnprocessableEntity(ValueError):
+    """Raised when the request is well-formed but cannot be processed (422)."""
+    pass
