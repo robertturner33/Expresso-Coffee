@@ -183,7 +183,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(), nullable=False),
         sa.Column("email", sa.String(), nullable=True),
         sa.Column("title", sa.String(), nullable=False),
-        sa.Column("phone", sa.String(), nullable=True),
+        sa.Column("phone_number", sa.String(), nullable=True),
         sa.Column("vendor_id", sa.Integer(), nullable=True),
         sa.ForeignKeyConstraint(["vendor_id"], ["vendors.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
