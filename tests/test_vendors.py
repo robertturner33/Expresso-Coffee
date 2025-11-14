@@ -18,7 +18,7 @@ async def test_create_vendor(async_client):
                 "name": "Michael Scott",
                 "email": "michaelscott@dundermifflin.com",
                 "title": "Manager",
-                "phone": "1234567890",
+                "phone_number": "1234567890",
             }
         ],
     }
@@ -53,25 +53,25 @@ async def test_create_vendor_too_many_contacts(async_client):
                 "name": "Alice Johnson",
                 "email": "alicej@mail.com",
                 "title": "supervisor",
-                "phone": "1112223333",
+                "phone_number": "1112223333",
             },
             {
                 "name": "Bob Smith",
                 "email": "bobs@mail.com",
                 "title": "manager",
-                "phone": "4445556666",
+                "phone_number": "4445556666",
             },
             {
                 "name": "Charlie Brown",
                 "email": "charlieb@mail.com",
                 "title": "baker",
-                "phone": "7778889999",
+                "phone_number": "7778889999",
             },
             {
                 "name": "Diana Prince",
                 "email": "dianap@mail.com",
                 "title": "ceo",
-                "phone": "0001112222",
+                "phone_number": "0001112222",
             },
         ],
     }
@@ -100,7 +100,7 @@ async def test_vendor_validation(async_client):
                 "name": "Michael Scott",
                 "email": "michaelscott",
                 "title": "Manager",
-                "phone": "123456",
+                "phone_number": "123456",
             }
         ],
     }
@@ -113,4 +113,4 @@ async def test_vendor_validation(async_client):
         == "value is not a valid email address: An email address must have an @-sign."
     )
 
-    assert data["detail"][1] == "String should match pattern '^\d{10}$'"
+    assert data["detail"][1] == "Value error, Phone number must be 10 digits"
