@@ -5,6 +5,7 @@ from pydantic import (
     Field,
     field_validator,
     ValidationInfo,
+    model_validator,
 )
 from typing import Optional, List, Annotated
 from datetime import datetime
@@ -83,21 +84,15 @@ class ContactCreate(BaseModel):
             raise ValueError("Phone number must be 10 digits")
         return v
 
-    @field_validator("phone_number", mode="after")
-    def check_email_or_phone(cls, v, info: ValidationInfo):
-        """Ensure at least one of email or phone is provided for the contact.
+    @model_validator(mode="after")
+    def check_email_or_phone(self):
 
-        The validator accesses other parsed fields through `info.data`.
-        Raises ValueError when both are missing.
-        """
-
-        email_value = info.data.get("email")
-
-        if v is None and email_value is None:
+        if not self.email and not self.phone_number:
             raise ValueError(
                 "You must provide either an email address or a phone number for the contact."
             )
-        return v
+
+        return self
 
 
 class ContactRead(BaseModel):
