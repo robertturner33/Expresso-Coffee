@@ -40,7 +40,7 @@ class Contact(BaseORMModel):
     name: Mapped[String] = mapped_column(String(50), nullable=True)
     email: Mapped[String] = mapped_column(String(100), nullable=True)
     title: Mapped[String] = mapped_column(String(50), nullable=False)
-    phone: Mapped[String] = mapped_column(String(50), nullable=False)
+    phone: Mapped[String] = mapped_column(String(50), nullable=True)
     vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="contacts")
     vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
