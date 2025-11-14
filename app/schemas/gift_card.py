@@ -135,4 +135,6 @@ class Gift_Card_Create(BaseModel):
 class Gift_Card_Read(Gift_Card_Create):
     model_config = {"from_attributes": True}
     id: int
+    created_at: datetime
+    updated_at: datetime
     

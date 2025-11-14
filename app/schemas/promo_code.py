@@ -166,3 +166,5 @@ class PromoCreate(BaseModel):
 class PromoCodeRead(PromoCreate):
     model_config = {"from_attributes": True}
     id: int
+    created_at: datetime
+    updated_at: datetime
