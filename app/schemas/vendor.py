@@ -8,6 +8,7 @@ from pydantic import (
 )
 from typing import Optional, List, Annotated
 from datetime import datetime
+import re
 
 AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
 PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
@@ -31,6 +32,16 @@ class AddressCreate(BaseModel):
 
 
 class AddressRead(BaseModel):
+    """Address model returned by the API / repository.
+
+    Fields:
+    - `id`: integer primary key for the persisted address
+    - `street`, `unit`, `city`, `state`, `zip`: address components
+
+    Uses `model_config = ConfigDict(from_attributes=True)` so instances
+    constructed from ORM objects map attributes correctly.
+    """
+
     id: int
     street: str
     unit: Optional[str] = None
@@ -45,22 +56,34 @@ class ContactCreate(BaseModel):
     """Schema for creating a contact tied to a vendor.
 
     Fields:
-    - name: alphanumeric, max length 100
-    - email: optional validated EmailStr
-    - title: job/title at the vendor (string)
-    - phone: optional 10-digit string
+    - `name`: alphanumeric (max 100 chars)
+    - `email`: optional, validated as `EmailStr`
+    - `title`: job/title at the vendor (string)
+    - `phone_number`: optional 10-digit string (digits only)
 
-    Validation:
-    - Either `email` or `phone` must be present. The validator runs in
-      `mode="after"` so both fields are available for the check.
+    Validation rules:
+    - Either `email` or `phone_number` must be provided. The validator is
+      applied with `mode="after"` so both fields are available to the
+      check.
+    - The `phone_number` field is validated against a 10-digit pattern.
     """
 
     name: AlphanumericStr
     email: Optional[EmailStr] = None
     title: str
-    phone: Optional[PhoneNumber] = None
+    phone_number: Optional[str] = None
 
-    @field_validator("phone", mode="after")
+    @field_validator("phone_number")
+    def valid_phone(cls, v: Optional[str]):
+        """Validate that phone_number, if provided, is exactly 10 digits."""
+        if v is None:
+            return v
+        pattern = r"^\d{10}$"
+        if not re.fullmatch(pattern, v):
+            raise ValueError("Phone number must be 10 digits")
+        return v
+
+    @field_validator("phone_number", mode="after")
     def check_email_or_phone(cls, v, info: ValidationInfo):
         """Ensure at least one of email or phone is provided for the contact.
 
@@ -82,7 +105,7 @@ class ContactRead(BaseModel):
     name: AlphanumericStr
     email: Optional[EmailStr]
     title: str
-    phone: Optional[PhoneNumber]
+    phone_number: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -91,11 +114,11 @@ class VendorCreate(BaseModel):
     """Input schema for creating a Vendor.
 
     Fields:
-    - company_name: validated CompanyName (alphanumeric and punctuation as
-      allowed by the regex)
-    - addresses: list of AddressCreate (at least one expected by business
-      rules elsewhere)
-    - contacts: list of ContactCreate with an enforced limit of 3 contacts.
+    - `company_name`: validated `CompanyName` (regex + max length)
+    - `addresses`: list of `AddressCreate` instances (business logic may
+      require at least one address)
+    - `contacts`: list of `ContactCreate` instances; a validator enforces a
+      maximum of 3 contacts.
     """
 
     company_name: CompanyName
