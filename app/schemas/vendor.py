@@ -12,7 +12,6 @@ from datetime import datetime
 import re
 
 AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
-PhoneNumber = Annotated[str, Field(pattern=r"^\d{10}$")]
 CompanyName = Annotated[str, Field(pattern=r"^[A-Za-z0-9' ]{1,100}$", max_length=100)]
 
 
