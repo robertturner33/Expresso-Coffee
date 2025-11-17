@@ -1,6 +1,8 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Body, HTTPException
+from pydantic import ValidationError
 from ..schemas.gift_card import Gift_Card_Create, Gift_Card_Read
 from ..service.gift_card import gift_card_service
+
 
 gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 
@@ -8,10 +10,19 @@ gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 @gift_card_router.post(
     "", response_model=Gift_Card_Read, status_code=status.HTTP_201_CREATED
 )
-async def create_promo(
-    gift_card: Gift_Card_Create,
-):
+async def create_gift_card(payload: dict = Body()):
+    """Create a new gift card using validation.
+
+    Args:
+        payload (dict): The gift card data.
+    Returns:
+        Gift_Card_Read: The created gift card.
     """
-    Create a new gift card.
-    """
-    return await gift_card_service.create(gift_card)
+    try:
+        gift_card_data = Gift_Card_Create.model_validate(payload)
+        return await gift_card_service.create(gift_card_data)
+    except ValidationError as e:
+        messages = [err["msg"] for err in e.errors()]
+        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+    
+

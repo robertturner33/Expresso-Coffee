@@ -1,18 +1,24 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.repository.drinks import DrinkRepository
+from __future__ import annotations
+from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate, DrinkRead
+from app.repository.drinks import drinks_repository
 
 
+class DrinksService:
+    """
+    Service layer for Drink use cases.
+    - Validates the incoming payload using DrinkCreate.
+    - Delegates DB logic to DrinksRepository.
+    - Returns DrinkRead for API responses.
+    """
 
-class DrinkService:
-    def __init__(self, db: AsyncSession):
-        self.repository = DrinkRepository(db)
+    @staticmethod
+    async def create_drink(payload: dict) -> DrinkRead:
+        dto = DrinkCreate.model_validate(payload)
+        if dto.active is None:
+            raise BadRequest("active field is required")
+        drink_obj = await drinks_repository.create_drink(dto)
+        return DrinkRead.model_validate(drink_obj, from_attributes=True)
 
-    async def create_drink(self, drink_data: DrinkCreate):
-        try:
-            db_drink = await self.repository.create(drink_data)
-           
-            validated = DrinkRead.model_validate(db_drink)
-            return validated.model_dump()
-        except ValueError as e:
-            raise e
+
+drinks_service = DrinksService()
