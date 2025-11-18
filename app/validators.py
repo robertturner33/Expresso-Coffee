@@ -284,4 +284,17 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
 
     return desc
 
+def date_format_validator(value: Any, fmt:str="%m/%d/%Y") -> date | None:
+    if not value:
+        return
+    if isinstance(value, date):
+            return value
+    if isinstance(value, str):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except Exception:
+            raise ValueError("Date must be in mm/dd/yyyy format (e.g. 03/15/2025).")
+    raise ValueError("Date must be a date object or string representation of a date.")
+
+
 
