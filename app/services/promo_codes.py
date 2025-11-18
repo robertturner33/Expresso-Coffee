@@ -1,4 +1,4 @@
-from ..repositories.promo_codes import promo_code_repository
+from ..repositories.promo_codes import promo_code_repository, promo_code_by_name
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 
 
@@ -22,7 +22,24 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
 
+    async def get_by_name(self, name: str) -> PromoCodeRead | None:
+        """Retrieve a promo code by its name.
+
+        Args:
+            name (str): The name of the promo code to retrieve.
+
+        Returns:
+            PromoCodeRead | None: The promo code as a Pydantic model if found,
+            otherwise None.
+        """
+        promo = await promo_code_by_name.get_by_name(name)
+        if promo is None:
+            return None
+        return PromoCodeRead.model_validate(promo)
+
+
 promo_code_service = PromoCodeService()
+promo_by_name = promo_code_service.get_by_name
 
 
 
