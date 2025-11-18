@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import BeforeValidator, AfterValidator, model_validator
 from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates
 from ..enums import ProductTypeEnum
-from ..validators import non_empty_str_validator, positive_num_validator,  float_validator, name_validator
+from ..validators import positive_num_validator,  float_validator, name_validator
 
 class ProductCreateSchema(ModelCreateSchema):    
     name: Annotated[str, AfterValidator(lambda x: name_validator(x, 100))] = Field()
