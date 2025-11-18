@@ -6,8 +6,6 @@ from .base import BaseORMModel
 
 class Product(BaseORMModel):
     __tablename__ = "products"
-
-    # id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     type: Mapped[str] = mapped_column(String(50), nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
