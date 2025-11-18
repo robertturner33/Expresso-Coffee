@@ -1,4 +1,4 @@
-from ..repository.gift_card import gift_card_repository
+from ..repositories.gift_card import gift_card_repository
 from ..schemas.gift_card import Gift_Card_Create , Gift_Card_Read
 
 

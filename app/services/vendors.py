@@ -1,4 +1,4 @@
-from ..repository.vendor import vendor_repository
+from ..repositories.vendors import vendor_repository
 from ..schemas.vendor import VendorCreate, VendorRead
 
 

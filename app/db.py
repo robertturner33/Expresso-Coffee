@@ -48,10 +48,9 @@ class DatabaseConnector:
             async with self.session_factory() as session:
                 try:
                     yield session
-                    await session.close()
                 except SQLAlchemyError as e:
-                    await session.rollback()
                     raise ORMError(str(e))
+            await session.close()
         except SQLAlchemyError:
             raise DBConnectionError(str(e))
 
@@ -61,10 +60,10 @@ class DatabaseConnector:
             async with self.engine.begin() as conn:
                 try:
                     yield conn
-                    await conn.close()
                 except SQLAlchemyError as e:
                     await conn.rollback()
                     raise ORMError(str(e))
+                await conn.close()
         except SQLAlchemyError:
             raise DBConnectionError(str(e))
 

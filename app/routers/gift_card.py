@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status, Body, HTTPException
 from pydantic import ValidationError
 from ..schemas.gift_card import Gift_Card_Create, Gift_Card_Read
-from ..service.gift_card import gift_card_service
+from ..services.gift_card import gift_card_service
 
 
 gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])

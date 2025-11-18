@@ -1,7 +1,7 @@
 from __future__ import annotations
 from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate, DrinkRead
-from app.repository.drinks import drinks_repository
+from app.repositories.drinks import drinks_repository
 
 
 class DrinksService:

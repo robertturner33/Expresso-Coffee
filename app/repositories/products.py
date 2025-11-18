@@ -10,7 +10,6 @@ class ProductRepository:
             session.add(product)
             await session.commit()
             await session.refresh(product)
-            print(product)
             return product
 
 products_repository= ProductRepository()

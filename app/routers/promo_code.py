@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, HTTPException, Body
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
-from ..service.promo_code import promo_code_service
+from ..services.promo_code import promo_code_service
 from pydantic import ValidationError
 
 promo_code_router = APIRouter(prefix="/promos", tags=["promos"])

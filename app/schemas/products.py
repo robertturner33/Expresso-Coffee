@@ -1,29 +1,37 @@
-from __future__ import annotations
-from pydantic import Field, computed_field, JsonValue
-from .base import ModelCreateSchema, ModelReadSchemaWithID
+"""Module containing all product data objects"""
+
+from typing import Annotated
+from pydantic import BeforeValidator, AfterValidator
+
+from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates
+from ..enums import ProductTypeEnum
+from ..validators import positive_num_validator, float_validator, name_validator
 
 
-class ProductCreate(ModelCreateSchema):
-    type: str = Field(min_length=1, max_length=50)
-    active: bool = True
-    name: str = Field(min_length=1, max_length=100)
-    vendor_id: int
-    purchasing_cost: float = Field(gt=0)
-    mark_up_percentage: float = Field(ge=0)
+class ProductCreateSchema(ModelCreateSchema):
+    name: Annotated[str, AfterValidator(lambda x: name_validator(x, 100))] = Field()
+    type: ProductTypeEnum = Field()
+    active: bool = Field(default=True)
+    purchasing_cost: Annotated[
+        float, AfterValidator(lambda x: float_validator(x, allow_negative=False))
+    ] = Field()
+    vendor_id: Annotated[int | None, BeforeValidator(positive_num_validator)] = Field(
+        default=None
+    )
+    purchasing_cost: Annotated[
+        float, AfterValidator(lambda x: float_validator(x, allow_negative=False))
+    ] = Field()
     allergen_list: list[str] = Field(default_factory=list)
+    markup_percentage: Annotated[
+        float, BeforeValidator(lambda x: float_validator(x, allow_negative=False))
+    ] = Field()
 
-
-class ProductRead(ModelReadSchemaWithID):
-    type: str = Field(min_length=1, max_length=50)
-    active: bool = True
-    name: str = Field(min_length=1, max_length=100)
-    vendor_id: int
-    purchasing_cost: float = Field(gt=0)
-    mark_up_percentage: float = Field(ge=0)
-    allergen_list: JsonValue = Field(default_factory=list)
-
-    @computed_field
-    @property
-    def sale_price(self) -> float: 
-        return self.purchasing_cost + (self.purchasing_cost * (self.mark_up_percentage / 100))
-
+class ProductReadSchema(ModelReadSchemaWithIDDates):
+    name: str = Field()
+    type: ProductTypeEnum = Field()
+    active: bool = Field()
+    purchasing_cost: float = Field()
+    vendor_id: int = Field()
+    purchasing_cost: float = Field()
+    allergen_list: list[str] = Field(default_factory=list)
+    markup_percentage: float = Field()

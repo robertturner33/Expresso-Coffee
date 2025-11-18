@@ -1,4 +1,4 @@
-from ..repository.purchases import purchases_repository
+from ..repositories.purchases import purchases_repository
 from ..schemas.purchases import PurchaseCreate, PurchaseOut
 
 
