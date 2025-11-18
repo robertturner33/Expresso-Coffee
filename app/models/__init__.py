@@ -1,5 +1,6 @@
 from .base import *
 from .drink import *
+from .drink_ingredient import *
 from .customer import *
 from .product import *
 from .promo_code import *
