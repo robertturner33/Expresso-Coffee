@@ -1,7 +1,8 @@
 from fastapi import APIRouter, status, HTTPException, Body
-from ..schemas.customer import CustomerCreate, CustomerRead
+from ..schemas.customer import CustomerCreate, CustomerRead, CustomerUpdate
 from ..services.customers import customer_service
 from pydantic import ValidationError
+from ..exceptions import NotFoundError
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
@@ -14,3 +15,15 @@ async def create_vendor(payload: dict = Body()):
     except ValidationError as e:
         messages = [err["msg"] for err in e.errors()]
         raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+
+
+@router.put("/{customer_id}", response_model=CustomerRead, status_code=status.HTTP_200_OK)
+async def update_customer(customer_id: int, payload: dict = Body()):
+    try:
+        customer_data = CustomerUpdate.model_validate(payload)
+        return await customer_service.update_customer(customer_id, customer_data)
+    except ValidationError as e:
+        messages = [err["msg"] for err in e.errors()]
+        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+    except NotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))

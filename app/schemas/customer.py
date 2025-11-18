@@ -25,6 +25,22 @@ class CustomerCreate(BaseModel):
         return v
 
 
+class CustomerUpdate(BaseModel):
+    first_name: Optional[AlphanumericStr] = None
+    last_name: Optional[AlphanumericStr] = None
+    email: Optional[EmailStr] = None
+    phone_number: Optional[str] = None
+    active: Optional[bool] = None
+
+    @field_validator("phone_number")
+    def valid_phone(cls, v: str):
+        if v is not None:
+            pattern = r"^\d{10}$"
+            if not re.fullmatch(pattern, v):
+                raise ValueError("Phone number must be 10 digits")
+        return v
+
+
 class CustomerRead(CustomerCreate):
     id: int
     active: bool = True

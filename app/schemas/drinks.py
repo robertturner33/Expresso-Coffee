@@ -1,8 +1,8 @@
 from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Optional
-from pydantic import BaseModel, ConfigDict, computed_field, field_validator
+from typing import List, Optional, Annotated
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 
 _ALLOWED_UNITS = {"mL", "tbsp", "tsp"}
@@ -23,19 +23,12 @@ def _two_decimals(value: float) -> float:
 
 class IngredientEntry(BaseModel):
     id: int
-    amount: float
-    unit: str
+    amount: Annotated[float, Field(gt=0)]
+    unit: Annotated[str, Field(description="Measurement unit: tsp, tbsp, or mL")]
 
     model_config = ConfigDict(from_attributes=True)
 
-    @field_validator("amount")
-    @classmethod
-    def _amount_positive(cls, v: float) -> float:
-        if v <= 0:
-            raise ValueError("amount must be greater than 0")
-        return v
-
-    @field_validator("unit")
+    @field_validator("unit", mode="after")
     @classmethod
     def _unit_allowed(cls, v: str) -> str:
         if v not in _ALLOWED_UNITS:
@@ -45,54 +38,47 @@ class IngredientEntry(BaseModel):
 
 
 class DrinkBase(BaseModel):
-    name: str
-    active: bool 
-    description: str
+    name: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9' ]{1,100}$")]
+    active: bool
+    description: Annotated[str, Field(min_length=1, max_length=200)]
     ingredients: Optional[List[IngredientEntry]] = None
-    type: str
-    production_cost: float
-    mark_up_percentage: float
+    type: Annotated[str, Field(description="Allowed drink type")]
+    production_cost: Annotated[float, Field(ge=0)]
+    mark_up_percentage: Annotated[float, Field(ge=0)]
 
 
 
-    @field_validator("name")
+    @field_validator("name", mode="before")
     @classmethod
-    def _validate_name(cls, v: str) -> str:
-        if not (1 <= len(v) <= 100):
-            raise ValueError("name must be 1-100 characters")
+    def _name_strip(cls, v: str) -> str:
+        return v.strip() if isinstance(v, str) else v
 
-
-        import re
-        if not re.fullmatch(r"[A-Za-z0-9' ]{1,100}", v):
-            raise ValueError("name may only contain letters, numbers, spaces, and apostrophes")
-        return v
-
-    @field_validator("description")
+    @field_validator("description", mode="before")
     @classmethod
-    def _validate_description(cls, v: str) -> str:
-        if not v or len(v) > 200:
-            raise ValueError("description must be 1-200 characters")
-        return v
+    def _description_strip(cls, v: str) -> str:
+        return v.strip() if isinstance(v, str) else v
 
-    @field_validator("type")
+    @field_validator("type", mode="before")
+    @classmethod
+    def _normalize_type(cls, v: str) -> str:
+        return v.strip().lower() if isinstance(v, str) else v
+
+    @field_validator("type", mode="after")
     @classmethod
     def _validate_type(cls, v: str) -> str:
-        if v.lower() not in _ALLOWED_TYPES:
+        allowed = {t.lower() for t in _ALLOWED_TYPES}
+        if v not in allowed:
             raise ValueError("type is not allowed for drinks")
         return v
 
-    @field_validator("production_cost")
+    @field_validator("production_cost", mode="after")
     @classmethod
-    def _validate_production_cost(cls, v: float) -> float:
-        if v < 0:
-            raise ValueError("production_cost must be >= 0")
+    def _round_production_cost(cls, v: float) -> float:
         return _two_decimals(v)
 
-    @field_validator("mark_up_percentage")
+    @field_validator("mark_up_percentage", mode="after")
     @classmethod
     def _validate_markup(cls, v: float) -> float:
-        if v < 0:
-            raise ValueError("mark_up_percentage must be >= 0")
         if float(v) != float(int(v)):
             raise ValueError("mark_up_percentage must be a whole number")
         return float(int(v))
