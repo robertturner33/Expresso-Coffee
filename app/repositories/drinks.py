@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import database_connector
 from app.models.drink import Drink
-from app.models.drink_ingredient import DrinkIngredient
+from app.models.drink_ingredient import DrinkIngredientsAssociation
 from app.models.ingredient import Ingredient
 from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate
@@ -22,7 +22,7 @@ class DrinksRepository:
         Create a new Drink record.
         - Verifies all ingredient IDs exist.
         - Applies timestamps (Central Time).
-        - Commits and returns the new Drink.
+        - Commits and returns the new Drink with ingredients populated.
         """
         async with database_connector.get_session() as session:
             await self._verify_ingredient_ids(session, payload)
@@ -39,16 +39,21 @@ class DrinksRepository:
                 created_at=now_central,
                 updated_at=now_central,
             )
-            if payload.ingredients:
-                drink.drink_ingredients = [
-                    DrinkIngredient(
-                        ingredient_id=ing.id,
-                        amount=ing.amount,
-                        unit=ing.unit,
-                    )
-                for ing in payload.ingredients]
 
             session.add(drink)
+            await session.flush()  # Get drink.id before creating associations
+
+            if payload.ingredients:
+                # Load ingredient objects for the many-to-many relationship
+                ingredient_ids = [ing.id for ing in payload.ingredients]
+                result = await session.execute(
+                    select(Ingredient).where(Ingredient.id.in_(ingredient_ids))
+                )
+                ingredients_map = {i.id: i for i in result.scalars().all()}
+                
+                # Assign ingredients via the many-to-many relationship
+                drink.ingredients = [ingredients_map[ing.id] for ing in payload.ingredients]
+
             await session.commit()
             await session.refresh(drink)
             return drink
