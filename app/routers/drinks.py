@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
 from app.schemas.drinks import DrinkCreate, DrinkRead
-from app.service.drinks import drinks_service
+from app.services.drinks import drinks_service
 from app.exceptions import BadRequest, UnprocessableEntity
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])

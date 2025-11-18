@@ -40,4 +40,13 @@ httpx = "^0.24"
 requires = ["poetry-core>=1.5.0"]
 build-backend = "poetry.core.masonry.api"
 
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --tb=short"
+testpaths = ["tests"] 
 
+[tool.poetry.scripts]
+main = "app.main:main"
+dev = "app.main:dev"
+test = "app.main:test"
+test_cov = "app.main:test_cov"

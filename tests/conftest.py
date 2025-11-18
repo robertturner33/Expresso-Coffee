@@ -1,13 +1,6 @@
-from pathlib import Path
 from httpx import AsyncClient
 import pytest
-from dotenv import load_dotenv
 from app.models import BaseORMModel
-
-project_root = Path(__file__).parent.parent.as_posix()
-env_file = Path(project_root, "environments", ".test.env")
-load_dotenv(env_file)
-
 
 @pytest.fixture(scope="session")
 def anyio_backend():
@@ -30,5 +23,5 @@ async def prepare_db():
 async def async_client():
     from app.setup import create_app
 
-    async with AsyncClient(app=create_app(), base_url="http://test") as client:
+    async with AsyncClient(app=create_app(env='test'), base_url="http://test") as client:
         yield client

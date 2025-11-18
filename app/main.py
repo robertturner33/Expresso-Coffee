@@ -1,10 +1,18 @@
-from pathlib import Path
-import os
-from dotenv import load_dotenv
-
-project_root_dir = Path(__file__).parent.parent.as_posix()
-env_file = Path(project_root_dir, "environments", ".env")
-load_dotenv(env_file)
+"""Main entry module """
+import os, uvicorn, pytest, sys
 from app.setup import create_app
+sys.path.append(os.path.dirname(__file__))
 
 app = create_app()
+
+def main():
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+def dev():
+    uvicorn.run('main:app', host="0.0.0.0", port=8000, reload=True)
+
+def test():
+    pytest.main(['-s', '-vv',])
+    
+def test_cov():
+    pytest.main(['-vv', '-s', '--cov=.' '--cov-report=xml:coverage.xml'])

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from datetime import date 
 
 
-class Gift_Card(BaseORMModel):
+class GiftCard(BaseORMModel):
     __tablename__ = "giftcards"
 
     code: Mapped[str] = mapped_column(String, nullable=False)
@@ -12,7 +12,6 @@ class Gift_Card(BaseORMModel):
     initial_balance: Mapped[float] = mapped_column(Float, nullable=False)
     remaining_balance: Mapped[float] = mapped_column(Float, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    
 
 
-
+__all__ = ['GiftCard']
