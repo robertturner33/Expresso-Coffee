@@ -1,3 +1,4 @@
+from select import select
 from ..models.promo_code import PromoCode
 from ..db import database_connector
 
@@ -30,3 +31,22 @@ class PromoCodeRepository:
 
 
 promo_code_repository = PromoCodeRepository()
+
+class Promo_Code_by_name:
+    async def get_by_name(self, name: str) -> PromoCode | None:
+        """Retrieve a PromoCode record by its name.
+
+        Args:
+            name (str): The name of the promo code to retrieve.
+
+        Returns:
+            PromoCode | None: The PromoCode object if found, otherwise None.
+        """
+        async with database_connector.get_session() as session:
+            result = await session.execute(
+                select(PromoCode).where(PromoCode.name == name)
+            )
+            promo_code = result.scalars().first()
+            return promo_code
+
+promo_code_by_name = Promo_Code_by_name()

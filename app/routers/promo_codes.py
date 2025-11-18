@@ -21,3 +21,18 @@ async def create_promo(promo: dict = Body()):
     except ValidationError as e:
         messages = [err["msg"] for err in e.errors()]
         raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+
+
+@promo_code_router.get('/{name}', response_model=PromoCodeRead)
+async def get_promo_by_name(name: str):
+    """Retrieve a promo code by its name.
+    Args:
+        name (str): The name of the promo code to retrieve.
+    Returns:
+        PromoCodeRead: The promo code.
+    Raises:
+        HTTPException: 404 if promo code not found."""
+    promo = await promo_code_service.get_by_name(name)
+    if promo is None:
+        raise HTTPException(status_code=404, detail="Promo code not found")
+    return promo
