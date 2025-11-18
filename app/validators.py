@@ -284,4 +284,22 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
 
     return desc
 
+def normalize_payment_method(v: Any) -> str:
+    if isinstance(v, str):
+        return v.strip().lower()
+    raise TypeError("payment_method must be a string")
+
+
+def validate_payment_method(v: str) -> str:
+    allowed = {"cash", "credit", "gift card", "debit"}
+    if v not in allowed:
+        raise ValueError(f"payment_method must be one of {sorted(allowed)}")
+    return v
+
+
+def validate_products_not_empty(v: list[Any]) -> list[Any]:
+    if not v:
+        raise ValueError("products must contain at least one item")
+    return v
+
 
