@@ -14,7 +14,7 @@ def create_app(env:  str | None =  None):
 
 
 def load_env(env:str | None = None):
-    environments_folder = f"{os.path.dirname(importlib.import_module('app').__path__[0])}/environments"
+    environments_folder = f"{os.path.dirname(importlib.import_module('app').__path__[0])}/.envs"
     if env:
         env_file = f".{env}.env"
     else:
