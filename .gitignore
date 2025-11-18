@@ -3,6 +3,5 @@ __pycache__/
 .envs/
 
 *.pyc 
-*.env
 conftest.py
 .vscode
