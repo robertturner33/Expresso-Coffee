@@ -1,18 +1,14 @@
 from pydantic import (
     BaseModel,
     ConfigDict,
-    EmailStr,
-    Field,
     field_validator,
     ValidationInfo,
     model_validator,
+    BeforeValidator,
 )
 from typing import Optional, List, Annotated
 from datetime import datetime
-import re
-
-AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
-CompanyName = Annotated[str, Field(pattern=r"^[A-Za-z0-9' ]{1,100}$", max_length=100)]
+from ..validators import name_validator, email_validator, phone_number_validator
 
 
 class AddressCreate(BaseModel):
@@ -68,20 +64,12 @@ class ContactCreate(BaseModel):
     - The `phone_number` field is validated against a 10-digit pattern.
     """
 
-    name: AlphanumericStr
-    email: Optional[EmailStr] = None
+    name: Annotated[str, BeforeValidator(name_validator)]
+    email: Annotated[Optional[str], BeforeValidator(email_validator)] = None
     title: str
-    phone_number: Optional[str] = None
-
-    @field_validator("phone_number")
-    def valid_phone(cls, v: Optional[str]):
-        """Validate that phone_number, if provided, is exactly 10 digits."""
-        if v is None:
-            return v
-        pattern = r"^\d{10}$"
-        if not re.fullmatch(pattern, v):
-            raise ValueError("Phone number must be 10 digits")
-        return v
+    phone_number: Annotated[Optional[str], BeforeValidator(phone_number_validator)] = (
+        None
+    )
 
     @model_validator(mode="after")
     def check_email_or_phone(self):
@@ -96,10 +84,12 @@ class ContactCreate(BaseModel):
 
 class ContactRead(BaseModel):
     id: int
-    name: AlphanumericStr
-    email: Optional[EmailStr]
+    name: Annotated[str, BeforeValidator(name_validator)]
+    email: Annotated[Optional[str], BeforeValidator(email_validator)] = None
     title: str
-    phone_number: Optional[str] = None
+    phone_number: Annotated[Optional[str], BeforeValidator(phone_number_validator)] = (
+        None
+    )
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -115,7 +105,7 @@ class VendorCreate(BaseModel):
       maximum of 3 contacts.
     """
 
-    company_name: CompanyName
+    company_name: Annotated[str, BeforeValidator(name_validator)]
     addresses: List[AddressCreate]
     contacts: List[ContactCreate]
 
@@ -148,7 +138,7 @@ class VendorRead(BaseModel):
     """
 
     id: int
-    company_name: CompanyName
+    company_name: Annotated[str, BeforeValidator(name_validator)]
     addresses: List[AddressRead]
     contacts: List[ContactRead]
     created_at: datetime
