@@ -1,6 +1,6 @@
 from fastapi import APIRouter,status
 from ..schemas.products import ProductCreate, ProductRead
-from ..service.products import products_service
+from ..services.products import products_service
 
 router = APIRouter(prefix="/products", tags=["products"])
 

@@ -1,5 +1,5 @@
-from ..repository.vendor import vendor_repository
-from ..schemas.vendor import VendorCreate, VendorRead
+from ..repositories.vendors import vendor_repository
+from ..schemas.vendors import VendorCreate, VendorRead
 
 
 class VendorService:

@@ -13,4 +13,5 @@ class Product(BaseORMModel):
     purchasing_cost: Mapped[float] = mapped_column(Float, nullable=False)
     mark_up_percentage: Mapped[float] = mapped_column(Float, nullable=False)
     allergen_list: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
-    
+
+__all__ = ['Product']

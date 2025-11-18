@@ -1,4 +1,4 @@
-from ..repository.promo_code import promo_code_repository
+from ..repositories.promo_codes import promo_code_repository
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 
 

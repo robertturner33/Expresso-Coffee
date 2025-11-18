@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status, HTTPException, Body
-from ..schemas.vendor import VendorCreate, VendorRead
-from ..service.vendor import vendor_service
-from ..schemas.vendor import VendorCreate, VendorRead
+from ..schemas.vendors import VendorCreate, VendorRead
+from ..services.vendors import vendor_service
+from ..schemas.vendors import VendorCreate, VendorRead
 from pydantic import ValidationError
 
 

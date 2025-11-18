@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.repository.ingredients import IngredientRepository
+from app.repositories.ingredients import IngredientRepository
 from app.schemas.ingredients import IngredientCreate
-from app.models.ingredients import Ingredient
+from app.models.ingredient import Ingredient
 
 class IngredientService:
     def __init__(self, db: AsyncSession):

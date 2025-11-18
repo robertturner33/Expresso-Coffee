@@ -37,3 +37,6 @@ class Drink(BaseORMModel):
             setattr(self, "_ingredients", None)
         else:
             setattr(self, "_ingredients", json.dumps(value))
+
+
+__all__ = ['Drink']

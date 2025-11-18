@@ -4,8 +4,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import database_connector
-from app.models.drinks import Drink
-from app.models.ingredients import Ingredient
+from app.models.drink import Drink
+from app.models.ingredient import Ingredient
 from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate
 

@@ -1,4 +1,4 @@
-from ..repository.products import products_repository
+from ..repositories.products import products_repository
 from ..schemas.products import ProductCreate, ProductRead
 
 

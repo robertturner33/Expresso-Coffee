@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, HTTPException, Body
 from ..schemas.customer import CustomerCreate, CustomerRead
-from ..service.customer import customer_service
+from ..services.customers import customer_service
 from pydantic import ValidationError
 
 router = APIRouter(prefix="/customers", tags=["customers"])

@@ -1,4 +1,4 @@
-from ..models.purchases import Purchase
+from ..models.purchase import Purchase
 from ..db import database_connector
 
 

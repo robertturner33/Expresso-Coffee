@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
-from ..models.ingredients import Ingredient
+from ..models.ingredient import Ingredient
 from ..schemas.ingredients import IngredientCreate
 
 class IngredientRepository:

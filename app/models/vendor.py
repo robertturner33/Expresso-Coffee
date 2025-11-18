@@ -47,3 +47,5 @@ class Contact(BaseORMModel):
         index=True,
         nullable=False,
     )
+
+__all__ = ['Vendor']

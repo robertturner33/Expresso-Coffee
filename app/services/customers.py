@@ -1,4 +1,4 @@
-from ..repository.customer import customer_repository
+from ..repositories.customers import customer_repository
 from ..schemas.customer import CustomerCreate, CustomerRead
 
 

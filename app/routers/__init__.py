@@ -1,12 +1,12 @@
 from fastapi import APIRouter
 from .drinks import router as drinks_router
-from ..routers.promo_code import promo_code_router
+from .promo_codes import promo_code_router
 from .products import router as products_router
-from ..routers.gift_card import gift_card_router
+from .gift_cards import gift_card_router
 from .purchases import router as purchases_router
-from .customer import router as customer_router
+from .customers import router as customer_router
 from .ingredients import router as ingredients_router
-from .vendor import router as vendor_router
+from .vendors import router as vendor_router
 
 root_router = APIRouter()
 

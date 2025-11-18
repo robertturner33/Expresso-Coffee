@@ -25,3 +25,6 @@ class Ingredient(BaseORMModel):
     #     onupdate=func.now(),
     #     nullable=False
     # )
+
+
+__all__ = ['Ingredient']

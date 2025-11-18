@@ -13,3 +13,6 @@ class Purchase(BaseORMModel):
     purchase_total: Mapped[float] = mapped_column(Float, nullable=False)
     products: Mapped[list] = mapped_column(JSON, nullable=False)
     payment_method: Mapped[str] = mapped_column(String(30), nullable=False)
+
+
+__all__ = ['Purchase']
