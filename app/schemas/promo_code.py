@@ -2,7 +2,7 @@ from pydantic import (
     BaseModel,
     BeforeValidator,
     AfterValidator,
-    Field
+    Field, model_validator
 )
 from datetime import date, datetime
 from typing import Annotated, Self
@@ -26,6 +26,13 @@ class PromoCreate(BaseModel):
             lambda x: float_validator(x, precision=2, allow_negative=False, none_zero=True)
         ),
     ] = Field()
+
+@model_validator(mode="after")
+def check_dates(cls: Self) -> Self:
+    if cls.end_date < cls.start_date:
+        raise ValueError("end_date must be after start_date")
+    return cls
+
 class PromoCodeRead(PromoCreate):
     model_config = {"from_attributes": True}
     id: int
