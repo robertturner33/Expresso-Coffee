@@ -14,8 +14,13 @@ class Ingredient(BaseORMModel):
     unit_of_measure = Column(String, nullable=False)
     allergens = Column(String)
 
-    # Backref to drinks association entries
-    drink_ingredients = relationship("DrinkIngredient", back_populates="ingredient")
+    # Backref to drinks via many-to-many association table
+    drinks = relationship(
+        "Drink",
+        secondary="drink_ingredients",
+        back_populates="ingredients",
+        uselist=True
+    )
 
 
 __all__ = ['Ingredient']
