@@ -1,20 +1,9 @@
-from datetime import datetime
-from sqlalchemy import Integer, Float, String, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, Float, Integer
+from sqlalchemy.orm import mapped_column, Mapped
 from .base import BaseORMModel
-
-
-class DrinkIngredient(BaseORMModel):
-    __tablename__ = "drink_ingredients"
-
-    drink_id: Mapped[int] = mapped_column(Integer, ForeignKey("drinks.id", ondelete="CASCADE"), nullable=False)
-    ingredient_id: Mapped[int] = mapped_column(Integer, ForeignKey("ingredients.id", ondelete="CASCADE"), nullable=False)
-    amount: Mapped[float] = mapped_column(Float, nullable=False)
-    unit: Mapped[str] = mapped_column(String(16), nullable=False)
-
-    # Relationships
-    drink: Mapped["Drink"] = relationship(back_populates="drink_ingredients")
-    ingredient: Mapped["Ingredient"] = relationship(back_populates="drink_ingredients")
-
-
-__all__ = ["DrinkIngredient"]
+class DrinkIngredientsAssociation(BaseORMModel):
+    __tablename__  = 'drink_ingredients'
+    id:Mapped[int] = mapped_column(Integer(), primary_key=True, nullable=False)
+    drink_id: Mapped[int] = mapped_column(ForeignKey("drinks.id"), nullable=False)
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"))
+    quantity: Mapped[float] = mapped_column(Float(), nullable=False)
