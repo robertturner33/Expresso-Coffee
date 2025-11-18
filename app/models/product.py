@@ -1,17 +1,31 @@
 from __future__ import annotations
-from sqlalchemy import JSON, Integer, String, Boolean, Float
-from sqlalchemy.orm import Mapped, mapped_column
-from .base import BaseORMModel
+from typing import TYPE_CHECKING
+from sqlalchemy import JSON, Integer, Boolean, CheckConstraint, Float, String, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from .base import BaseORMModel
+from ..enums import ProductTypeEnum
+
+if TYPE_CHECKING:
+    from .vendor import Vendor
 
 class Product(BaseORMModel):
     __tablename__ = "products"
-    type: Mapped[str] = mapped_column(String(50), nullable=False)
-    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
-    vendor_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    purchasing_cost: Mapped[float] = mapped_column(Float, nullable=False)
-    mark_up_percentage: Mapped[float] = mapped_column(Float, nullable=False)
+    name: Mapped[str] = mapped_column(String(), nullable=False)
+    type: Mapped[ProductTypeEnum] = mapped_column(String(), nullable=False) 
+    active: Mapped[bool] = mapped_column(Boolean(True), nullable=False, default=True)
+    purchasing_cost: Mapped[float] = mapped_column(Float(), nullable=False)
     allergen_list: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    markup_percentage: Mapped[float] = mapped_column(Float(), nullable=False, default=0.00)
+    vendor_id: Mapped[int] = mapped_column(Integer(), nullable=False)
+    #vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id", name='product_vendor'), nullable=False)
+    vendor: Mapped["Vendor"] = relationship(lazy="selectin", foreign_keys=[vendor_id])
 
-__all__ = ['Product']
+    __table_args__ = (
+        CheckConstraint(
+            type.in_([e.value for e in ProductTypeEnum]),
+            name="check_product_type_valid",
+        ),
+    )
+
+__all__ = ["Product"]
