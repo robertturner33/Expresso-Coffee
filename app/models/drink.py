@@ -1,8 +1,8 @@
 from datetime import datetime
-from sqlalchemy import Computed, Integer, Numeric, String, Boolean, func, DateTime
+from sqlalchemy import Numeric, String, Boolean, func, DateTime, Integer, Float, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import BaseORMModel
-from .drink_ingredient import DrinkIngredient
+from typing import List
 
 
 class Drink(BaseORMModel):
@@ -18,28 +18,19 @@ class Drink(BaseORMModel):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
-    # Relationship to ingredients via association object
-    recipe_links: Mapped[list[DrinkIngredient]] = relationship(
-        back_populates="drink",
-        cascade="all, delete-orphan",
+    # Association relationship to ingredients via drink_ingredients table
+    drink_ingredients: Mapped[List["DrinkIngredient"]] = relationship(
+        back_populates="drink", cascade="all, delete-orphan"
     )
 
+    # Expose ingredients in the shape expected by schemas (id, amount, unit)
     @property
-    def ingredients(self) -> list[dict]:
+    def ingredients(self):
+        if not hasattr(self, "drink_ingredients") or self.drink_ingredients is None:
+            return []
         return [
-            {"id": link.ingredient_id, "amount": link.amount, "unit": link.unit}
-            for link in (self.recipe_links or [])
-        ]
-
-    @ingredients.setter
-    def ingredients(self, items: list[dict]) -> None:
-        self.recipe_links = [
-            DrinkIngredient(
-                ingredient_id=i["id"],
-                amount=i["amount"],
-                unit=i["unit"],
-            )
-            for i in (items or [])
+            {"id": di.ingredient_id, "amount": di.amount, "unit": di.unit}
+            for di in self.drink_ingredients
         ]
 
 

@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean, Float, DateTime
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from .base import BaseORMModel
 
 
@@ -12,6 +13,9 @@ class Ingredient(BaseORMModel):
     unit_amount = Column(Float, nullable=False)
     unit_of_measure = Column(String, nullable=False)
     allergens = Column(String)
+
+    # Backref to drinks association entries
+    drink_ingredients = relationship("DrinkIngredient", back_populates="ingredient")
 
 
 __all__ = ['Ingredient']

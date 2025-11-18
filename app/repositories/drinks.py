@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import database_connector
 from app.models.drink import Drink
+from app.models.drink_ingredient import DrinkIngredient
 from app.models.ingredient import Ingredient
 from app.exceptions import BadRequest
 from app.schemas.drinks import DrinkCreate
@@ -39,10 +40,13 @@ class DrinksRepository:
                 updated_at=now_central,
             )
             if payload.ingredients:
-                drink.ingredients = [
-                    {"id": ing.id, "amount": ing.amount, "unit": ing.unit}
-                    for ing in payload.ingredients
-                ]
+                drink.drink_ingredients = [
+                    DrinkIngredient(
+                        ingredient_id=ing.id,
+                        amount=ing.amount,
+                        unit=ing.unit,
+                    )
+                for ing in payload.ingredients]
 
             session.add(drink)
             await session.commit()

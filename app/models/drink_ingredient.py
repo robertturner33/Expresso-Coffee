@@ -1,4 +1,5 @@
-from sqlalchemy import Integer, Float, String, ForeignKey, UniqueConstraint
+from datetime import datetime
+from sqlalchemy import Integer, Float, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import BaseORMModel
 
@@ -11,12 +12,9 @@ class DrinkIngredient(BaseORMModel):
     amount: Mapped[float] = mapped_column(Float, nullable=False)
     unit: Mapped[str] = mapped_column(String(16), nullable=False)
 
-    drink: Mapped["Drink"] = relationship(back_populates="recipe_links")
-    ingredient: Mapped["Ingredient"] = relationship()
-
-    __table_args__ = (
-        UniqueConstraint("drink_id", "ingredient_id", name="uq_drink_ingredient"),
-    )
+    # Relationships
+    drink: Mapped["Drink"] = relationship(back_populates="drink_ingredients")
+    ingredient: Mapped["Ingredient"] = relationship(back_populates="drink_ingredients")
 
 
 __all__ = ["DrinkIngredient"]
