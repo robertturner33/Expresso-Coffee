@@ -19,7 +19,7 @@ class Product(BaseORMModel):
     markup_percentage: Mapped[float] = mapped_column(Float(), nullable=False, default=0.00)
     vendor_id: Mapped[int] = mapped_column(Integer(), nullable=False)
     #vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id", name='product_vendor'), nullable=False)
-    vendor: Mapped["Vendor"] = relationship(lazy="selectin", foreign_keys=[vendor_id])
+    #vendor: Mapped["Vendor"] = relationship(lazy="selectin", foreign_keys=[vendor_id])
 
     __table_args__ = (
         CheckConstraint(
