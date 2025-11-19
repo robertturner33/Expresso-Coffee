@@ -3,18 +3,17 @@ from typing import Annotated
 from pydantic import BeforeValidator, AfterValidator, computed_field
 from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates
 from ..enums import ProductTypeEnum
-from ..validators import positive_num_validator,  float_validator, name_validator
+from ..validators import positive_num_validator, float_validator, name_validator
 
 class ProductCreateSchema(ModelCreateSchema):    
     name: Annotated[str, AfterValidator(lambda x: name_validator(x, 100))] = Field()
     type: ProductTypeEnum = Field()
-    active: bool = Field(default=True)
     purchasing_cost: Annotated[
-        float, AfterValidator(lambda x: float_validator(x, allow_negative=False))
+        float, BeforeValidator(lambda x: float_validator(x, allow_negative=False))
     ] = Field()
-    vendor_id: Annotated[int | None, BeforeValidator(positive_num_validator)] = Field(default=None)
+    vendor_id: Annotated[int, BeforeValidator(positive_num_validator)] = Field()
     purchasing_cost: Annotated[
-        float, AfterValidator(lambda x: float_validator(x, allow_negative=False))
+        float, BeforeValidator(lambda x: float_validator(x, allow_negative=False))
     ] = Field()
     allergen_list: list[str] = Field(default_factory=list)
     markup_percentage: Annotated[

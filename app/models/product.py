@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 class Product(BaseORMModel):
     __tablename__ = "products"
-    name: Mapped[str] = mapped_column(String(), nullable=False)
+    name: Mapped[str] = mapped_column(String(), nullable=False, unique=True)
     type: Mapped[ProductTypeEnum] = mapped_column(String(), nullable=False) 
     active: Mapped[bool] = mapped_column(Boolean(True), nullable=False, default=True)
     purchasing_cost: Mapped[float] = mapped_column(Float(), nullable=False)

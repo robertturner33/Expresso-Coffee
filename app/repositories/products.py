@@ -5,7 +5,7 @@ from ..db import database_connector
 
 class ProductRepository:
 
-    async def create(self, data: dict) -> Product:
+    async def create(self, **data: dict) -> Product:
         async with database_connector.get_session() as session:
             product = Product(**data)
             session.add(product)
