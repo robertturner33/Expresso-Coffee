@@ -13,6 +13,37 @@ def non_empty_str_validator(val: Any) -> str | None:
     return val
 
 
+def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | None:
+    """
+    Validates a promocode's name.
+
+    Rules:
+    - Max 25 characters
+    - Letters and numbers only
+    - Must start with a letter
+    """
+    if name is None:
+        return None
+
+    if not isinstance(name, str):
+        raise TypeError("Name must be a string")
+
+    if max_length is not None and len(name) > max_length:
+        raise ValueError(f"Name must be at most {max_length} characters")
+    name = name.strip()
+
+    if len(name) == 0 or len(name) > 25:
+        raise ValueError("Name must be between 1 and 25 characters")
+
+    if not name[0].isalpha():
+        raise ValueError("Name must start with a letter")
+
+    if not re.fullmatch(r"[A-Z0-9]+", name):
+        raise ValueError("Name contains invalid characters. Only letters and numbers")
+
+    return name
+
+
 def name_validator(name: Any, max_length: int | None = 100) -> str | None:
     """
     Validates a person's name.

@@ -1,4 +1,4 @@
-from select import select
+from sqlalchemy import select
 from ..models.promo_code import PromoCode
 from ..db import database_connector
 
