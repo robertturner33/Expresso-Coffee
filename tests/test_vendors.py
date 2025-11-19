@@ -42,7 +42,7 @@ async def test_create_vendor_too_many_contacts(async_client):
         "company_name": "Bakery Inc",
         "addresses": [
             {
-                "street": "456 Tech Ave",
+                "street": "456 First Ave",
                 "city": "Silicon Valley",
                 "state": "CA",
                 "zip": "94043",
@@ -78,9 +78,11 @@ async def test_create_vendor_too_many_contacts(async_client):
     resp = await async_client.post("/vendors", json=payload)
     assert resp.status_code == 400
     body = resp.json()
-    assert body["detail"] == [
-        "Value error, Vendor 'Bakery Inc' cannot have more than 3 contacts."
-    ]
+    assert "errors" in body
+    msgs = [e.get("msg") for e in body["errors"]]
+    assert any(
+        "Vendor 'Bakery Inc' cannot have more than 3 contacts." in m for m in msgs
+    )
 
 
 @pytest.mark.anyio
@@ -108,9 +110,95 @@ async def test_vendor_validation(async_client):
     data = resp.json()
     print(data)
     assert resp.status_code == 400
-    assert (
-        data["detail"][0]
-        == "value is not a valid email address: An email address must have an @-sign."
-    )
+    assert "errors" in data
+    msgs = [e.get("msg") for e in data["errors"]]
+    assert any("Invalid email address" in (m or "") for m in msgs)
+    assert any("Invalid phone number format" in (m or "") for m in msgs)
 
-    assert data["detail"][1] == "Value error, Phone number must be 10 digits"
+
+@pytest.mark.anyio
+async def test_update_vendor(async_client):
+    create_payload = {
+        "company_name": "Original Vendor",
+        "addresses": [
+            {
+                "street": "100 First St",
+                "city": "Metropolis",
+                "state": "NY",
+                "zip": "10001",
+            }
+        ],
+        "contacts": [
+            {
+                "name": "Clark Kent",
+                "email": "clark@mail.com",
+                "title": "supervisor",
+                "phone_number": "2125551234",
+            }
+        ],
+    }
+    create_resp = await async_client.post("/vendors", json=create_payload)
+    assert create_resp.status_code == 201
+    vendor_id = create_resp.json()["id"]
+
+    update_payload = {
+        "company_name": "Updated Vendor",
+        "addresses": [
+            {
+                "street": "200 Second St",
+                "city": "Gotham",
+                "state": "NJ",
+                "zip": "07001",
+            }
+        ],
+        "contacts": [
+            {
+                "name": "Bruce Wayne",
+                "email": "bruce@mail.com",
+                "title": "CEO",
+                "phone_number": "9735554321",
+            }
+        ],
+    }
+    update_resp = await async_client.put(f"/vendors/{vendor_id}", json=update_payload)
+    assert update_resp.status_code == 200
+    updated = update_resp.json()
+    assert updated["company_name"] == update_payload["company_name"]
+    assert updated["addresses"][0]["street"] == update_payload["addresses"][0]["street"]
+    assert updated["contacts"][0]["name"] == update_payload["contacts"][0]["name"]
+
+
+@pytest.mark.anyio
+async def test_update_vendor_name(async_client):
+    create_payload = {
+        "company_name": "Vendor Name Test",
+        "addresses": [
+            {
+                "street": "300 Third St",
+                "city": "Star City",
+                "state": "CA",
+                "zip": "90001",
+            }
+        ],
+        "contacts": [
+            {
+                "name": "Oliver Queen",
+                "email": "oliver@mail.com",
+                "title": "Owner",
+                "phone_number": "3105556789",
+            }
+        ],
+    }
+    create_resp = await async_client.post("/vendors", json=create_payload)
+    assert create_resp.status_code == 201
+    vendor_id = create_resp.json()["id"]
+
+    patch_payload = {"company_name": "Renamed Vendor"}
+    patch_resp = await async_client.patch(
+        f"/vendors/{vendor_id}/name", json=patch_payload
+    )
+    assert patch_resp.status_code == 200
+    patched = patch_resp.json()
+    assert patched["company_name"] == patch_payload["company_name"]
+    assert patched["addresses"][0]["street"] == create_payload["addresses"][0]["street"]
+    assert patched["contacts"][0]["name"] == create_payload["contacts"][0]["name"]
