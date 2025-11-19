@@ -1,15 +1,20 @@
 from pydantic import BaseModel, BeforeValidator, AfterValidator, Field, model_validator
 from datetime import date, datetime
 from typing import Annotated, Self
-from ..validators import date_format_validator, float_validator, name_validator
+from ..validators import (
+    date_format_validator,
+    float_validator,
+    promo_code_name_validator,
+    promo_desc_validator,
+)
 from ..enums import PromoCodeType
 
 
 class PromoCreate(BaseModel):
-    name: Annotated[str, BeforeValidator(name_validator)] = Field(
+    name: Annotated[str, BeforeValidator(promo_code_name_validator)] = Field(
         min_length=1, max_length=25
     )
-    description: Annotated[str, AfterValidator(lambda x: len(x) <= 75)]
+    description: Annotated[str, BeforeValidator(promo_desc_validator)]
     type: PromoCodeType = Field()
     amount: Annotated[
         float,
