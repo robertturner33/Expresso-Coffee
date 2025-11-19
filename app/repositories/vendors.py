@@ -75,5 +75,35 @@ class VendorRepository:
             updated_vendor = result.scalar_one()
             return updated_vendor
 
+    async def update_name(self, vendor_id: int, company_name: str) -> Vendor | None:
+        """Update only the vendor's company_name without modifying any other fields."""
+        async with database_connector.get_session() as session:
+            stmt = (
+                select(Vendor)
+                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
+                .where(Vendor.id == vendor_id)
+            )
+
+            result = await session.execute(stmt)
+            vendor = result.scalar_one_or_none()
+
+            if vendor is None:
+                return None
+
+            vendor.company_name = company_name
+
+            session.add(vendor)
+            await session.commit()
+            await session.refresh(vendor)
+
+            stmt = (
+                select(Vendor)
+                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
+                .where(Vendor.id == vendor.id)
+            )
+            result = await session.execute(stmt)
+            updated_vendor = result.scalar_one()
+            return updated_vendor
+
 
 vendor_repository = VendorRepository()

@@ -1,6 +1,8 @@
-from fastapi import APIRouter, status, HTTPException, Body
+from fastapi import APIRouter, status, Body
+from ..exceptions import NotFound, BadRequest, UnprocessableEntity
 from ..schemas.vendors import VendorCreate, VendorRead, VendorUpdate
 from ..services.vendors import vendor_service
+from ..validators import name_validator
 
 
 router = APIRouter(prefix="/vendors", tags=["vendors"])
@@ -17,5 +19,26 @@ async def update_vendor(id: int, payload: dict = Body()):
     vendor_data = VendorUpdate.model_validate(payload)
     updated = await vendor_service.update_vendor(id, vendor_data)
     if updated is None:
-        raise HTTPException(status_code=404, detail="Vendor not found")
+        raise NotFound("Vendor not found")
+    return updated
+
+
+@router.patch("/{id}/name", response_model=VendorRead)
+async def update_vendor_name(id: int, payload: dict = Body()):
+    """Patch endpoint to update only the vendor's company_name."""
+    company_name = payload.get("company_name")
+    if company_name is None:
+        raise BadRequest("'company_name' is required")
+
+    try:
+        validated_name = name_validator(company_name)
+    except Exception as e:
+        raise UnprocessableEntity(str(e))
+
+    if validated_name is None:
+        raise UnprocessableEntity("Invalid company_name")
+
+    updated = await vendor_service.update_vendor_name(id, validated_name)
+    if updated is None:
+        raise NotFound("Vendor not found")
     return updated

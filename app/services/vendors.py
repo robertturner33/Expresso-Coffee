@@ -13,5 +13,11 @@ class VendorService:
             return None
         return VendorRead.model_validate(vendor)
 
+    async def update_vendor_name(self, vendor_id: int, company_name: str):
+        vendor = await vendor_repository.update_name(vendor_id, company_name)
+        if vendor is None:
+            return None
+        return VendorRead.model_validate(vendor)
+
 
 vendor_service = VendorService()
