@@ -40,7 +40,7 @@ class DatabaseConnector:
     def _ensure_engine(self):
         if self._engine is None:
             self._engine = create_async_engine(
-                self.settings.async_url, echo=False, future=True
+                self.settings.async_url, echo=True, future=True
             )
             self._session_factory = async_sessionmaker(
                 bind=self._engine, expire_on_commit=False, class_=AsyncSession
