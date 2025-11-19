@@ -7,9 +7,10 @@ from .mock_data import products as mock_products
 @mark.parametrize("product_payload", mock_products.valid_products)
 async def test_create_product_valid_fields_returns_201_and_product_object(async_client, product_payload: dict):
     expected_additional_fields = {
-        "id"
+        "id",
         "created_at",
         "updated_at",
+        "active"
     }
     resp = await async_client.post("/products", json=product_payload)
     resp_data:dict = resp.json()

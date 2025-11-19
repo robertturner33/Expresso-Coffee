@@ -198,7 +198,7 @@ def float_validator(value: Any, precision: int = 2, allow_negative: bool = True)
             raise ValueError("Value must be non-negative.")
         if isinstance(value, int):
             return round(float(value), precision)
-        if len(str(value).split('.')[-1]) > len(str(round(value, precision)).split('.')[-1]):
+        if len(str(value).split('.')[-1]) > precision:
             raise ValueError(f"Value must have at most {precision} decimal places.")
     return value
 

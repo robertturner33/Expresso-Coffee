@@ -2,7 +2,6 @@ valid_products = [
     {
         "name": "Chocolate Chip Cookie",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": 1,
         "allergen_list": ["gluten", "eggs", "dairy"],
@@ -11,7 +10,6 @@ valid_products = [
     {
         "name": "Vanilla Cupcake",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 2.25,
         "vendor_id": 1,
         "allergen_list": ["gluten", "eggs", "dairy"],
@@ -20,7 +18,6 @@ valid_products = [
     {
         "name": "Sourdough Bread",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 3.00,
         "vendor_id": 1,
         "allergen_list": ["gluten"],
@@ -29,7 +26,6 @@ valid_products = [
     {
         "name": "Iced Coffee",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 0.75,
         "vendor_id": 1,
         "allergen_list": [],
@@ -38,7 +34,6 @@ valid_products = [
     {
         "name": "Fresh Orange Juice",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 1.00,
         "vendor_id": 1,
         "allergen_list": [],
@@ -47,7 +42,6 @@ valid_products = [
     {
         "name": "Branded T-Shirt",
         "type": "merchandise",
-        "active": True,
         "purchasing_cost": 5.00,
         "vendor_id": 1,
         "allergen_list": [],
@@ -56,7 +50,6 @@ valid_products = [
     {
         "name": "Coffee Mug",
         "type": "merchandise",
-        "active": False,
         "purchasing_cost": 2.50,
         "vendor_id": 1,
         "allergen_list": [],
@@ -65,7 +58,6 @@ valid_products = [
     {
         "name": "Gluten-Free Brownie",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 2.75,
         "vendor_id": 1,
         "allergen_list": ["dairy", "nuts"],
@@ -77,7 +69,6 @@ products_invalid_fields = [
     {
         "name": 123,
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": 1,
         "allergen_list": ["gluten"],
@@ -86,7 +77,6 @@ products_invalid_fields = [
     {
         "name": "My Product name is more than 100 characters long " * 3,
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": 1,
         "allergen_list": ["gluten"],
@@ -95,7 +85,6 @@ products_invalid_fields = [
     {
         "name": "Invalid Type Product",
         "type": "invalid_type",
-        "active": True,
         "purchasing_cost": 2.00,
         "vendor_id": 1,
         "allergen_list": [],
@@ -104,25 +93,15 @@ products_invalid_fields = [
     {
         "name": "Negative Cost Product",
         "type": "drink",
-        "active": True,
         "purchasing_cost": -1.50,
         "vendor_id": 1,
         "allergen_list": [],
         "markup_percentage": 50.0,
     },
-    {
-        "name": "Invalid Active Field",
-        "type": "baked good",
-        "active": "d",
-        "purchasing_cost": 1.50,
-        "vendor_id": 1,
-        "allergen_list": [],
-        "markup_percentage": 50.0,
-    },
+
     {
         "name": "String Cost Product",
         "type": "merchandise",
-        "active": True,
         "purchasing_cost": "five dollars",
         "vendor_id": 1,
         "allergen_list": [],
@@ -131,7 +110,6 @@ products_invalid_fields = [
     {
         "name": "Negative Markup Product",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 1.00,
         "vendor_id": 1,
         "allergen_list": [],
@@ -140,7 +118,6 @@ products_invalid_fields = [
     {
         "name": "Invalid Vendor ID",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": -1,
         "allergen_list": [],
@@ -149,7 +126,6 @@ products_invalid_fields = [
     {
         "name": "Invalid Allergen List",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 0.99,
         "vendor_id": 1,
         "allergen_list": "peanuts",
@@ -158,26 +134,15 @@ products_invalid_fields = [
     {
         "name": "",
         "type": "merchandise",
-        "active": True,
         "purchasing_cost": 3.00,
         "vendor_id": 1,
         "allergen_list": [],
         "markup_percentage": 75.0,
     },
-    {
-        "name": "Both Vendor ID and Vendor Object",
-        "type": "baked good",
-        "active": True,
-        "purchasing_cost": 2.00,
-        "vendor_id": 1,
-        "vendor_id": 1,
-        "allergen_list": [],
-        "markup_percentage": 50.0,
-    },
+
     {
         "name": "Cost With Too Much Precision",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 1.12345,
         "vendor_id": 1,
         "allergen_list": [],
@@ -186,7 +151,6 @@ products_invalid_fields = [
     {
         "name": "Markup With Too Much Precision",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": 1,
         "allergen_list": [],
@@ -195,7 +159,6 @@ products_invalid_fields = [
     {
         "name": "Non-String Allergen Element",
         "type": "drink",
-        "active": True,
         "purchasing_cost": 1.00,
         "vendor_id": 1,
         "allergen_list": ["dairy", 123, "gluten"],
@@ -206,7 +169,6 @@ products_invalid_fields = [
 products_missing_fields = [
     {
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.50,
         "vendor_id": 1,
         "allergen_list": ["gluten"],
@@ -214,7 +176,6 @@ products_missing_fields = [
     },
     {
         "name": "Missing Type Product",
-        "active": True,
         "purchasing_cost": 2.00,
         "vendor_id": 1,
         "allergen_list": [],
@@ -223,7 +184,6 @@ products_missing_fields = [
     {
         "name": "Missing Purchasing Cost",
         "type": "drink",
-        "active": True,
         "vendor_id": 1,
         "allergen_list": [],
         "markup_percentage": 100.0,
@@ -231,7 +191,6 @@ products_missing_fields = [
     {
         "name": "Missing Vendor",
         "type": "merchandise",
-        "active": True,
         "purchasing_cost": 5.00,
         "allergen_list": [],
         "markup_percentage": 75.0,
@@ -239,7 +198,6 @@ products_missing_fields = [
     {
         "name": "Missing Markup Percentage",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 1.75,
         "vendor_id": 1,
         "allergen_list": ["dairy"],
@@ -251,7 +209,6 @@ products_missing_fields = [
     {
         "name": "Missing vendor id",
         "type": "baked good",
-        "active": True,
         "purchasing_cost": 2.50,
         "allergen_list": [],
         "markup_percentage": 60.00,
@@ -259,7 +216,6 @@ products_missing_fields = [
     {
         "name": "Null Vendor ID With No Vendor",
         "type": "merchandise",
-        "active": False,
         "purchasing_cost": 4.00,
         "vendor_id": None,
         "allergen_list": [],
