@@ -6,7 +6,9 @@ from ..enums import PromoCodeType
 
 
 class PromoCreate(BaseModel):
-    name: Annotated[str, BeforeValidator(name_validator)]
+    name: Annotated[str, BeforeValidator(name_validator)] = Field(
+        min_length=1, max_length=25
+    )
     description: Annotated[str, AfterValidator(lambda x: len(x) <= 75)]
     type: PromoCodeType = Field()
     amount: Annotated[
