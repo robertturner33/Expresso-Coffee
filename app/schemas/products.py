@@ -1,6 +1,6 @@
 """Module containing all product data objects"""
 from typing import Annotated
-from pydantic import BeforeValidator, AfterValidator, model_validator
+from pydantic import BeforeValidator, AfterValidator, computed_field
 from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates
 from ..enums import ProductTypeEnum
 from ..validators import positive_num_validator,  float_validator, name_validator
@@ -31,3 +31,8 @@ class ProductReadSchema(ModelReadSchemaWithIDDates):
     purchasing_cost: float = Field()
     allergen_list: list[str] = Field(default_factory=list)
     markup_percentage: float = Field()
+
+    @property
+    @computed_field
+    def sale_price(self):
+        return self.purchasing_cost + (self.purchasing_cost * self.markup_percentage)

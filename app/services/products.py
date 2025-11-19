@@ -1,11 +1,12 @@
 from ..repositories.products import products_repository
-from ..schemas.products import ProductCreate, ProductRead
+from ..schemas.products import ProductCreateSchema, ProductReadSchema
 
 
 class ProductService:
 
-    async def create_product(self, payload: ProductCreate) -> ProductRead:
-        product = await products_repository.create_product(payload.model_dump())
-        return ProductRead.model_validate(product)
-    
+    async def create(self, payload: ProductCreateSchema) -> ProductReadSchema:
+        product = await products_repository.create(payload.model_dump())
+        return ProductReadSchema.model_validate(product)
+
+
 products_service = ProductService()
