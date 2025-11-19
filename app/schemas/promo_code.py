@@ -38,6 +38,11 @@ class PromoCreate(BaseModel):
 
 @model_validator(mode="after")
 def check_dates(cls: Self) -> Self:
+    """Ensure that end_date is after start_date.
+    args:
+        cls (Self): The PromoCreate instance to validate.
+        returns:
+            Self: The validated PromoCreate instance."""
     if cls.end_date < cls.start_date:
         raise ValueError("end_date must be after start_date")
     return cls
