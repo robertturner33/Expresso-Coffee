@@ -1,6 +1,9 @@
 from datetime import datetime, date
 import re
 from typing import Any
+from enum import Enum
+
+from pydantic import ValidationInfo
 
 
 def non_empty_str_validator(val: Any) -> str | None:
@@ -42,6 +45,51 @@ def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | N
         raise ValueError("Name contains invalid characters. Only letters and numbers")
 
     return name
+
+
+def promo_card_amount_validator(value: float, info: ValidationInfo):
+    """Validate amount according to promo type rules.
+
+    Args:
+        value (float): provided amount value
+        info (ValidationInfo): pydantic validation context (used to access other fields)
+
+    Raises:
+        ValueError: when the amount does not conform to the type-specific rules.
+
+    Returns:
+        float: the validated amount.
+    """
+    # Normalize promo type (could be an Enum or a raw string depending on Pydantic)
+    promo_type = None
+    try:
+        promo_type = info.data.get("type")
+    except Exception:
+        promo_type = None
+
+    if isinstance(promo_type, Enum):
+        promo_type = promo_type.value
+
+    # Reject non-positive amounts for all promo types
+    if value is None:
+        return value
+    if value <= 0:
+        raise ValueError("Amount must be greater than 0.")
+
+    # Type-specific rules
+    if promo_type == "percent":
+        # percent discounts must be whole (no fractional percent)
+        if not float(value).is_integer():
+            raise ValueError("Amount must be a whole number when type is 'percent'.")
+
+    if promo_type == "flat":
+        # flat amounts must have at most two decimals (handled by round check)
+        if round(value, 2) != value:
+            raise ValueError(
+                "Amount only supports two decimal precision when type is 'flat'."
+            )
+
+    return value
 
 
 def name_validator(name: Any, max_length: int | None = 100) -> str | None:

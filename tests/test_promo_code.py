@@ -89,10 +89,7 @@ async def test_create_promo_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert (
-        "Value must be at least 1.0" in body["detail"][0]
-        or "Value error, Value must be non-negative." in body["detail"][0]
-    )
+    assert "Value error, Amount must be greater than 0." in body["detail"][0]
 
 
 @pytest.mark.anyio
