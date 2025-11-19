@@ -1,45 +1,42 @@
-from typing import Any
+from __future__ import annotations
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validator
-from app.models import gift_card
-from validators import normalize_payment_method, validate_payment_method, validate_products_not_empty
-from sqlalchemy import Table
+from typing import Annotated, Any, List
+from pydantic import BaseModel, Field, ConfigDict
+from pydantic.functional_validators import BeforeValidator, AfterValidator
+from ..validators import (normalize_payment_method,validate_payment_method,validate_products_not_empty)
+from ..models.base import BaseORMModel
 
 
 class ProductQty(BaseModel):
     product_id: int
     quantity: int = Field(gt=0)
-    sale_price: float = Field(ge=0)
-
-class PurchaseCreate(BaseModel):
-    customer_id: int | None = None
-    promo_code_id: int | None = None
-    gift_card_id: int | None = None
-    purchase_total: float = Field(ge=0)
-    products: list[ProductQty] = Field(min_length=1)
-    payment_method: str = Field(min_length=1, max_length=30)
-
-    @field_validator("payment_method")
-    @classmethod
-    def valid_payment_method(cls, v: str) -> str:
-        allowed = {"cash", "credit", "gift card", "debit"}
-        if v.lower() not in allowed:
-            raise ValueError(f"payment_method must be one of {sorted(allowed)}")
-        return v.lower()
 
 
-class PurchaseOut(BaseModel):
-    id: int
-    customer_id: int
+PaymentMethodType = Annotated[str,BeforeValidator(normalize_payment_method),AfterValidator(validate_payment_method)]
+ProductsType = Annotated[List[ProductQty], AfterValidator(validate_products_not_empty)]
+
+
+class PurchaseCreate(BaseORMModel):
+    customer_id: Annotated[int | None, Field(gt=0)] = None
+    promo_code_id: Annotated[int | None, Field(gt=0)] = None
+    gift_card_id: Annotated[int | None, Field(gt=0)] = None
+    products: ProductsType
+    payment_method: PaymentMethodType
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class PurchaseOut(BaseORMModel):
+    customer_id: int | None
     promo_code_id: int | None
-    purchase_date: datetime | None = None
+    gift_card_id: int | None
     products: list[ProductQty] | list[Any]
     payment_method: str
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True,populate_by_name=True)
 
-    @computed_field
     @property
+    @computed_field
     def purchase_total(self) -> float:
         price = sum(item.sale_price * item.quantity for item in self.products)
         return round(price, 2)
