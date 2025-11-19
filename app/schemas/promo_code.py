@@ -1,21 +1,20 @@
-from pydantic import (
-    BaseModel,
-    BeforeValidator,
-    AfterValidator,
-    Field, model_validator
-)
+from pydantic import BaseModel, BeforeValidator, AfterValidator, Field, model_validator
 from datetime import date, datetime
 from typing import Annotated, Self
 from ..validators import date_format_validator, float_validator, name_validator
 from ..enums import PromoCodeType
+
+
 class PromoCreate(BaseModel):
     name: Annotated[str, BeforeValidator(name_validator)]
     description: Annotated[str, AfterValidator(lambda x: len(x) <= 75)]
-    type: PromoCodeType =  Field()
+    type: PromoCodeType = Field()
     amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(x, precision=2, allow_negative=False, none_zero=True)
+            lambda x: float_validator(
+                x, precision=2, allow_negative=False, none_zero=True
+            )
         ),
     ] = Field()
     start_date: Annotated[date, BeforeValidator(date_format_validator)] = Field()
@@ -23,15 +22,19 @@ class PromoCreate(BaseModel):
     minimum_purchase_amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(x, precision=2, allow_negative=False, none_zero=True)
+            lambda x: float_validator(
+                x, precision=2, allow_negative=False, none_zero=True
+            )
         ),
     ] = Field()
+
 
 @model_validator(mode="after")
 def check_dates(cls: Self) -> Self:
     if cls.end_date < cls.start_date:
         raise ValueError("end_date must be after start_date")
     return cls
+
 
 class PromoCodeRead(PromoCreate):
     model_config = {"from_attributes": True}

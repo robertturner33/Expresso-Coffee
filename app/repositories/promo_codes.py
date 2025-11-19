@@ -32,6 +32,7 @@ class PromoCodeRepository:
 
 promo_code_repository = PromoCodeRepository()
 
+
 class Promo_Code_by_name:
     async def get_by_name(self, name: str) -> PromoCode | None:
         """Retrieve a PromoCode record by its name.
@@ -46,7 +47,8 @@ class Promo_Code_by_name:
             result = await session.execute(
                 select(PromoCode).where(PromoCode.name == name)
             )
-            promo_code = result.scalars().first()
+            promo_code = result.scalar_one_or_none()
             return promo_code
+
 
 promo_code_by_name = Promo_Code_by_name()
