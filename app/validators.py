@@ -42,10 +42,6 @@ def name_validator(name: Any, max_length: int | None = 100) -> str | None:
         raise ValueError(
             "Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed"
         )
-    if not re.fullmatch(r"[A-z0-9' \-]+", name):
-        raise ValueError(
-            "Name contains invalid characters. Only letters, numbers, spaces, apostrophes, and dash allowed"
-        )
 
     return name
 
