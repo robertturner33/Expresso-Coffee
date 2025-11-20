@@ -1,9 +1,15 @@
+import sys
 from httpx import AsyncClient, ASGITransport
 import pytest
 from app.models import BaseORMModel
 import asyncio
 from app.setup import create_app
 from app.db import DatabaseConnector
+
+if sys.platform.startswith("win"):
+    from asyncio import WindowsSelectorEventLoopPolicy
+    asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())
+    
 @pytest.fixture(scope="session", autouse=True)
 def anyio_backend():
     """Provide the AnyIO backend for test execution.
