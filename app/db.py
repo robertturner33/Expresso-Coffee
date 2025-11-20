@@ -21,8 +21,8 @@ class DBSettings(BaseSettings):
     password: str = Field()
     server: str = Field(default="localhost")
     port: int = Field(default=5432)
-    async_driver: str = Field(default="asyncpg")
-    driver: str = Field(default="psycopg2")
+    async_driver: str = Field(default='asyncpg')
+    driver: str = Field(default='psycopg2')
 
     @property
     def async_url(self) -> str:
@@ -35,46 +35,37 @@ class DBSettings(BaseSettings):
 class DatabaseConnector:
     def __init__(self):
         self.settings = DBSettings()
-        # Lazy-initialized engine and session factory. Initializing lazily
-        # avoids binding to a DB URL at import time and allows callers to
-        # configure environment variables first (useful for tests).
-        self._engine = None
-        self._session_factory = None
-
-    def _ensure_engine(self):
-        if self._engine is None:
-            self._engine = create_async_engine(
-                self.settings.async_url, echo=False, future=True
-            )
-            self._session_factory = async_sessionmaker(
-                bind=self._engine, expire_on_commit=False, class_=AsyncSession
-            )
+        self.engine = create_async_engine(
+            self.settings.async_url, echo=False, future=True
+        )
+        self.session_factory = async_sessionmaker(
+            bind=self.engine, expire_on_commit=False, class_=AsyncSession
+        )
 
     @asynccontextmanager
     async def get_session(self):
-        self._ensure_engine()
         try:
-            async with self._session_factory() as session:
+            async with self.session_factory() as session:
                 try:
                     yield session
+                    await session.close()
                 except SQLAlchemyError as e:
                     await session.rollback()
                     raise ORMError(str(e))
-        except SQLAlchemyError as e:
+        except SQLAlchemyError:
             raise DBConnectionError(str(e))
 
     @asynccontextmanager
     async def get_connection(self):
-        self._ensure_engine()
         try:
-            async with self._engine.begin() as conn:
+            async with self.engine.begin() as conn:
                 try:
                     yield conn
+                    await conn.close()
                 except SQLAlchemyError as e:
                     await conn.rollback()
                     raise ORMError(str(e))
-        except SQLAlchemyError as e:
+        except SQLAlchemyError:
             raise DBConnectionError(str(e))
-
 
 database_connector = DatabaseConnector()
