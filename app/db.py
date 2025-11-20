@@ -46,26 +46,37 @@ class DatabaseConnector:
     async def get_session(self):
         try:
             async with self.session_factory() as session:
-                try:
-                    yield session
-                    await session.close()
-                except SQLAlchemyError as e:
-                    await session.rollback()
-                    raise ORMError(str(e))
-        except SQLAlchemyError:
+                yield session
+                # No need to close - context manager handles it
+        except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 
     @asynccontextmanager
     async def get_connection(self):
         try:
             async with self.engine.begin() as conn:
-                try:
-                    yield conn
-                    await conn.close()
-                except SQLAlchemyError as e:
-                    await conn.rollback()
-                    raise ORMError(str(e))
-        except SQLAlchemyError:
+                yield conn
+                # No need to close or rollback - context manager handles it
+        except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 
-database_connector = DatabaseConnector()
+# Lazy initialization
+_database_connector: DatabaseConnector | None = None
+
+def get_database_connector() -> DatabaseConnector:
+    global _database_connector
+    if _database_connector is None:
+        _database_connector = DatabaseConnector()
+    return _database_connector
+
+def reset_database_connector():
+    """Reset the database connector instance. Useful for testing."""
+    global _database_connector
+    _database_connector = None
+
+# Make it accessible as a module-level attribute
+class _DatabaseConnectorProxy:
+    def __getattr__(self, name):
+        return getattr(get_database_connector(), name)
+
+database_connector = _DatabaseConnectorProxy()

@@ -21,12 +21,10 @@ class IngredientRepository:
     async def create(self, ingredient: IngredientCreate) -> Ingredient:
         """
         Create a new Ingredient record.
-        - Applies timestamps (Central Time).
+        - Lets the database set timestamps automatically via server_default.
         - Commits and returns the new Ingredient.
         """
         async with database_connector.get_session() as session:
-            now_central = datetime.now(CENTRAL)
-            
             db_ingredient = Ingredient(
                 name=ingredient.name,
                 active=ingredient.active,
@@ -34,8 +32,6 @@ class IngredientRepository:
                 unit_amount=float(ingredient.unit_amount),
                 unit_of_measure=ingredient.unit_of_measure,
                 allergens=ingredient.allergens,
-                created_at=now_central,
-                updated_at=now_central,
             )
             
             session.add(db_ingredient)

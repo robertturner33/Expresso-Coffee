@@ -2,6 +2,7 @@ from __future__ import annotations
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import database_connector
 from app.models.drink import Drink
@@ -21,13 +22,11 @@ class DrinksRepository:
         """
         Create a new Drink record.
         - Verifies all ingredient IDs exist.
-        - Applies timestamps (Central Time).
+        - Lets the database set timestamps automatically via server_default.
         - Commits and returns the new Drink with ingredients populated.
         """
         async with database_connector.get_session() as session:
             await self._verify_ingredient_ids(session, payload)
-
-            now_central = datetime.now(CENTRAL)
 
             drink = Drink(
                 name=payload.name,
@@ -36,8 +35,6 @@ class DrinksRepository:
                 type=payload.type,
                 production_cost=payload.production_cost,
                 mark_up_percentage=payload.mark_up_percentage,
-                created_at=now_central,
-                updated_at=now_central,
             )
 
             session.add(drink)
@@ -55,7 +52,21 @@ class DrinksRepository:
                 drink.ingredients = [ingredients_map[ing.id] for ing in payload.ingredients]
 
             await session.commit()
-            await session.refresh(drink)
+            
+            # Reload the drink with ingredients eagerly loaded
+            result = await session.execute(
+                select(Drink)
+                .options(selectinload(Drink.ingredients))
+                .where(Drink.id == drink.id)
+            )
+            drink = result.scalar_one()
+            
+            # Force load ingredients into memory before session closes
+            _ = [ing.id for ing in drink.ingredients]
+            
+            # Make the objects independent of the session
+            session.expunge_all()
+            
             return drink
 
     async def _verify_ingredient_ids(self, session: AsyncSession, payload: DrinkCreate) -> None:

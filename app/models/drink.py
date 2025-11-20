@@ -18,7 +18,7 @@ class Drink(BaseORMModel):
         'Ingredient',
         secondary='drink_ingredients',
         uselist=True,
-        lazy='immediate'
+        lazy='selectin'
     )
 __all__ = ['Drink']
 
