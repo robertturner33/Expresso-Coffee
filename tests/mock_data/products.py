@@ -1,0 +1,231 @@
+valid_products = [
+    {
+        "name": "Chocolate Chip Cookie",
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": 1,
+        "allergen_list": ["gluten", "eggs", "dairy"],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Vanilla Cupcake",
+        "type": "baked good",
+        "purchasing_cost": 2.25,
+        "vendor_id": 1,
+        "allergen_list": ["gluten", "eggs", "dairy"],
+        "markup_percentage": 55.0,
+    },
+    {
+        "name": "Sourdough Bread",
+        "type": "baked good",
+        "purchasing_cost": 3.00,
+        "vendor_id": 1,
+        "allergen_list": ["gluten"],
+        "markup_percentage": 40.0,
+    },
+    {
+        "name": "Iced Coffee",
+        "type": "drink",
+        "purchasing_cost": 0.75,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 200.0,
+    },
+    {
+        "name": "Fresh Orange Juice",
+        "type": "drink",
+        "purchasing_cost": 1.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 150.0,
+    },
+    {
+        "name": "Branded T-Shirt",
+        "type": "merchandise",
+        "purchasing_cost": 5.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 100.0,
+    },
+    {
+        "name": "Coffee Mug",
+        "type": "merchandise",
+        "purchasing_cost": 2.50,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 120.0,
+    },
+    {
+        "name": "Gluten-Free Brownie",
+        "type": "baked good",
+        "purchasing_cost": 2.75,
+        "vendor_id": 1,
+        "allergen_list": ["dairy", "nuts"],
+        "markup_percentage": 65.0,
+    },
+]
+
+products_invalid_fields = [
+    {
+        "name": 123,
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": 1,
+        "allergen_list": ["gluten"],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "My Product name is more than 100 characters long " * 3,
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": 1,
+        "allergen_list": ["gluten"],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Invalid Type Product",
+        "type": "invalid_type",
+        "purchasing_cost": 2.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Negative Cost Product",
+        "type": "drink",
+        "purchasing_cost": -1.50,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+
+    {
+        "name": "String Cost Product",
+        "type": "merchandise",
+        "purchasing_cost": "five dollars",
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Negative Markup Product",
+        "type": "drink",
+        "purchasing_cost": 1.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": -20.0,
+    },
+    {
+        "name": "Invalid Vendor ID",
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": -1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Invalid Allergen List",
+        "type": "drink",
+        "purchasing_cost": 0.99,
+        "vendor_id": 1,
+        "allergen_list": "peanuts",
+        "markup_percentage": 100.0,
+    },
+    {
+        "name": "",
+        "type": "merchandise",
+        "purchasing_cost": 3.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 75.0,
+    },
+
+    {
+        "name": "Cost With Too Much Precision",
+        "type": "drink",
+        "purchasing_cost": 1.12345,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Markup With Too Much Precision",
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 99.999,
+    },
+    {
+        "name": "Non-String Allergen Element",
+        "type": "drink",
+        "purchasing_cost": 1.00,
+        "vendor_id": 1,
+        "allergen_list": ["dairy", 123, "gluten"],
+        "markup_percentage": 50.0,
+    },
+]
+
+products_missing_fields = [
+    {
+        "type": "baked good",
+        "purchasing_cost": 1.50,
+        "vendor_id": 1,
+        "allergen_list": ["gluten"],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Missing Type Product",
+        "purchasing_cost": 2.00,
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 50.0,
+    },
+    {
+        "name": "Missing Purchasing Cost",
+        "type": "drink",
+        "vendor_id": 1,
+        "allergen_list": [],
+        "markup_percentage": 100.0,
+    },
+    {
+        "name": "Missing Vendor",
+        "type": "merchandise",
+        "purchasing_cost": 5.00,
+        "allergen_list": [],
+        "markup_percentage": 75.0,
+    },
+    {
+        "name": "Missing Markup Percentage",
+        "type": "baked good",
+        "purchasing_cost": 1.75,
+        "vendor_id": 1,
+        "allergen_list": ["dairy"],
+    },
+    {
+        "name": "Only Name and Type",
+        "type": "drink",
+    },
+    {
+        "name": "Missing vendor id",
+        "type": "baked good",
+        "purchasing_cost": 2.50,
+        "allergen_list": [],
+        "markup_percentage": 60.00,
+    },
+    {
+        "name": "Null Vendor ID With No Vendor",
+        "type": "merchandise",
+        "purchasing_cost": 4.00,
+        "vendor_id": None,
+        "allergen_list": [],
+        "markup_percentage": 80.0,
+    },
+]
+
+
+def get_random_valid_product() -> dict:
+    """Returns a valid product payload randomly selected from the valid_products list."""
+    import random
+
+    return random.choice(valid_products)
