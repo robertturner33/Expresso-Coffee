@@ -1,56 +1,65 @@
-from httpx import AsyncClient
-import pytest
+from httpx import AsyncClient, ASGITransport
+import pytest, asyncio
 from app.models import BaseORMModel
-
-@pytest.fixture(scope="session")
-def anyio_backend():
-    return "asyncio"
+from app.setup import create_app
+from app.db import DatabaseConnector
 
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture(scope="session", autouse=True)
+def event_loop():
+    """Create a dedicated asyncio event loop for the test session.
+
+    This fixture replaces pytest's default function-scoped event loop with a
+    session-scoped loop. It ensures asynchronous tests and async database
+    setup share the same loop throughout the test run.
+
+    Yields:
+        asyncio.AbstractEventLoop: A newly created event loop instance.
+
+    Lifecycle:
+        - Setup: Creates a new event loop.
+        - Teardown: Closes the event loop at the end of the session.
+    """
+    loop = asyncio.get_event_loop_policy().new_event_loop()
+    yield loop
+    loop.close()
+
+
+@pytest.fixture(scope="session", autouse=True)
 async def prepare_db():
-    # Load environment first
-    from app.setup import load_env
-    load_env('test')
-    
-    # Reset any existing database connector to ensure fresh connection
-    from app.db import reset_database_connector
-    reset_database_connector()
-    
-    from app.db import database_connector
-    # Import all models to ensure they're registered with metadata
-    import app.models.customer
-    import app.models.drink
-    import app.models.drink_ingredient
-    import app.models.ingredient
-    import app.models.product
-    import app.models.promo_code
-    import app.models.purchase
-    import app.models.gift_card
-    import app.models.vendor
+    """Create and destroy the database schema for the entire test session.
 
-    """Drop/create all tables on the given async engine URL."""
-    async with database_connector.get_connection() as conn:
+    This fixture initializes the database before any tests run by creating
+    all SQLAlchemy models defined in ``BaseORMModel.metadata``. After the
+    session ends, it drops all tables to ensure a clean shutdown.
+
+    Yields:
+        None: The fixture yields control once the database is ready.
+
+    Lifecycle:
+        - Setup: Connects to the database and runs ``create_all``.
+        - Teardown: Connects again and runs ``drop_all``.
+    """
+    DatabaseConnector.initialize("test")
+    async with DatabaseConnector.get_aysnc_connection() as conn:
         await conn.run_sync(BaseORMModel.metadata.create_all)
     yield
-    async with database_connector.get_connection() as conn:
+
+    async with DatabaseConnector.get_aysnc_connection() as conn:
         await conn.run_sync(BaseORMModel.metadata.drop_all)
 
 
-@pytest.fixture(scope="function")
-async def async_client(prepare_db):
-    from app.setup import create_app
-    from httpx import ASGITransport
-    
-    # Don't create app with env parameter since env is already loaded in prepare_db
-    # This ensures we use the same database connection
-    from fastapi import FastAPI
-    from app.exception_handlers import exception_handlers
-    from app.routers import root_router
-    
-    app = FastAPI(title="FastAPI")
-    app.exception_handlers.update(exception_handlers)
-    app.include_router(root_router)
-    
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        yield client
+@pytest.fixture
+async def async_client():
+    """Provide an asynchronous HTTP client for FastAPI application tests.
+
+    This fixture creates an ``AsyncClient`` bound to the test instance of the
+    FastAPI app. It allows sending requests to routes via an in-memory
+    transport (no actual network I/O).
+
+    Yields:
+        AsyncClient: A context-managed HTTP client configured with the test app.
+    """
+    asgi_app = ASGITransport(create_app("test"))
+    async with AsyncClient(transport=asgi_app, base_url="http://test") as aclient:
+        yield aclient

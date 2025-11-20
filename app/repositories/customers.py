@@ -6,7 +6,7 @@ from ..exceptions import NotFoundError
 
 class CustomerRepository:
     async def create_customer(self, **customer_data) -> Customer:
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             new_customer = Customer(**customer_data)
             session.add(new_customer)
             await session.commit()

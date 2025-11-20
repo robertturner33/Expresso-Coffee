@@ -1,7 +1,7 @@
 import pytest
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_customer(async_client):
     payload = {
         "active": True,
@@ -21,7 +21,7 @@ async def test_create_customer(async_client):
     assert "id" in data
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_customer_validation_400(async_client):
     payload = {
         "active": True,

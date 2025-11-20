@@ -9,7 +9,7 @@ class VendorRepository:
         addresses_data = vendor_data.pop("addresses", [])
         contacts_data = vendor_data.pop("contacts", [])
 
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             new_vendor = Vendor(**vendor_data)
 
             for addr in addresses_data:
