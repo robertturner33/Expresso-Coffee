@@ -44,8 +44,8 @@ class DBSettings(BaseSettings):
     password: str = Field()
     server: str = Field(default="localhost")
     port: int = Field(default=5432)
-    async_driver: str = Field(default="psycopg")
-    sync_driver: str = Field(default="psycopg")
+    async_driver: str = Field(default="asyncpg")
+    driver: str = Field(default="psycopg2")
 
     @property
     def async_url(self, database: str = "postgres") -> str:
@@ -235,56 +235,5 @@ class DatabaseConnector:
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 
-    @classmethod
-    @contextmanager
-    def get_sync_connection(cls):
-        """Context manager yielding a raw synchronous DB connection.
 
-        Yields:
-            Connection: The SQLAlchemy sync connection.
-
-        Raises:
-            ORMError: If a SQLAlchemy error occurs while executing queries.
-            DBConnectionError: If a connection cannot be created.
-        """
-        DatabaseConnector._throw_if_not_init()
-        try:
-            with cls._sync_engine.begin() as conn:
-                try:
-                    yield conn
-                except SQLAlchemyError as e:
-                    raise ORMError(str(e))
-        except SQLAlchemyError as e:
-            raise DBConnectionError(str(e))
-        
-
-    @classmethod
-    @contextmanager
-    def get_sync_session(cls):
-        """Context manager yielding a synchronous SQLAlchemy session.
-
-        Yields:
-            Session: A managed SQLAlchemy sync session.
-
-        Raises:
-            ORMError: If a SQLAlchemy error occurs inside the session context.
-            DBConnectionError: If a session cannot be created.
-        """
-        DatabaseConnector._throw_if_not_init()
-        try:
-            with cls._sync_session_factory() as session:
-                try:
-                    yield session
-                except SQLAlchemyError as e:
-                    raise ORMError(str(e))
-        except SQLAlchemyError as e:
-            raise DBConnectionError(str(e))
-        
-    def ensure_tables(self, base_model: type[DeclarativeBase]):
-        """Ensure all tables for the provided base model exist in the database."""
-        DatabaseConnector._throw_if_not_init()
-        with self.get_sync_connection() as conn:
-            base_model.metadata.create_all(bind=conn)
-
-        
 database_connector = DatabaseConnector()
