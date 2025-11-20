@@ -40,32 +40,28 @@ class DrinksRepository:
             session.add(drink)
             await session.flush()  # Get drink.id before creating associations
 
+            # Store ingredient associations with amount/unit
+            associations_data = []
             if payload.ingredients:
-                # Load ingredient objects for the many-to-many relationship
-                ingredient_ids = [ing.id for ing in payload.ingredients]
-                result = await session.execute(
-                    select(Ingredient).where(Ingredient.id.in_(ingredient_ids))
-                )
-                ingredients_map = {i.id: i for i in result.scalars().all()}
-                
-                # Assign ingredients via the many-to-many relationship
-                drink.ingredients = [ingredients_map[ing.id] for ing in payload.ingredients]
+                for ing_entry in payload.ingredients:
+                    assoc = DrinkIngredientsAssociation(
+                        drink_id=drink.id,
+                        ingredient_id=ing_entry.id,
+                        quantity=ing_entry.amount  # Store amount as quantity
+                    )
+                    session.add(assoc)
+                    # Keep track of the data for response
+                    associations_data.append({
+                        'id': ing_entry.id,
+                        'amount': ing_entry.amount,
+                        'unit': ing_entry.unit
+                    })
 
             await session.commit()
+            await session.refresh(drink)
             
-            # Reload the drink with ingredients eagerly loaded
-            result = await session.execute(
-                select(Drink)
-                .options(selectinload(Drink.ingredients))
-                .where(Drink.id == drink.id)
-            )
-            drink = result.scalar_one()
-            
-            # Force load ingredients into memory before session closes
-            _ = [ing.id for ing in drink.ingredients]
-            
-            # Make the objects independent of the session
-            session.expunge_all()
+            # Attach association data to drink for serialization
+            drink._ingredient_entries = associations_data
             
             return drink
 
