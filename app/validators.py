@@ -297,3 +297,11 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
         )
 
     return desc
+
+
+def list_len_validator(lst:list | None, limit: int) -> list | None:
+    if not isinstance(lst, list):
+        return 
+    if len(lst) > limit:
+        raise ValueError('You cannot have more than 3 items.')
+    return lst

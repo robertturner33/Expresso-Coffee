@@ -116,7 +116,7 @@ async def test_vendor_validation(async_client):
     assert any("Invalid phone number format" in (m or "") for m in msgs)
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_update_vendor(async_client):
     create_payload = {
         "company_name": "Original Vendor",
@@ -168,7 +168,7 @@ async def test_update_vendor(async_client):
     assert updated["contacts"][0]["name"] == update_payload["contacts"][0]["name"]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_update_vendor_name(async_client):
     create_payload = {
         "company_name": "Vendor Name Test",
