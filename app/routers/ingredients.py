@@ -1,22 +1,6 @@
-from typing import AsyncGenerator
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, HTTPException, status
 from ..schemas.ingredients import IngredientCreate, IngredientRead
-from ..services.ingredients import IngredientService
-from ..db import database_connector
-
-
-async def get_db_session() -> AsyncGenerator:
-    """Dependency for getting a database session."""
-    async with database_connector.get_async_session() as session:
-        yield session
-
-
-async def get_ingredient_service(
-    db: AsyncSession = Depends(get_db_session),
-) -> IngredientService:
-    return IngredientService(db)
-
+from ..services.ingredients import ingredient_service
 
 router = APIRouter(prefix="/ingredients", tags=["ingredients"])
 
@@ -31,4 +15,5 @@ async def create_ingredient(
     try:
         return await ingredient_service.create_ingredient(ingredient)
     except ValueError as e:
+        # Repository/service raise ValueError for domain errors; map to 400
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

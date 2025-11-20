@@ -24,7 +24,8 @@ class IngredientRepository:
         - Lets the database set timestamps automatically via server_default.
         - Commits and returns the new Ingredient.
         """
-        async with database_connector.get_session() as session:
+        # Use asynchronous session factory provided by DatabaseConnector
+        async with database_connector.get_async_session() as session:
             db_ingredient = Ingredient(
                 name=ingredient.name,
                 active=ingredient.active,
