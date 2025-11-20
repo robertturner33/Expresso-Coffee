@@ -22,5 +22,4 @@ def create_app(env: str | None = None):
 
     app = FastAPI(title="FastAPI")
     app.include_router(root_router)
-    app.exception_handlers.update(exception_handlers)
     return app
