@@ -1,6 +1,5 @@
 from __future__ import annotations
 import asyncio
-from calendar import c
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
