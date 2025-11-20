@@ -1,3 +1,4 @@
+import pprint
 from httpx import AsyncClient
 from pytest import mark
 from .mock_data import products as mock_products
@@ -34,7 +35,7 @@ async def test_create_product_invalid_field_returns_400( async_client, product_p
     resp = await async_client.post("/products", json=product_payload)
     assert resp.status_code == 400
     resp_data = resp.json()
-    
+    pprint.pprint(resp_data)
     assert "detail" in resp_data or "message" in resp_data or resp_data
 
 @staticmethod
