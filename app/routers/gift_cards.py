@@ -26,7 +26,7 @@ async def create_gift_card(payload: dict = Body()):
         raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
 
 
-@gift_card_router.patch(
+@gift_card_router.put(
     "/{id}", response_model=Gift_Card_Read, status_code=status.HTTP_200_OK
 )
 async def update_gift_card(id: int, payload: dict = Body()):

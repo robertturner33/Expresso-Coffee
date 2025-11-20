@@ -21,8 +21,8 @@ class DBSettings(BaseSettings):
     password: str = Field()
     server: str = Field(default="localhost")
     port: int = Field(default=5432)
-    async_driver: str = Field(default='asyncpg')
-    driver: str = Field(default='psycopg2')
+    async_driver: str = Field(default="asyncpg")
+    driver: str = Field(default="psycopg2")
 
     @property
     def async_url(self) -> str:
@@ -67,5 +67,6 @@ class DatabaseConnector:
                     raise ORMError(str(e))
         except SQLAlchemyError:
             raise DBConnectionError(str(e))
+
 
 database_connector = DatabaseConnector()

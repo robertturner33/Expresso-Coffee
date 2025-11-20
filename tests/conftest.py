@@ -1,6 +1,9 @@
 from httpx import AsyncClient
 import pytest
 from app.models import BaseORMModel
+from dotenv import load_dotenv
+import os
+
 
 @pytest.fixture(scope="session")
 def anyio_backend():
@@ -9,6 +12,11 @@ def anyio_backend():
 
 @pytest.fixture(scope="function", autouse=True)
 async def prepare_db():
+    # Load test environment variables before importing the DB connector
+    env_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), "environments", ".test.env"
+    )
+    load_dotenv(env_path)
     from app.db import database_connector
 
     """Drop/create all tables on the given async engine URL."""
@@ -23,5 +31,7 @@ async def prepare_db():
 async def async_client():
     from app.setup import create_app
 
-    async with AsyncClient(app=create_app(env='test'), base_url="http://test") as client:
+    async with AsyncClient(
+        app=create_app(env="test"), base_url="http://test"
+    ) as client:
         yield client
