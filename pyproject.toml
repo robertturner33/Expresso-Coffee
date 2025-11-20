@@ -44,6 +44,14 @@ build-backend = "poetry.core.masonry.api"
 minversion = "7.0"
 addopts = "-ra -q --tb=short"
 testpaths = ["tests"] 
+asyncio_mode = "auto"
+markers = [
+    "asyncio: mark async tests",
+    "anyio: mark anyio tests"
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
 
 [tool.poetry.scripts]
 main = "app.main:main"
