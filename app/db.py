@@ -1,73 +1,205 @@
+"""Databse Connector class module"""
+
 from __future__ import annotations
 from contextlib import asynccontextmanager
-from pydantic import Field
+from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy.ext.asyncio import (
+    create_async_engine,
+    async_sessionmaker,
+    AsyncSession,
+    AsyncEngine,
+)
 from sqlalchemy.exc import SQLAlchemyError
-from dotenv import load_dotenv
-from .exceptions import DBConnectionError, ORMError
+from app.utils.load_env import load_app_env
 
-load_dotenv()
+from .exceptions import DBConnectionError, ORMError
 
 
 class DBSettings(BaseSettings):
+    """Application database settings loaded from environment variables.
+
+    Attributes:
+        name (str): The target database name.
+        user (str): Database user account name.
+        password (str): Password for the database user.
+        server (str): Hostname or IP of the PostgreSQL server. Defaults to "localhost".
+        port (int): TCP port of the PostgreSQL server. Defaults to 5432.
+    """
+
     def __init__(self):
+        """Initializes DBSettings by loading environment variables."""
         super().__init__()
 
     model_config = {"env_prefix": "DB_"}
+
     name: str = Field()
     user: str = Field()
     password: str = Field()
     server: str = Field(default="localhost")
     port: int = Field(default=5432)
-    async_driver: str = Field(default="asyncpg")
-    driver: str = Field(default="psycopg2")
 
     @property
-    def async_url(self) -> str:
-        return f"postgresql+{self.async_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{self.name}"
-
     def url(self, database: str = "postgres") -> str:
-        return f"postgresql+{self.driver}://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
+        """Construct a SQLAlchemy URL using psycopg (async-capable).
+
+        Args:
+            database (str, optional): Database name to connect to.
+                Defaults to "postgres".
+
+        Returns:
+            str: The constructed PostgreSQL SQLAlchemy connection URL.
+        """
+        return f"postgresql+psycopg://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
 
 
 class DatabaseConnector:
-    def __init__(self):
-        self.settings = DBSettings()
-        self._engine = None
-        self._session_factory = None
+    """Singleton-style asynchronous database connector.
 
-    def _ensure_engine(self):
-        if self._engine is None:
-            self._engine = create_async_engine(
-                self.settings.async_url, echo=False, future=True
-            )
-            self._session_factory = async_sessionmaker(
-                bind=self._engine, expire_on_commit=False, class_=AsyncSession
-            )
+    This class manages creation of an async SQLAlchemy engine and session factory.
+    It must be initialized once before use, either by calling :meth:`initialize`
+    explicitly or by providing an environment value to the constructor.
 
-    @asynccontextmanager
-    async def get_session(self):
-        self._ensure_engine()
+    Attributes:
+        _instance (DatabaseConnector | None): Singleton instance reference.
+        _engine (AsyncEngine): SQLAlchemy async engine instance.
+        _session_factory (async_sessionmaker[AsyncSession]):
+            Factory for async SQLAlchemy sessions.
+        _initialized (bool): Tracks whether initialization has occurred.
+    """
+
+    _instance: "DatabaseConnector | None" = None
+    _engine: AsyncEngine
+    _session_factory: async_sessionmaker[AsyncSession]
+    _initialized = False
+
+    def __new__(cls) -> "DatabaseConnector":
+        """Ensures a single instance is created.
+
+        Returns:
+            DatabaseConnector: Existing or newly created singleton instance.
+        """
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self, env: str | None = None):
+        """Optionally initializes the database connector.
+
+        Args:
+            env (str | None): Optional environment name to load variables from.
+
+        Notes:
+            Initialization errors are intentionally suppressed to avoid
+            constructor-level failures. Explicit calls to :meth:`initialize`
+            should be used when strict behavior is required.
+        """
         try:
-            async with self._session_factory() as session:
+            self.initialize(env)
+        except Exception:
+            pass
+
+    @classmethod
+    def initialize(cls, env: str | None = None, ignore_initialized: bool = False):
+        """Initializes the engine and session factory.
+
+        This method must be called before using :meth:`get_session`
+        or :meth:`get_connection`.
+
+        Args:
+            env (str | None): Optional environment specifier. If provided,
+                environment variables will be loaded via `load_app_env`.
+
+        Raises:
+            RuntimeError: If initialization has already occurred.
+            EnvironmentError: If environment variables are missing and no
+                environment name is provided.
+            ValidationError: If Pydantic cannot validate the DB settings.
+        """
+        if cls._initialized:
+            if ignore_initialized:
+                return cls
+            raise RuntimeError("DatabaseConnector (or instance) already inititalized.")
+
+        if env:
+            load_app_env(env)
+
+        try:
+            settings = DBSettings()
+        except ValidationError as e:
+            if not env:
+                raise EnvironmentError(
+                    "Environment parameter not provided and environment is not configured."
+                )
+            else:
+                raise e
+
+        cls._engine = create_async_engine(
+            url=settings.url, echo=False, pool_pre_ping=True
+        )
+        cls._session_factory = async_sessionmaker(
+            bind=cls._engine, expire_on_commit=False, class_=AsyncSession
+        )
+        cls._initialized = True
+        return cls
+
+    @staticmethod
+    def _throw_if_not_init():
+        """Raises an error if the connector has not been initialized.
+
+        Raises:
+            RuntimeError: If :meth:`initialize` has not been called.
+        """
+        if not DatabaseConnector._initialized:
+            raise RuntimeError(
+                "DatabaseConnector (or instance) has not been inititalized.\n "
+                "To fix either:\n"
+                "- Load environment with appropriate variables before instanciating\n"
+                "- Provide environment to constructor or\n"
+                "- Call 'intitilize' method before any other operations (only once on an instance)\n"
+            )
+
+    @classmethod
+    @asynccontextmanager
+    async def get_session(cls):
+        """Context manager yielding an asynchronous SQLAlchemy session.
+
+        Yields:
+            AsyncSession: A managed SQLAlchemy async session.
+
+        Raises:
+            ORMError: If a SQLAlchemy error occurs inside the session context.
+            DBConnectionError: If a session cannot be created.
+        """
+        DatabaseConnector._throw_if_not_init()
+        try:
+            async with cls._session_factory() as session:
                 try:
                     yield session
                 except SQLAlchemyError as e:
-                    await session.rollback()
                     raise ORMError(str(e))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 
+    @classmethod
     @asynccontextmanager
-    async def get_connection(self):
-        self._ensure_engine()
+    async def get_connection(cls):
+        """Context manager yielding a raw asynchronous DB connection.
+
+        Yields:
+            AsyncConnection: The SQLAlchemy async connection.
+
+        Raises:
+            ORMError: If a SQLAlchemy error occurs while executing queries.
+            DBConnectionError: If a connection cannot be created.
+        """
+        cls._throw_if_not_init()
         try:
-            async with self._engine.begin() as conn:
+            async with cls._engine.begin() as conn:
                 try:
                     yield conn
                 except SQLAlchemyError as e:
-                    await conn.rollback()
                     raise ORMError(str(e))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
