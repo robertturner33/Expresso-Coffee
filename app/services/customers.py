@@ -4,7 +4,8 @@ from ..schemas.customer import CustomerCreate, CustomerRead, CustomerUpdate
 
 class CustomerService:
     async def create_customer(self, payload: CustomerCreate) -> CustomerRead:
-        customer = await customer_repository.create_customer(**payload.model_dump())
+        # Force lifetime_spent to start at 0.00 regardless of client input
+        customer = await customer_repository.create_customer(**payload.model_dump(), lifetime_spent=0.00)
         return CustomerRead.model_validate(customer)
 
     async def update_customer(self, customer_id: int, payload: CustomerUpdate) -> CustomerRead:

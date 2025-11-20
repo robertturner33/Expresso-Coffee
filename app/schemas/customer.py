@@ -11,11 +11,17 @@ AlphanumericStr = Annotated[
 
 
 class CustomerCreate(BaseModel):
+    """Input schema for creating a customer. Excludes lifetime_spent because it is a calculated field.
+
+    lifetime_spent is system-managed and should never be accepted from client input. Extra fields are ignored
+    to preserve backward compatibility (tests currently send lifetime_spent).
+    """
     first_name: AlphanumericStr
     last_name: AlphanumericStr
     email: EmailStr
     phone_number: str
-    lifetime_spent: Optional[float] = 0.00
+
+    model_config = ConfigDict(extra='ignore')
 
     @field_validator("phone_number")
     def valid_phone(cls, v: str):
@@ -41,9 +47,15 @@ class CustomerUpdate(BaseModel):
         return v
 
 
-class CustomerRead(CustomerCreate):
+class CustomerRead(BaseModel):
+    """Output schema for reading a customer. Includes lifetime_spent (calculated / system-managed)."""
     id: int
+    first_name: AlphanumericStr
+    last_name: AlphanumericStr
+    email: EmailStr
+    phone_number: str
     active: bool = True
+    lifetime_spent: float
     created_at: datetime
     updated_at: datetime
 
