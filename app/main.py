@@ -1,18 +1,32 @@
-"""Main entry module """
-import os, uvicorn, pytest, sys
+"""Main entry module"""
+
+import uvicorn, pytest
+
 from app.setup import create_app
-sys.path.append(os.path.dirname(__file__))
+
+from app.db import DatabaseConnector
 
 app = create_app()
 
+
 def main():
+    DatabaseConnector.initialize("prod")
     uvicorn.run(app, host="0.0.0.0", port=8000)
 
+
 def dev():
-    uvicorn.run('main:app', host="0.0.0.0", port=8000, reload=True)
+    DatabaseConnector.initialize("dev")
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
 
 def test():
-    pytest.main(['-s', '-vv',])
-    
+    pytest.main(
+        [
+            "-s",
+            "-vv",
+        ]
+    )
+
+
 def test_cov():
-    pytest.main(['-vv', '-s', '--cov=.' '--cov-report=xml:coverage.xml'])
+    pytest.main(["-vv", "-s", "--cov=." "--cov-report=xml:coverage.xml"])

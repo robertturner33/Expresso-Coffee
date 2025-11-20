@@ -1,4 +1,6 @@
 "Application configuration module."
+
+
 from fastapi import FastAPI
 
 from .db import DatabaseConnector
@@ -13,11 +15,10 @@ def create_app(env:  str | None =  None):
     Raises:
         FileNotFoundError: If environment file does not exist.
     """
-    env = env or ""
-    if env:
+    if env is not None:
         DatabaseConnector.initialize(env, ignore_initialized=True)
     from .routers import root_router
     app = FastAPI(title="FastAPI")
-    app.include_router(root_router)
     app.exception_handlers.update(exception_handlers)
+    app.include_router(root_router)
     return app

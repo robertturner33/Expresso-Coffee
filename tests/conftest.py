@@ -1,27 +1,8 @@
-import sys
 from httpx import AsyncClient, ASGITransport
-import pytest
+import pytest, asyncio
 from app.models import BaseORMModel
-import asyncio
 from app.setup import create_app
 from app.db import DatabaseConnector
-
-if sys.platform.startswith("win"):
-    from asyncio import WindowsSelectorEventLoopPolicy
-    asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())
-    
-@pytest.fixture(scope="session", autouse=True)
-def anyio_backend():
-    """Provide the AnyIO backend for test execution.
-
-    This fixture tells pytest-anyio to use the ``asyncio`` event loop
-    implementation for running asynchronous tests. It is automatically used
-    for the entire test session.
-
-    Returns:
-        str: The name of the backend to use (``"asyncio"``).
-    """
-    return "asyncio"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -59,12 +40,12 @@ async def prepare_db():
         - Setup: Connects to the database and runs ``create_all``.
         - Teardown: Connects again and runs ``drop_all``.
     """
-    DatabaseConnector.initialize('test')
-    async with DatabaseConnector.get_connection() as conn:
+    DatabaseConnector.initialize("test")
+    async with DatabaseConnector.get_aysnc_connection() as conn:
         await conn.run_sync(BaseORMModel.metadata.create_all)
     yield
 
-    async with DatabaseConnector.get_connection() as conn:
+    async with DatabaseConnector.get_aysnc_connection() as conn:
         await conn.run_sync(BaseORMModel.metadata.drop_all)
 
 
@@ -79,6 +60,6 @@ async def async_client():
     Yields:
         AsyncClient: A context-managed HTTP client configured with the test app.
     """
-    asgi_app = ASGITransport(create_app('test'))
+    asgi_app = ASGITransport(create_app("test"))
     async with AsyncClient(transport=asgi_app, base_url="http://test") as aclient:
         yield aclient

@@ -1,44 +1,24 @@
 from __future__ import annotations
 import asyncio
-import os
-import sys
-
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-
-from app.setup import load_env
-
-load_env()
+from calendar import c
 from logging.config import fileConfig
 from alembic import context
-from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from app.db import DBSettings
 from app.models import BaseORMModel
+from app.db import DatabaseConnector
+import os
 
-
+# Allow selecting the target environment for Alembic via the APP_ENV env var.
+# Example: set APP_ENV=dev before running `alembic upgrade head`.
+env = os.getenv("APP_ENV", "prod")
+DatabaseConnector.initialize(env)
 config = context.config
-
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
 
 
 target_metadata = BaseORMModel.metadata
-settings = DBSettings()
-ASYNC_DB_URL = settings.async_url
 
-
-def run_migrations_offline() -> None:
-    """Run migrations in 'offline' mode."""
-    context.configure(
-        url=ASYNC_DB_URL,
-        target_metadata=target_metadata,
-        literal_binds=True,
-        compare_type=True,
-        compare_server_default=True,
-    )
-    with context.begin_transaction():
-        context.run_migrations()
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
 
 
 def do_run_migrations(connection: Connection) -> None:
@@ -53,24 +33,20 @@ def do_run_migrations(connection: Connection) -> None:
         context.run_migrations()
 
 
-async def run_async_migrations() -> None:
+async def run_migrations_online() -> None:
     """Create async engine/connection and run migrations."""
-    connectable: AsyncEngine = create_async_engine(
-        ASYNC_DB_URL, poolclass=pool.NullPool, future=True
-    )
-
-    async with connectable.connect() as connection:
-        await connection.run_sync(do_run_migrations)
-
-    await connectable.dispose()
+    async with DatabaseConnector.get_aysnc_connection() as conn:
+        await conn.run_sync(do_run_migrations)
 
 
-def run_migrations_online() -> None:
-    """Dispatch to async runner."""
-    asyncio.run(run_async_migrations())
+def run_migrations_offline() -> None:
+    with DatabaseConnector.get_sync_connection() as conn:
+        do_run_migrations(conn)
 
 
 if context.is_offline_mode():
+    print("Running migrations in offline mode")
     run_migrations_offline()
 else:
-    run_migrations_online()
+    print(f"Running migrations online")
+    asyncio.run(run_migrations_online())
