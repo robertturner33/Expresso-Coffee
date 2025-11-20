@@ -1,4 +1,4 @@
-from ..repositories.promo_codes import promo_code_repository
+from ..repositories.promo_codes import promo_code_repository, promo_code_by_name
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 
 
@@ -19,10 +19,28 @@ class PromoCodeService:
             IntegrityError) to allow higher layers to convert them into
             HTTP responses.
         """
-        promo_code = await promo_code_repository.create(**create_data.model_dump())
+        data = create_data.model_dump()
+        # Ensure type is stored as string value, not enum object
+        if hasattr(data['type'], 'value'):
+            data['type'] = data['type'].value
+        promo_code = await promo_code_repository.create(**data)
         return PromoCodeRead.model_validate(promo_code)
 
+    async def get_by_name(self, name: str) -> PromoCodeRead | None:
+        """Retrieve a promo code by its name.
+
+        Args:
+            name (str): The name of the promo code to retrieve.
+
+        Returns:
+            PromoCodeRead | None: The promo code as a Pydantic model if found,
+            otherwise None.
+        """
+        promo = await promo_code_by_name.get_by_name(name)
+        if promo is None:
+            return None
+        return PromoCodeRead.model_validate(promo)
+
+
 promo_code_service = PromoCodeService()
-
-
-
+promo_by_name = promo_code_service.get_by_name

@@ -1,14 +1,96 @@
 from datetime import datetime, date
 import re
 from typing import Any
+from enum import Enum
+
+from pydantic import ValidationInfo
+
+
 def non_empty_str_validator(val: Any) -> str | None:
     if val == None:
-        return 
+        return
     if not isinstance(val, str):
-        raise TypeError('Value must be string.')
+        raise TypeError("Value must be string.")
     if not len(val):
-        raise ValueError('Value must be string.')
+        raise ValueError("Value must be string.")
     return val
+
+
+def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | None:
+    """
+    Validates a promocode's name.
+
+    Rules:
+    - Max 25 characters
+    - Letters and numbers only
+    - Must start with a letter
+    """
+    if name is None:
+        return None
+
+    if not isinstance(name, str):
+        raise TypeError("Name must be a string")
+
+    if max_length is not None and len(name) > max_length:
+        raise ValueError(f"Name must be at most {max_length} characters")
+    name = name.strip()
+
+    if len(name) == 0 or len(name) > 25:
+        raise ValueError("Name must be between 1 and 25 characters")
+
+    if not name[0].isalpha():
+        raise ValueError("Name must start with a letter")
+
+    if not re.fullmatch(r"[A-Z0-9]+", name):
+        raise ValueError("Name contains invalid characters. Only letters and numbers")
+
+    return name
+
+
+def promo_card_amount_validator(value: float, info: ValidationInfo):
+    """Validate amount according to promo type rules.
+
+    Args:
+        value (float): provided amount value
+        info (ValidationInfo): pydantic validation context (used to access other fields)
+
+    Raises:
+        ValueError: when the amount does not conform to the type-specific rules.
+
+    Returns:
+        float: the validated amount.
+    """
+    # Normalize promo type (could be an Enum or a raw string depending on Pydantic)
+    promo_type = None
+    try:
+        promo_type = info.data.get("type")
+    except Exception:
+        promo_type = None
+
+    if isinstance(promo_type, Enum):
+        promo_type = promo_type.value
+
+    # Reject non-positive amounts for all promo types
+    if value is None:
+        return value
+    if value <= 0:
+        raise ValueError("Amount must be greater than 0.")
+
+    # Type-specific rules
+    if promo_type == "percent":
+        # percent discounts must be whole (no fractional percent)
+        if not float(value).is_integer():
+            raise ValueError("Amount must be a whole number when type is 'percent'.")
+
+    if promo_type == "flat":
+        # flat amounts must have at most two decimals (handled by round check)
+        if round(value, 2) != value:
+            raise ValueError(
+                "Amount only supports two decimal precision when type is 'flat'."
+            )
+
+    return value
+
 
 def name_validator(name: Any, max_length: int | None = 100) -> str | None:
     """
@@ -29,17 +111,19 @@ def name_validator(name: Any, max_length: int | None = 100) -> str | None:
         raise ValueError(f"Name must be at most {max_length} characters")
     name = name.strip()
 
-
     if len(name) == 0 or len(name) > 100:
-        raise ValueError("Name must be between 1 and 100 characters") 
+        raise ValueError("Name must be between 1 and 100 characters")
 
     if not name[0].isalpha():
         raise ValueError("Name must start with a letter")
 
     if not re.fullmatch(r"[A-Za-z' \-]+", name):
-        raise ValueError("Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed")
+        raise ValueError(
+            "Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed"
+        )
 
     return name
+
 
 def email_validator(email: Any) -> str | None:
     """
@@ -54,7 +138,7 @@ def email_validator(email: Any) -> str | None:
     Raises:
         ValueError: If the email is not valid.
     """
-    if email ==  None:
+    if email == None:
         return
     if not isinstance(email, str):
         raise TypeError("Email must be a string.")
@@ -63,15 +147,12 @@ def email_validator(email: Any) -> str | None:
         raise ValueError("Email cannot be empty.")
     email = email.strip()
 
-    pattern = re.compile(
-        r"(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$)"
-    )
+    pattern = re.compile(r"(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$)")
 
     if not pattern.match(email):
         raise ValueError(f"Invalid email address: {email}")
 
     return email.lower()
-
 
 
 def phone_number_validator(phone: Any) -> str | None:
@@ -90,10 +171,10 @@ def phone_number_validator(phone: Any) -> str | None:
     elif isinstance(phone, int):
         phone = str(phone)
     pattern = re.compile(
-        r'^(\d{10}|'            
-        r'\(\d{3}\) \d{3}-\d{4}|'
-        r'\d{3}-\d{3}-\d{4}|' 
-        r'\d{3}\.\d{3}\.\d{4})$'
+        r"^(\d{10}|"
+        r"\(\d{3}\) \d{3}-\d{4}|"
+        r"\d{3}-\d{3}-\d{4}|"
+        r"\d{3}\.\d{3}\.\d{4})$"
     )
 
     if not pattern.match(phone):
@@ -120,7 +201,7 @@ def date_validator(date_str: Any | None, allow_past: bool = False) -> datetime |
         return
     if isinstance(date_str, datetime):
         _date = date_str
-    
+
     if isinstance(date_str, date):
         _date = datetime(date_str.year, date_str.month, date_str.day)
 
@@ -129,14 +210,21 @@ def date_validator(date_str: Any | None, allow_past: bool = False) -> datetime |
             return datetime.fromisoformat(date_str)
         except ValueError:
             _date = None
-            for fmt in ("%m/%d/%Y", "%m/%d/%Y %H:%M:%S", "%m-%d-%Y", "%m-%d-%Y %H:%M:%S"):
+            for fmt in (
+                "%m/%d/%Y",
+                "%m/%d/%Y %H:%M:%S",
+                "%m-%d-%Y",
+                "%m-%d-%Y %H:%M:%S",
+            ):
                 try:
                     _date = datetime.strptime(date_str, fmt)
                     break
                 except ValueError:
                     continue
             if _date is None:
-                raise ValueError(f"Date string '{date_str}' is not in a recognized format.")
+                raise ValueError(
+                    f"Date string '{date_str}' is not in a recognized format."
+                )
     if not allow_past and _date < datetime.now():
         raise ValueError("Date cannot be in the past.")
     return _date
@@ -155,11 +243,12 @@ def zip_code_validator(zip_code: Any) -> str | None:
         raise TypeError("Zip must be a valid string or number")
     elif isinstance(zip_code, int):
         zip_code = str(int)
-        
-    pattern = r'^\d{5}(-\d{4})?$'
+
+    pattern = r"^\d{5}(-\d{4})?$"
     if not re.match(pattern, zip_code):
         raise ValueError(f"Invalid ZIP code format: {zip_code}")
     return zip_code
+
 
 def positive_num_validator(value: Any) -> float | int | None:
     """
@@ -179,7 +268,10 @@ def positive_num_validator(value: Any) -> float | int | None:
             raise ValueError("Value must be positive.")
     return value
 
-def float_validator(value: Any, precision: int = 2, allow_negative: bool = True) -> float | None:
+
+def float_validator(
+    value: Any, precision: int = 2, allow_negative: bool = True, none_zero=True
+) -> float | None:
     """
     Validates that a value is a float with specified precision.
 
@@ -198,8 +290,12 @@ def float_validator(value: Any, precision: int = 2, allow_negative: bool = True)
             raise ValueError("Value must be non-negative.")
         if isinstance(value, int):
             return round(float(value), precision)
-        if len(str(value).split('.')[-1]) > len(str(round(value, precision)).split('.')[-1]):
+        if len(str(value).split(".")[-1]) > len(
+            str(round(value, precision)).split(".")[-1]
+        ):
             raise ValueError(f"Value must have at most {precision} decimal places.")
+        if none_zero and value == 0:
+            raise ValueError("Value must be non-zero.")
     return value
 
 
@@ -224,6 +320,7 @@ def non_empty_list_validator(value: Any) -> list | None:
         raise ValueError("List cannot be empty.")
     return value
 
+
 def promo_name_validator(name: Any, max_length: int | None = 25) -> str | None:
     """
     Validates a promocode's name.
@@ -243,9 +340,8 @@ def promo_name_validator(name: Any, max_length: int | None = 25) -> str | None:
         raise ValueError(f"Name must be at most {max_length} characters")
     name = name.strip()
 
-
     if len(name) == 0 or len(name) > 25:
-        raise ValueError("Name must be between 1 and 25 characters") 
+        raise ValueError("Name must be between 1 and 25 characters")
 
     if not name[0].isalpha():
         raise ValueError("Name must start with a letter")
@@ -254,6 +350,7 @@ def promo_name_validator(name: Any, max_length: int | None = 25) -> str | None:
         raise ValueError("Name contains invalid characters. Only letters and numbers")
 
     return name
+
 
 def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
     """
@@ -274,14 +371,25 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
         raise ValueError(f"Description must be at most {max_length} characters")
     # desc = desc.strip()
 
-
     if len(desc) == 0 or len(desc) > 75:
-        raise ValueError("Description must be between 1 and 75 characters") 
-
+        raise ValueError("Description must be between 1 and 75 characters")
 
     if not re.fullmatch(r"[A-Za-z0-9 .,!?:%;/()]+", desc):
-        raise ValueError("Description contains invalid characters. Only letters, numbers, spaces, and punctuation")
+        raise ValueError(
+            "Description contains invalid characters. Only letters, numbers, spaces, and punctuation"
+        )
 
     return desc
 
 
+def date_format_validator(value: Any, fmt: str = "%m/%d/%Y") -> date | None:
+    if not value:
+        return
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except Exception:
+            raise ValueError("Date must be in mm/dd/yyyy format (e.g. 03/15/2025).")
+    raise ValueError("Date must be a date object or string representation of a date.")
