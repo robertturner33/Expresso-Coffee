@@ -1,7 +1,7 @@
 import pytest
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_vendor(async_client):
     payload = {
         "company_name": "American Bakery",
@@ -36,7 +36,7 @@ async def test_create_vendor(async_client):
             assert actual[key] == expected[key]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_vendor_too_many_contacts(async_client):
     payload = {
         "company_name": "Bakery Inc",
@@ -83,7 +83,7 @@ async def test_create_vendor_too_many_contacts(async_client):
     ]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_vendor_validation(async_client):
     payload = {
         "company_name": "American Bakery",

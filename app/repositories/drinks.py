@@ -23,7 +23,7 @@ class DrinksRepository:
         - Applies timestamps (Central Time).
         - Commits and returns the new Drink.
         """
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             await self._verify_ingredient_ids(session, payload)
 
             now_central = datetime.now(CENTRAL)
@@ -49,13 +49,17 @@ class DrinksRepository:
             await session.refresh(drink)
             return drink
 
-    async def _verify_ingredient_ids(self, session: AsyncSession, payload: DrinkCreate) -> None:
+    async def _verify_ingredient_ids(
+        self, session: AsyncSession, payload: DrinkCreate
+    ) -> None:
         """Ensure all ingredient IDs exist, otherwise raise BadRequest."""
         if not payload.ingredients:
             return
 
         ids = [ing.id for ing in payload.ingredients]
-        result = await session.execute(select(Ingredient.id).where(Ingredient.id.in_(ids)))
+        result = await session.execute(
+            select(Ingredient.id).where(Ingredient.id.in_(ids))
+        )
         existing = {row[0] for row in result.all()}
         missing = set(ids) - existing
         if missing:

@@ -1,19 +1,25 @@
 """Databse Connector class module"""
 
-from __future__ import annotations
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import sessionmaker, Session, DeclarativeBase
+from sqlalchemy.exc import SQLAlchemyError
+from app.utils.load_env import load_app_env
+
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
     AsyncSession,
     AsyncEngine,
 )
-from sqlalchemy.exc import SQLAlchemyError
-from app.utils.load_env import load_app_env
-
 from .exceptions import DBConnectionError, ORMError
+
+import asyncio, platform
+
+if platform.system() == "Windows":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
 class DBSettings(BaseSettings):
@@ -38,9 +44,11 @@ class DBSettings(BaseSettings):
     password: str = Field()
     server: str = Field(default="localhost")
     port: int = Field(default=5432)
+    async_driver: str = Field(default="psycopg")
+    sync_driver: str = Field(default="psycopg")
 
     @property
-    def url(self, database: str = "postgres") -> str:
+    def async_url(self, database: str = "postgres") -> str:
         """Construct a SQLAlchemy URL using psycopg (async-capable).
 
         Args:
@@ -50,7 +58,20 @@ class DBSettings(BaseSettings):
         Returns:
             str: The constructed PostgreSQL SQLAlchemy connection URL.
         """
-        return f"postgresql+psycopg://{self.user}:{self.password}@{self.server}:{self.port}/{database}"
+        return f"postgresql+{self.async_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{self.name}"
+
+    @property
+    def sync_url(self) -> str:
+        """Construct a SQLAlchemy URL using psycopg (sync).
+
+        Args:
+            database (str, optional): Database name to connect to.
+                Defaults to "postgres".
+
+        Returns:
+            str: The constructed PostgreSQL SQLAlchemy connection URL.
+        """
+        return f"postgresql+{self.sync_driver}://{self.user}:{self.password}@{self.server}:{self.port}/{self.name}"
 
 
 class DatabaseConnector:
@@ -69,8 +90,12 @@ class DatabaseConnector:
     """
 
     _instance: "DatabaseConnector | None" = None
-    _engine: AsyncEngine
-    _session_factory: async_sessionmaker[AsyncSession]
+    sync_url: str
+    async_url: str
+    _sync_engine: Engine
+    _async_engine: AsyncEngine
+    _async_session_factory: async_sessionmaker[AsyncSession]
+    _sync_session_factory: sessionmaker[Session]
     _initialized = False
 
     def __new__(cls) -> "DatabaseConnector":
@@ -95,10 +120,11 @@ class DatabaseConnector:
             constructor-level failures. Explicit calls to :meth:`initialize`
             should be used when strict behavior is required.
         """
-        try:
-            self.initialize(env)
-        except Exception:
-            pass
+        if not self._initialized and env is not None:
+            try:
+                self.initialize(env)
+            except Exception:
+                pass
 
     @classmethod
     def initialize(cls, env: str | None = None, ignore_initialized: bool = False):
@@ -121,9 +147,7 @@ class DatabaseConnector:
             if ignore_initialized:
                 return cls
             raise RuntimeError("DatabaseConnector (or instance) already inititalized.")
-
-        if env:
-            load_app_env(env)
+        load_app_env(env)
 
         try:
             settings = DBSettings()
@@ -134,14 +158,21 @@ class DatabaseConnector:
                 )
             else:
                 raise e
-
-        cls._engine = create_async_engine(
-            url=settings.url, echo=False, pool_pre_ping=True
+        cls.sync_engine = create_engine(
+            url=settings.sync_url, echo=False, pool_pre_ping=True
         )
-        cls._session_factory = async_sessionmaker(
-            bind=cls._engine, expire_on_commit=False, class_=AsyncSession
+        cls._async_engine = create_async_engine(
+            url=settings.async_url, echo=False, pool_pre_ping=True
+        )
+        cls._sync_session_factory = sessionmaker(
+            bind=cls.sync_engine, expire_on_commit=False
+        )
+        cls._async_session_factory = async_sessionmaker(
+            bind=cls._async_engine, expire_on_commit=False, class_=AsyncSession
         )
         cls._initialized = True
+        cls.sync_url = settings.sync_url
+        cls.async_url = settings.async_url
         return cls
 
     @staticmethod
@@ -162,7 +193,7 @@ class DatabaseConnector:
 
     @classmethod
     @asynccontextmanager
-    async def get_session(cls):
+    async def get_async_session(cls):
         """Context manager yielding an asynchronous SQLAlchemy session.
 
         Yields:
@@ -174,7 +205,7 @@ class DatabaseConnector:
         """
         DatabaseConnector._throw_if_not_init()
         try:
-            async with cls._session_factory() as session:
+            async with cls._async_session_factory() as session:
                 try:
                     yield session
                 except SQLAlchemyError as e:
@@ -184,7 +215,7 @@ class DatabaseConnector:
 
     @classmethod
     @asynccontextmanager
-    async def get_connection(cls):
+    async def get_aysnc_connection(cls):
         """Context manager yielding a raw asynchronous DB connection.
 
         Yields:
@@ -196,7 +227,7 @@ class DatabaseConnector:
         """
         cls._throw_if_not_init()
         try:
-            async with cls._engine.begin() as conn:
+            async with cls._async_engine.begin() as conn:
                 try:
                     yield conn
                 except SQLAlchemyError as e:
@@ -204,5 +235,56 @@ class DatabaseConnector:
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 
+    @classmethod
+    @contextmanager
+    def get_sync_connection(cls):
+        """Context manager yielding a raw synchronous DB connection.
 
+        Yields:
+            Connection: The SQLAlchemy sync connection.
+
+        Raises:
+            ORMError: If a SQLAlchemy error occurs while executing queries.
+            DBConnectionError: If a connection cannot be created.
+        """
+        DatabaseConnector._throw_if_not_init()
+        try:
+            with cls._sync_engine.begin() as conn:
+                try:
+                    yield conn
+                except SQLAlchemyError as e:
+                    raise ORMError(str(e))
+        except SQLAlchemyError as e:
+            raise DBConnectionError(str(e))
+        
+
+    @classmethod
+    @contextmanager
+    def get_sync_session(cls):
+        """Context manager yielding a synchronous SQLAlchemy session.
+
+        Yields:
+            Session: A managed SQLAlchemy sync session.
+
+        Raises:
+            ORMError: If a SQLAlchemy error occurs inside the session context.
+            DBConnectionError: If a session cannot be created.
+        """
+        DatabaseConnector._throw_if_not_init()
+        try:
+            with cls._sync_session_factory() as session:
+                try:
+                    yield session
+                except SQLAlchemyError as e:
+                    raise ORMError(str(e))
+        except SQLAlchemyError as e:
+            raise DBConnectionError(str(e))
+        
+    def ensure_tables(self, base_model: type[DeclarativeBase]):
+        """Ensure all tables for the provided base model exist in the database."""
+        DatabaseConnector._throw_if_not_init()
+        with self.get_sync_connection() as conn:
+            base_model.metadata.create_all(bind=conn)
+
+        
 database_connector = DatabaseConnector()

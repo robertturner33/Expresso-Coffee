@@ -2,7 +2,7 @@ import pytest
 from datetime import datetime
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_promo(async_client):
     payload = {
         "name": "BLACKFRIDAY55",
@@ -38,7 +38,7 @@ async def test_create_promo(async_client):
         assert body[key] == value
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_promo_invalid_name(async_client):
     payload = {
         "name": "bLACKFRIDAY50",
@@ -58,7 +58,7 @@ async def test_create_promo_invalid_name(async_client):
     )
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_promo_mpa_validation(async_client):
     payload = {
         "name": "BLACKFRIDAY50",
@@ -75,7 +75,7 @@ async def test_create_promo_mpa_validation(async_client):
     assert "Value must be non-zero" in body["detail"][0]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_promo_validation(async_client):
     payload = {
         "name": "BLACKFRIDAY50",
@@ -92,7 +92,7 @@ async def test_create_promo_validation(async_client):
     assert "Value error, Amount must be greater than 0." in body["detail"][0]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_promo_code_full_validation(async_client):
     payload = {
         "name": "bLACKFRIDAY50",
