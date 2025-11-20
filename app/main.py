@@ -1,18 +1,21 @@
 """Main entry module"""
 
-import os, uvicorn, pytest, sys
+import uvicorn, pytest
+
 from app.setup import create_app
 
-sys.path.append(os.path.dirname(__file__))
+from app.db import DatabaseConnector
 
 app = create_app()
 
 
 def main():
+    DatabaseConnector.initialize("prod")
     uvicorn.run(app, host="0.0.0.0", port=8000)
 
 
 def dev():
+    DatabaseConnector.initialize("dev")
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
 
 
