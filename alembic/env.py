@@ -1,17 +1,13 @@
 from __future__ import annotations
 import asyncio
-from calendar import c
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 from app.models import BaseORMModel
 from app.db import DatabaseConnector
-import os
 
-# Allow selecting the target environment for Alembic via the APP_ENV env var.
-# Example: set APP_ENV=dev before running `alembic upgrade head`.
-env = os.getenv("APP_ENV", "prod")
-DatabaseConnector.initialize(env)
+
+DatabaseConnector.initialize('prod')
 config = context.config
 
 
