@@ -101,3 +101,10 @@ class DrinkRead(DrinkBase):
     def sale_price(self) -> float:
         price = self.production_cost * (1.0 + (self.mark_up_percentage / 100.0))
         return _two_decimals(price)
+
+
+class DrinkUpdateIngredients(BaseModel):
+    """Schema for updating the ingredients list of a drink."""
+    ingredients: List[IngredientEntry]
+
+    model_config = ConfigDict(from_attributes=True)

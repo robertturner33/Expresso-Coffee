@@ -14,7 +14,7 @@ class CustomerRepository:
             return new_customer
 
     async def get_customer_by_id(self, customer_id: int) -> Customer:
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             stmt = select(Customer).where(Customer.id == customer_id)
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()
@@ -22,8 +22,14 @@ class CustomerRepository:
                 raise NotFoundError("Customer")
             return customer
 
+    async def list_customers(self) -> list[Customer]:
+        async with database_connector.get_async_session() as session:
+            stmt = select(Customer)
+            result = await session.execute(stmt)
+            return [row[0] for row in result.fetchall()]
+
     async def update_customer(self, customer_id: int, **update_data) -> Customer:
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             stmt = select(Customer).where(Customer.id == customer_id)
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()

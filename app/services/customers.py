@@ -18,5 +18,13 @@ class CustomerService:
         customer = await customer_repository.update_customer(customer_id, **update_data)
         return CustomerRead.model_validate(customer)
 
+    async def get_customer(self, customer_id: int) -> CustomerRead:
+        customer = await customer_repository.get_customer_by_id(customer_id)
+        return CustomerRead.model_validate(customer)
+
+    async def list_customers(self) -> list[CustomerRead]:
+        customers = await customer_repository.list_customers()
+        return [CustomerRead.model_validate(c) for c in customers]
+
 
 customer_service = CustomerService()

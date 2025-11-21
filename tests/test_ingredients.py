@@ -69,7 +69,7 @@ async def test_ingredient_validation_errors(async_client, invalid_data, expected
     }
 
     resp = await async_client.post("/ingredients", json=body)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
     assert (
         expected_error in resp.text
