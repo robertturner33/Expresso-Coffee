@@ -1,5 +1,7 @@
 """"""
+
 from enum import Enum
+
 
 class ProductTypeEnum(str, Enum):
     BAKED_GOOD = "baked good"
