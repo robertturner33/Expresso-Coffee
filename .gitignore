@@ -1,5 +1,6 @@
-**/__pychache__/
+__pycache__/
+.pytest_cache/
+.envs/
 *.pyc 
-**/.pytest_cache
-/environments
-**/test/conftest.py
+*.env
+.vscode

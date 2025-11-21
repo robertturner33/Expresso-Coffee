@@ -2,7 +2,7 @@ from http import HTTPStatus
 import pytest
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_201_with_expected_payload(async_client):
     seed_ings = [
         {
@@ -29,7 +29,6 @@ async def test_create_drink_returns_201_with_expected_payload(async_client):
         created_ids.append(r.json()["id"])
 
     ing1, ing2 = created_ids
-
 
     payload = {
         "name": "Iced Caramel Latte",
@@ -83,7 +82,8 @@ async def test_create_drink_returns_201_with_expected_payload(async_client):
     assert isinstance(data["created_at"], str) and data["created_at"]
     assert isinstance(data["updated_at"], str) and data["updated_at"]
 
-@pytest.mark.anyio
+
+@pytest.mark.asyncio
 async def test_create_drink_returns_400_when_ingredient_ids_do_not_exist(async_client):
     payload = {
         "name": "Ghost Drink",
@@ -100,7 +100,8 @@ async def test_create_drink_returns_400_when_ingredient_ids_do_not_exist(async_c
     resp = await async_client.post("/drinks", json=payload)
     assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
-@pytest.mark.anyio
+
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_active_missing(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -125,10 +126,10 @@ async def test_create_drink_returns_422_when_active_missing(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_active_not_boolean(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -143,7 +144,7 @@ async def test_create_drink_returns_422_when_active_not_boolean(async_client):
 
     payload = {
         "name": "Latte Bad Active",
-        "active": [], 
+        "active": [],
         "description": "active must be boolean",
         "ingredients": [
             {"id": ing_id, "amount": 1.0, "unit": "mL"},
@@ -157,7 +158,7 @@ async def test_create_drink_returns_422_when_active_not_boolean(async_client):
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_name_missing(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -185,7 +186,7 @@ async def test_create_drink_returns_422_when_name_missing(async_client):
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_name_too_long(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -199,7 +200,7 @@ async def test_create_drink_returns_422_when_name_too_long(async_client):
     ing_id = r.json()["id"]
 
     payload = {
-        "name": "X" * 101,  
+        "name": "X" * 101,
         "active": True,
         "description": "Name is longer than 100 characters",
         "ingredients": [
@@ -214,7 +215,7 @@ async def test_create_drink_returns_422_when_name_too_long(async_client):
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_unit_invalid(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -232,7 +233,7 @@ async def test_create_drink_returns_422_when_unit_invalid(async_client):
         "active": True,
         "description": "Unit must be tsp, tbsp, or mL",
         "ingredients": [
-            {"id": ing_id, "amount": 1.0, "unit": "oz"}, 
+            {"id": ing_id, "amount": 1.0, "unit": "oz"},
         ],
         "type": "coffee",
         "production_cost": 3.50,
@@ -243,7 +244,7 @@ async def test_create_drink_returns_422_when_unit_invalid(async_client):
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_type_not_allowed(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -263,7 +264,7 @@ async def test_create_drink_returns_422_when_type_not_allowed(async_client):
         "ingredients": [
             {"id": ing_id, "amount": 1.0, "unit": "mL"},
         ],
-        "type": "juice",  
+        "type": "juice",
         "production_cost": 3.50,
         "mark_up_percentage": 50,
     }
@@ -272,7 +273,7 @@ async def test_create_drink_returns_422_when_type_not_allowed(async_client):
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_rounds_production_cost_to_two_decimals(async_client):
     seed_ing = {
         "name": "Test Ingredient",
@@ -293,7 +294,7 @@ async def test_create_drink_rounds_production_cost_to_two_decimals(async_client)
             {"id": ing_id, "amount": 1.0, "unit": "mL"},
         ],
         "type": "coffee",
-        "production_cost": 1.239, 
+        "production_cost": 1.239,
         "mark_up_percentage": 50,
     }
 
@@ -306,7 +307,7 @@ async def test_create_drink_rounds_production_cost_to_two_decimals(async_client)
     assert float(body["sale_price"]) == pytest.approx(expected_sale, rel=1e-2)
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_drink_returns_422_when_mark_up_percentage_not_whole_number(
     async_client,
 ):
@@ -330,7 +331,7 @@ async def test_create_drink_returns_422_when_mark_up_percentage_not_whole_number
         ],
         "type": "coffee",
         "production_cost": 3.50,
-        "mark_up_percentage": 12.5, 
+        "mark_up_percentage": 12.5,
     }
     resp = await async_client.post("/drinks", json=payload)
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text

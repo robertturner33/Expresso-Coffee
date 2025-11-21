@@ -11,10 +11,14 @@ class Vendor(BaseORMModel):
     company_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
 
     addresses: Mapped[list["Address"]] = relationship(
-        "Address", back_populates="vendor", cascade="all, delete-orphan"
+        back_populates="vendor",
+        cascade="all, delete-orphan",
+        lazy="immediate",
     )
     contacts: Mapped[list["Contact"]] = relationship(
-        "Contact", back_populates="vendor", cascade="all, delete-orphan"
+        back_populates="vendor",
+        cascade="all, delete-orphan",
+        lazy="immediate",
     )
 
 
@@ -31,7 +35,7 @@ class Address(BaseORMModel):
         index=True,
         nullable=False,
     )
-    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="addresses")
+    vendor: Mapped["Vendor"] = relationship(back_populates="addresses")
 
 
 class Contact(BaseORMModel):
@@ -40,10 +44,12 @@ class Contact(BaseORMModel):
     name: Mapped[String] = mapped_column(String(50), nullable=True)
     email: Mapped[String] = mapped_column(String(100), nullable=True)
     title: Mapped[String] = mapped_column(String(50), nullable=False)
-    phone: Mapped[String] = mapped_column(String(50), nullable=False)
-    vendor: Mapped["Vendor"] = relationship("Vendor", back_populates="contacts")
+    phone_number: Mapped[String] = mapped_column(String(50), nullable=True)
     vendor_id: Mapped[int] = mapped_column(
         ForeignKey("vendors.id", ondelete="CASCADE"),
         index=True,
         nullable=False,
     )
+    vendor: Mapped["Vendor"] = relationship(back_populates="contacts")
+
+__all__ = ['Vendor']
