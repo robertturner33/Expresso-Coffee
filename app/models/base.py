@@ -9,11 +9,8 @@ class BaseORMModel(DeclarativeBase):
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(), server_default=func.now(), nullable=False
     )
-    updated_at: Mapped[datetime] = mapped_column(
-        TIMESTAMP(),
-        server_default=func.now(),
-        server_onupdate=func.current_timestamp(),
-        nullable=True,
+    updated_at = mapped_column(
+        TIMESTAMP(), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
 
