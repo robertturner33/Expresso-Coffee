@@ -63,6 +63,13 @@ class VendorCreate(ModelCreateSchema):
     addresses: Annotated[list[VendorAddressCreate], BeforeValidator(_to_list)] = Field()
     contacts: Annotated[list[VendorContactCreate], BeforeValidator(_to_list)] = Field()
 
+    @model_validator(mode="after")
+    def validate_contact_count(self) -> Self:
+        limit = 3
+        if len(self.contacts) > limit:
+            raise ValueError(f"Vendor '{self.company_name}' cannot have more than {limit} contacts.")
+        return self
+
 
 class VendorRead(ModelReadSchemaWithIDDates):
     company_name: str = Field()

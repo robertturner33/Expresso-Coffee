@@ -160,7 +160,7 @@ async def test_update_vendor(async_client):
             }
         ],
     }
-    update_resp = await async_client.put(f"/vendors/{vendor_id}", json=update_payload)
+    update_resp = await async_client.patch(f"/vendors/{vendor_id}", json=update_payload)
     assert update_resp.status_code == 200
     updated = update_resp.json()
     assert updated["company_name"] == update_payload["company_name"]
