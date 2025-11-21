@@ -7,8 +7,8 @@ class GiftCardService:
         gift_card = await gift_card_repository.create(**create_data.model_dump())
         return Gift_Card_Read.model_validate(gift_card)
 
-    async def update(self, id: int, update_data: Gift_Card_Create) -> Gift_Card_Read:
-        gift_card = await gift_card_repository.update(id, **update_data.model_dump())
+    async def update(self, id: int, update_data: dict) -> Gift_Card_Read:
+        gift_card = await gift_card_repository.update(id, **update_data)
         return Gift_Card_Read.model_validate(gift_card)
 
 
