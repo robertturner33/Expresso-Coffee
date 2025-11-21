@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, Float,Boolean
+from sqlalchemy import String, Date, Float,Boolean
 from .base import BaseORMModel
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import date 
