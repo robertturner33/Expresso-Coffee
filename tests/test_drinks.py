@@ -155,7 +155,7 @@ async def test_create_drink_returns_422_when_active_not_boolean(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -183,7 +183,7 @@ async def test_create_drink_returns_422_when_name_missing(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -212,7 +212,7 @@ async def test_create_drink_returns_422_when_name_too_long(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -241,7 +241,7 @@ async def test_create_drink_returns_422_when_unit_invalid(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -270,7 +270,7 @@ async def test_create_drink_returns_422_when_type_not_allowed(async_client):
     }
 
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -334,7 +334,7 @@ async def test_create_drink_returns_422_when_mark_up_percentage_not_whole_number
         "mark_up_percentage": 12.5,
     }
     resp = await async_client.post("/drinks", json=payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -534,7 +534,7 @@ async def test_update_drink_ingredients_returns_422_when_unit_invalid(async_clie
     }
 
     resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio
@@ -576,7 +576,7 @@ async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative
     }
 
     resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
     # Try to update with negative amount
     update_payload = {
@@ -586,7 +586,7 @@ async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative
     }
 
     resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
 
 @pytest.mark.asyncio

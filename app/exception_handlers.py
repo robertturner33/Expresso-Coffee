@@ -11,7 +11,7 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
     """
     Handle FastAPI request validation errors.
 
-    Converts validation errors into a JSON response with a 422 status code (Unprocessable Entity).
+    Converts validation errors into a JSON response with a 400 status code.
 
     Parameters:
         request (Request): The incoming FastAPI request.
@@ -30,7 +30,7 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
         errors.append({"part": field_name, "msg": msg})
 
     return JSONResponse(
-        status_code=422,
+        status_code=400,
         content={"errors": errors},
     )
 
