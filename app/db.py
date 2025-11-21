@@ -48,7 +48,7 @@ class DBSettings(BaseSettings):
     sync_driver: str = Field(default="psycopg")
 
     @property
-    def async_url(self, database: str = "postgres") -> str:
+    def async_url(self) -> str:
         """Construct a SQLAlchemy URL using psycopg (async-capable).
 
         Args:
