@@ -1,7 +1,7 @@
 """create_drink_ingredients
 
 Revision ID: ab12cd34ef56
-Revises: d83f0feed02f
+Revises: 3289805af5c0
 Create Date: 2025-11-18 00:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'ab12cd34ef56'
-down_revision: Union[str, Sequence[str], None] = 'd83f0feed02f'
+down_revision: Union[str, Sequence[str], None] = '3289805af5c0'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
