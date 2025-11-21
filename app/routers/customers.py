@@ -6,6 +6,16 @@ from ..exceptions import NotFoundError
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
+@router.get("", response_model=list[CustomerRead], status_code=status.HTTP_200_OK)
+async def list_customers():
+    return await customer_service.list_customers()
+
+@router.get("/{customer_id}", response_model=CustomerRead, status_code=status.HTTP_200_OK)
+async def get_customer(customer_id: int):
+    try:
+        return await customer_service.get_customer(customer_id)
+    except NotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 @router.post("", response_model=CustomerRead, status_code=status.HTTP_201_CREATED)
 async def create_vendor(payload: dict = Body()):
