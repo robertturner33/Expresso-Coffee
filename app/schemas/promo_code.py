@@ -1,6 +1,7 @@
 from pydantic import (
     BaseModel,
     BeforeValidator,
+    AfterValidator,
     Field,
     model_validator,
     field_validator,
@@ -23,7 +24,7 @@ class PromoCreate(BaseModel):
     )
     description: Annotated[str, BeforeValidator(promo_desc_validator)]
     type: PromoCodeType = Field()
-    amount: float = Field()
+    amount: Annotated[float, AfterValidator(promo_card_amount_validator)] = Field()
     start_date: Annotated[date, BeforeValidator(date_format_validator)] = Field()
     end_date: Annotated[date, BeforeValidator(date_format_validator)] = Field()
     minimum_purchase_amount: Annotated[
@@ -34,12 +35,6 @@ class PromoCreate(BaseModel):
             )
         ),
     ] = Field()
-
-    @field_validator("amount", mode="after")
-    @classmethod
-    def validate_amount(cls, value: float, info) -> float:
-        """Validate amount according to type-specific rules using promo_card_amount_validator."""
-        return promo_card_amount_validator(value, info)
 
     @model_validator(mode="after")
     def check_dates(self) -> "PromoCreate":
