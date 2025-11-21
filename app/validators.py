@@ -4,6 +4,7 @@ from typing import Any
 from enum import Enum
 
 from pydantic import ValidationInfo
+from decimal import Decimal, ROUND_HALF_EVEN, InvalidOperation
 
 
 def non_empty_str_validator(val: Any) -> str | None:
@@ -60,7 +61,6 @@ def promo_card_amount_validator(value: float, info: ValidationInfo):
     Returns:
         float: the validated amount.
     """
-    # Normalize promo type (could be an Enum or a raw string depending on Pydantic)
     promo_type = None
     try:
         promo_type = info.data.get("type")
@@ -70,20 +70,15 @@ def promo_card_amount_validator(value: float, info: ValidationInfo):
     if isinstance(promo_type, Enum):
         promo_type = promo_type.value
 
-    # Reject non-positive amounts for all promo types
     if value is None:
         return value
     if value <= 0:
         raise ValueError("Amount must be greater than 0.")
-
-    # Type-specific rules
     if promo_type == "percent":
-        # percent discounts must be whole (no fractional percent)
         if not float(value).is_integer():
             raise ValueError("Amount must be a whole number when type is 'percent'.")
 
     if promo_type == "flat":
-        # flat amounts must have at most two decimals (handled by round check)
         if round(value, 2) != value:
             raise ValueError(
                 "Amount only supports two decimal precision when type is 'flat'."
@@ -393,3 +388,101 @@ def date_format_validator(value: Any, fmt: str = "%m/%d/%Y") -> date | None:
         except Exception:
             raise ValueError("Date must be in mm/dd/yyyy format (e.g. 03/15/2025).")
     raise ValueError("Date must be a date object or string representation of a date.")
+
+
+def gift_card_code_validator(code: str):
+    """Validate the gift card code format.
+    Args:
+        value (str): The gift card code to validate.
+    Returns:
+        str: The validated gift card code.
+    """
+    pattern = r"[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}"
+    if not re.fullmatch(pattern, code):
+        raise ValueError(
+            "Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
+        )
+    return code
+
+
+def gift_card_initial_balance_validator(value: Any):
+    """Validate that the initial balance is positive.
+    Args:
+        value (Any): The initial balance to validate (accepts float, int, or str).
+    Returns:
+        float: The validated initial balance.
+    """
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid initial balance value.")
+
+    if value <= 0 or (value % 5 != 0):
+        raise ValueError(
+            "Initial balance must be greater than zero and divisible by 5."
+        )
+
+    # Check for at most two decimal places
+    if round(value, 2) != value:
+        raise ValueError("Initial balance supports up to two decimal places.")
+
+    return value
+
+
+def remaining_balance_validator(value: Any):
+    """Validate that the remaining balance is non-negative and two-decimal precision.
+
+    Args:
+        value (Any): The remaining balance to validate (accepts float, int, or str).
+
+    Returns:
+        float: The validated remaining balance.
+    """
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid remaining balance value.")
+
+    if value < 0:
+        raise ValueError("Remaining balance cannot be negative.")
+
+    # Check for at most two decimal places
+    if round(value, 2) != value:
+        raise ValueError("Remaining balance supports up to two decimal places.")
+
+    return value
+
+
+def gf_mmddyyyy_dates_validator(value: Any):
+    """Validate and convert purchase_date to date object.
+
+    Accepts either:
+    - A date object (passed through after future validation)
+    - A string in mm/dd/yyyy format (parsed and validated)
+
+    Validates that the date is not in the future.
+    Raises ValueError if format is invalid or date is in the future.
+    """
+    if isinstance(value, date):
+        today = date.today()
+        if value > today:
+            raise ValueError("Purchase date cannot be in the future.")
+        return value
+
+    if not isinstance(value, str):
+        raise ValueError(
+            "Purchase date must be a string in mm/dd/yyyy format or a date object."
+        )
+
+    today = date.today()
+    try:
+        parsed_date = datetime.strptime(value, "%m/%d/%Y").date()
+    except ValueError:
+        raise ValueError(
+            "Purchase date must be in mm/dd/yyyy format (e.g., 03/15/2025)."
+        )
+
+    if parsed_date > today:
+        raise ValueError("Purchase date cannot be in the future.")
+
+    return parsed_date
