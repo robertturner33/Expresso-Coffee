@@ -6,6 +6,10 @@ from ..db import database_connector
 
 class VendorRepository:
     async def create(self, **vendor_data) -> Vendor:
+        """
+        Creates a vendor record
+
+        """
         addresses_data = vendor_data.pop("addresses", [])
         contacts_data = vendor_data.pop("contacts", [])
 
@@ -31,7 +35,7 @@ class VendorRepository:
             return vendor_with_relationships
 
     async def update(self, vendor_id: int, **vendor_data) -> Vendor | None:
-        """Update an existing vendor and replace its addresses/contacts.
+        """Update any vendor field.
 
         Returns the updated Vendor (with relationships loaded) or None if
         no vendor with the provided id exists.

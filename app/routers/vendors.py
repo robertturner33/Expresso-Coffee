@@ -9,6 +9,7 @@ router = APIRouter(prefix="/vendors", tags=["vendors"])
 
 @router.post("", response_model=VendorRead, status_code=status.HTTP_201_CREATED)
 async def create_vendor(payload: dict = Body()):
+    """Create endpoint crates a vendor record."""
     vendor_data = VendorCreate.model_validate(payload)
     return await vendor_service.create_vendor(vendor_data)
 

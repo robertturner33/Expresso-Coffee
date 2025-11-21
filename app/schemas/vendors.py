@@ -67,7 +67,9 @@ class VendorCreate(ModelCreateSchema):
     def validate_contact_count(self) -> Self:
         limit = 3
         if len(self.contacts) > limit:
-            raise ValueError(f"Vendor '{self.company_name}' cannot have more than {limit} contacts.")
+            raise ValueError(
+                f"Vendor '{self.company_name}' cannot have more than {limit} contacts."
+            )
         return self
 
 
@@ -91,6 +93,9 @@ class VendorUpdate(ModelReadSchema):
 
     @model_validator(mode="after")
     def validate_contacts(self) -> Self:
+        """
+        Validates and makes sure that no more than 3 contacts are added.
+        """
         if self.contacts is None:
             return self
         limit = 3
