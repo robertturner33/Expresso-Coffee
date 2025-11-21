@@ -48,7 +48,7 @@ class DBSettings(BaseSettings):
     sync_driver: str = Field(default="psycopg")
 
     @property
-    def async_url(self, database: str = "postgres") -> str:
+    def async_url(self) -> str:
         """Construct a SQLAlchemy URL using psycopg (async-capable).
 
         Args:
@@ -215,6 +215,17 @@ class DatabaseConnector:
 
     @classmethod
     @asynccontextmanager
+    async def get_session(cls):
+        """Backward-compatible alias for `get_async_session`.
+
+        Some repositories call `get_session()`; provide this wrapper so both
+        old and new code can use the same API.
+        """
+        async with cls.get_async_session() as session:
+            yield session
+
+    @classmethod
+    @asynccontextmanager
     async def get_aysnc_connection(cls):
         """Context manager yielding a raw asynchronous DB connection.
 
@@ -256,7 +267,6 @@ class DatabaseConnector:
                     raise ORMError(str(e))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
-        
 
     @classmethod
     @contextmanager
@@ -279,12 +289,12 @@ class DatabaseConnector:
                     raise ORMError(str(e))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
-        
+
     def ensure_tables(self, base_model: type[DeclarativeBase]):
         """Ensure all tables for the provided base model exist in the database."""
         DatabaseConnector._throw_if_not_init()
         with self.get_sync_connection() as conn:
             base_model.metadata.create_all(bind=conn)
 
-        
+
 database_connector = DatabaseConnector()

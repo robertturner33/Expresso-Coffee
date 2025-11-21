@@ -1,8 +1,7 @@
-from sqlalchemy import Integer, String, ForeignKey
+from sqlalchemy import String, ForeignKey
 from .base import BaseORMModel
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.orm import validates
 
 
 class Vendor(BaseORMModel):
@@ -52,4 +51,5 @@ class Contact(BaseORMModel):
     )
     vendor: Mapped["Vendor"] = relationship(back_populates="contacts")
 
-__all__ = ['Vendor']
+
+__all__ = ["Vendor"]

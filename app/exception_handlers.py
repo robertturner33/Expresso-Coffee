@@ -6,8 +6,12 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from .exceptions import DBError
+from .exceptions import BadRequest, NotFound, Conflict, UnprocessableEntity
 
-async def request_validation_exception_handler(request: Request, exc: RequestValidationError ) -> Response:
+
+async def request_validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> Response:
     """
     Handle FastAPI request validation errors.
 
@@ -34,7 +38,10 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
         content={"errors": errors},
     )
 
-async def field_validation_exception_handler(request: Request, exc: RequestValidationError | ValidationError ) -> Response:
+
+async def field_validation_exception_handler(
+    request: Request, exc: RequestValidationError | ValidationError
+) -> Response:
     """
     Handle Pydantic field validation errors.
 
@@ -61,6 +68,7 @@ async def field_validation_exception_handler(request: Request, exc: RequestValid
         content={"errors": errors},
     )
 
+
 async def orm_exception_handler(request: Request, exc: DBError) -> Response:
     """
     Handle ORM-related exceptions.
@@ -78,8 +86,30 @@ async def orm_exception_handler(request: Request, exc: DBError) -> Response:
     )
 
 
-exception_handlers =  {
+async def bad_request_handler(request: Request, exc: BadRequest) -> Response:
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+async def not_found_handler(request: Request, exc: NotFound) -> Response:
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+async def conflict_handler(request: Request, exc: Conflict) -> Response:
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+
+async def unprocessable_entity_handler(
+    request: Request, exc: UnprocessableEntity
+) -> Response:
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+
+exception_handlers = {
     RequestValidationError: request_validation_exception_handler,
     ValidationError: field_validation_exception_handler,
-    DBError: orm_exception_handler
+    DBError: orm_exception_handler,
+    BadRequest: bad_request_handler,
+    NotFound: not_found_handler,
+    Conflict: conflict_handler,
+    UnprocessableEntity: unprocessable_entity_handler,
 }

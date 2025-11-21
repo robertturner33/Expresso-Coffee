@@ -18,7 +18,10 @@ def create_app(env:  str | None =  None):
     if env is not None:
         DatabaseConnector.initialize(env, ignore_initialized=True)
     from .routers import root_router
+
+    # 4️⃣ Create FastAPI app
     app = FastAPI(title="FastAPI")
     app.exception_handlers.update(exception_handlers)
     app.include_router(root_router)
+
     return app
