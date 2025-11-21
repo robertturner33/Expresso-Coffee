@@ -53,18 +53,23 @@ async def test_create_gift_card_validation_400(async_client):
     assert resp.status_code == 400
     assert (
         body["detail"][0]
-        == "Value error, Initial balance must be greater than zero and divisible by 5."
-    )
+        == "Value error, Initial balance must be greater than zero and divisible by 5.")
 
 
 @pytest.mark.asyncio
 async def test_create_gift_card_all_invalid_400(async_client):
     payload = {
-        "code": "GFT-2022-5WEB-7XYZ",
+        "code": "GIFT-2022-5WEB-7XYZ",
         "purchase_date": "0/30/2025",
         "initial_balance": 0.00,
         "remaining_balance": -100.00,
     }
+    resp = await async_client.post("/giftcards", json=payload)
+    body = resp.json()  
+    assert resp.status_code == 400
+    assert body["detail"][0] =='Value error, Purchase date must be in mm/dd/yyyy format (e.g., 03/15/2025).'
+    assert body["detail"][1] == 'Value error, Initial balance must be greater than zero and divisible by 5.'
+    assert body["detail"][2] == 'Value error, Remaining balance cannot be negative.'
 
 
 @pytest.mark.asyncio
