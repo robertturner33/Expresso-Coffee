@@ -147,5 +147,29 @@ class VendorRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class VendorUpdate(VendorCreate):
-    pass
+class VendorUpdate(BaseModel):
+    """Schema for partial updates to a Vendor (PATCH semantics).
+
+    All fields are optional so callers may provide only the fields they
+    wish to change. Validators re-use existing field validators where
+    appropriate and only run when the corresponding value is provided.
+    """
+
+    company_name: Annotated[Optional[str], BeforeValidator(name_validator)] = None
+    addresses: Optional[List[AddressCreate]] = None
+    contacts: Optional[List[ContactCreate]] = None
+
+    @field_validator("contacts", mode="after")
+    @classmethod
+    def validate_contact_count(
+        cls, v: Optional[List[ContactCreate]], info: ValidationInfo
+    ):
+        if v is None:
+            return v
+        limit = 3
+        if len(v) > limit:
+            company_name = info.data.get("company_name", "This Vendor")
+            raise ValueError(
+                f"Vendor '{company_name}' cannot have more than {limit} contacts."
+            )
+        return v

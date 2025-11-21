@@ -36,8 +36,12 @@ class VendorRepository:
         Returns the updated Vendor (with relationships loaded) or None if
         no vendor with the provided id exists.
         """
-        addresses_data = vendor_data.pop("addresses", [])
-        contacts_data = vendor_data.pop("contacts", [])
+        addresses_data = (
+            vendor_data.pop("addresses") if "addresses" in vendor_data else None
+        )
+        contacts_data = (
+            vendor_data.pop("contacts") if "contacts" in vendor_data else None
+        )
 
         async with database_connector.get_session() as session:
             stmt = (
@@ -54,13 +58,15 @@ class VendorRepository:
             if "company_name" in vendor_data:
                 vendor.company_name = vendor_data["company_name"]
 
-            vendor.addresses[:] = []
-            for addr in addresses_data:
-                vendor.addresses.append(Address(**addr))
+            if addresses_data is not None:
+                vendor.addresses[:] = []
+                for addr in addresses_data:
+                    vendor.addresses.append(Address(**addr))
 
-            vendor.contacts[:] = []
-            for contact in contacts_data:
-                vendor.contacts.append(Contact(**contact))
+            if contacts_data is not None:
+                vendor.contacts[:] = []
+                for contact in contacts_data:
+                    vendor.contacts.append(Contact(**contact))
 
             session.add(vendor)
             await session.commit()

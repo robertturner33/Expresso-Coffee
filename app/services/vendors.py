@@ -8,7 +8,8 @@ class VendorService:
         return VendorRead.model_validate(vendor)
 
     async def update_vendor(self, vendor_id: int, payload: VendorUpdate):
-        vendor = await vendor_repository.update(vendor_id, **payload.model_dump())
+        update_data = payload.model_dump(exclude_unset=True)
+        vendor = await vendor_repository.update(vendor_id, **update_data)
         if vendor is None:
             return None
         return VendorRead.model_validate(vendor)
