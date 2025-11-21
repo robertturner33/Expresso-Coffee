@@ -40,7 +40,6 @@ async def update_gift_card(id: int, payload: dict = Body()):
     """
     try:
         gift_card_data = Gift_Card_Update.model_validate(payload)
-        # Only include non-None fields in the update
         update_dict = {k: v for k, v in gift_card_data.model_dump().items() if v is not None}
         return await gift_card_service.update(id, update_dict)
     except ValidationError as e:
