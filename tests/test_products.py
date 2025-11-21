@@ -34,7 +34,7 @@ async def test_create_product_invalid_field_returns_400( async_client, product_p
     resp = await async_client.post("/products", json=product_payload)
     assert resp.status_code == 400
     resp_data = resp.json()
-    assert "detail" in resp_data or "message" in resp_data or resp_data
+    assert "errors" in resp.json()
 
 @staticmethod
 @mark.asyncio

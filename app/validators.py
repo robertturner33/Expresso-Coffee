@@ -291,7 +291,7 @@ def normalize_payment_method(v: Any) -> str:
 
 
 def validate_payment_method(v: str) -> str:
-    allowed = {"cash", "credit", "gift card", "debit"}
+    allowed = {"cash", "credit", "gift_card", "debit"}
     if v not in allowed:
         raise ValueError(f"payment_method must be one of {sorted(allowed)}")
     return v
