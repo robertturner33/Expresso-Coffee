@@ -1,5 +1,6 @@
 from ..models.gift_card import GiftCard
 from app.db import database_connector
+from sqlalchemy import update
 
 
 class GiftCardRepository:
@@ -29,14 +30,16 @@ class GiftCardRepository:
             here so that service or router layers can convert them into
             meaningful errors for API clients.
         """
-        async with database_connector.get_session() as session:
-            gift_card = await session.get(GiftCard, id)
-            for key, value in update_data.items():
-                setattr(gift_card, key, value)
-            session.add(gift_card)
+        async with database_connector.get_async_session() as session:
+            query = (
+                update(GiftCard)
+                .where(GiftCard.id == id)
+                .values(**update_data)
+                .returning(GiftCard)
+            )
+            result = await session.execute(query)
             await session.commit()
-            await session.refresh(gift_card)
-            return gift_card
+            return result.scalar_one()
 
 
 gift_card_repository = GiftCardRepository()

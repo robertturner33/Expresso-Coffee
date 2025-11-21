@@ -43,7 +43,7 @@ class Promo_Code_by_name:
         Returns:
             PromoCode | None: The PromoCode object if found, otherwise None.
         """
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             result = await session.execute(
                 select(PromoCode).where(PromoCode.name == name)
             )
