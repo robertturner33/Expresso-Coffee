@@ -109,7 +109,7 @@ async def test_create_promo_code_full_validation(async_client):
     assert len(body["detail"]) == 5
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_get_promo_by_name(async_client):
     payload = {
         "name": "SUMMERSALE25",
@@ -137,7 +137,7 @@ async def test_get_promo_by_name(async_client):
     assert body["id"] == created_promo["id"]
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_get_promo_by_name_not_found(async_client):
     resp = await async_client.get("/promos/NONEXISTENT")
 
