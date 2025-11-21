@@ -1,4 +1,3 @@
-import pprint
 from httpx import AsyncClient
 from pytest import mark
 from .mock_data import products as mock_products

@@ -1,4 +1,3 @@
-import pprint
 from ..repositories.purchases import purchases_repository
 from ..schemas.purchases import PurchaseCreate, PurchaseRead,  PurchaseProductRead
 from ..schemas.products import ProductReadSchema
@@ -12,9 +11,7 @@ class PurchaseService:
             _product  = next(p for p in purchase.products if p.id == product.product_id)
             purchased_products.append(
                 PurchaseProductRead(product=ProductReadSchema.model_validate(_product),quantity= product.quantity)
-            )
-        pprint.pprint(purchased_products)
-        
+            )        
         setattr(purchase, 'products', purchased_products)
         return PurchaseRead.model_validate(purchase)
 
