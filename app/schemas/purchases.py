@@ -26,7 +26,7 @@ class PurchaseProductRead(ModelReadSchema):
     @property
 
     def price(self) -> float:
-        return self.product.sale_price * self.quantity
+        return self.product.sale_price
 
     @property
     def name(self):
@@ -68,7 +68,7 @@ class PurchaseRead(ModelReadSchemaWithIDDates):
     @property
 
     def purchase_total(self) -> float:
-        _total = sum([p.price for p in self.products])
+        _total = sum([(p.price * p.quantity) for p in self.products])
         if promo_code := self.promo_code:
             if promo_code.type == 'flat':
                 _total = _total - promo_code.amount
