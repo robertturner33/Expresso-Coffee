@@ -1,32 +1,34 @@
-from __future__ import annotations 
+from __future__ import annotations
 from sqlalchemy import ForeignKey, Integer, Float, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import BaseORMModel
-from purchase_products_association import PurchaseProductAssociation
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING
+from .purchase_product import PurchaseProduct 
 
 
 if TYPE_CHECKING:
     from .customer import Customer
     from .promo_code import PromoCode
     from .gift_card import GiftCard
-
-
+    from .product import Product
 
 class Purchase(BaseORMModel):
     __tablename__ = "purchases"
 
-    customer_id: Mapped[int | None] = mapped_column(Integer,ForeignKey("customer.id"), nullable=False)
-    promo_code_id: Mapped[int | None] = mapped_column(Integer,ForeignKey("promo_code.id"), nullable=True)
-    gift_card_id: Mapped[int | None] = mapped_column(Integer,ForeignKey("gift_cards.id"), nullable=True)
-    purchase_total: Mapped[float] = mapped_column(Float, nullable=False)
+    customer_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("customers.id"), nullable=True)
+    promo_code_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("promo_codes.id"), nullable=True)
+    gift_card_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("giftcards.id"), nullable=True)
     payment_method: Mapped[str] = mapped_column(String(30), nullable=False)
     
+    promo_code: Mapped["PromoCode | None"] = relationship(foreign_keys=[promo_code_id], lazy="immediate" )
+    customer: Mapped["Customer | None"] = relationship(foreign_keys=[customer_id], lazy="immediate")
+    gift_card: Mapped["GiftCard | None"] = relationship(foreign_keys=[gift_card_id], lazy="immediate")
+    product_list: Mapped[list["PurchaseProduct"]] = relationship(
+        "PurchaseProduct",
+        cascade="all, delete-orphan",
+        lazy="immediate"
+        )
+    products: Mapped[list["Product"]] = relationship(secondary="purchase_products", lazy="immediate")
 
-    promo_code: Mapped["PromoCode"] = relationship(back_populates="purchases", foreign_keys=[promo_code_id],lazy="selectin")
-    customer: Mapped["Customer"] = relationship(back_populates="purchases",foreign_keys=[customer_id],lazy="selectin")
-    gift_card: Mapped["GiftCard"] = relationship(back_populates="purchases",foreign_keys=[gift_card_id],lazy="selectin")
-    product_associations: Mapped[List[PurchaseProductAssociation]] = relationship(back_populates="purchase",cascade="all, delete-orphan",lazy="selectin")
 
-__all__ = ['Purchase']
-
+__all__ = ["Purchase"]

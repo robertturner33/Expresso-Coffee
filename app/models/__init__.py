@@ -7,4 +7,5 @@ from .ingredient import *
 from .purchase import *
 from .gift_card import *
 from .vendor import *
-from .purchase_products_association import *
+from .purchase_product import *
+

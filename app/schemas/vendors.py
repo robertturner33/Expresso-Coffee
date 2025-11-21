@@ -1,157 +1,67 @@
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    EmailStr,
-    Field,
-    field_validator,
-    ValidationInfo,
-    model_validator,
+"""Module containing all vendor data objects"""
+
+from typing import Annotated, Self
+
+from pydantic import AfterValidator, BeforeValidator, model_validator
+
+from ..validators import (
+    email_validator,
+    name_validator,
+    phone_number_validator,
+    zip_code_validator,
+    non_empty_str_validator
 )
-from typing import Optional, List, Annotated
-from datetime import datetime
-import re
-
-AlphanumericStr = Annotated[str, Field(max_length=100, pattern=r"^[a-zA-Z0-9\s']+$")]
-CompanyName = Annotated[str, Field(pattern=r"^[A-Za-z0-9' ]{1,100}$", max_length=100)]
+from .base import Field, ModelCreateSchema, ModelReadSchema, ModelReadSchemaWithIDDates
 
 
-class AddressCreate(BaseModel):
-    """Schema used when creating an address for a vendor.
-
-    Fields:
-    - street: street address (required)
-    - unit: optional apartment/unit string
-    - city, state, zip: basic locality fields (all required)
-    """
-
-    street: str
-    unit: Optional[str] = None
-    city: str
-    state: str
-    zip: str
+class VendorAddressCreate(ModelCreateSchema):
+    street: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
+    unit: Annotated[str | None, BeforeValidator(non_empty_str_validator)] = Field(default=None)
+    city: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
+    state: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
+    zip: Annotated[str, BeforeValidator(zip_code_validator)] = Field()
 
 
-class AddressRead(BaseModel):
-    """Address model returned by the API / repository.
-
-    Fields:
-    - `id`: integer primary key for the persisted address
-    - `street`, `unit`, `city`, `state`, `zip`: address components
-
-    Uses `model_config = ConfigDict(from_attributes=True)` so instances
-    constructed from ORM objects map attributes correctly.
-    """
-
-    id: int
-    street: str
-    unit: Optional[str] = None
-    city: str
-    state: str
-    zip: str
-
-    model_config = ConfigDict(from_attributes=True)
+class VendorAddressRead(ModelReadSchema):
+    street: str = Field()
+    unit: str | None = Field(default=None)
+    city: str = Field()
+    state: str = Field()
+    zip: str = Field()
 
 
-class ContactCreate(BaseModel):
-    """Schema for creating a contact tied to a vendor.
-
-    Fields:
-    - `name`: alphanumeric (max 100 chars)
-    - `email`: optional, validated as `EmailStr`
-    - `title`: job/title at the vendor (string)
-    - `phone_number`: optional 10-digit string (digits only)
-
-    Validation rules:
-    - Either `email` or `phone_number` must be provided. The validator is
-      applied with `mode="after"` so both fields are available to the
-      check.
-    - The `phone_number` field is validated against a 10-digit pattern.
-    """
-
-    name: AlphanumericStr
-    email: Optional[EmailStr] = None
-    title: str
-    phone_number: Optional[str] = None
-
-    @field_validator("phone_number")
-    def valid_phone(cls, v: Optional[str]):
-        """Validate that phone_number, if provided, is exactly 10 digits."""
-        if v is None:
-            return v
-        pattern = r"^\d{10}$"
-        if not re.fullmatch(pattern, v):
-            raise ValueError("Phone number must be 10 digits")
-        return v
+class VendorContactCreate(ModelCreateSchema):
+    name: Annotated[str, AfterValidator(name_validator)] = Field()
+    phone_number: Annotated[str | None, AfterValidator(phone_number_validator)] = Field(default=None)
+    email: Annotated[str | None, AfterValidator(email_validator)] = Field(default=None)
+    title: Annotated[str, AfterValidator(non_empty_str_validator)] = Field()
 
     @model_validator(mode="after")
-    def check_email_or_phone(self):
-
-        if not self.email and not self.phone_number:
-            raise ValueError(
-                "You must provide either an email address or a phone number for the contact."
-            )
-
+    def validate(self) -> Self:
+        if not (self.phone_number or self.email):
+            raise ValueError("Must provide email or phone number for contact.")
         return self
 
 
-class ContactRead(BaseModel):
-    id: int
-    name: AlphanumericStr
-    email: Optional[EmailStr]
-    title: str
-    phone_number: Optional[str] = None
+class VendorContactRead(ModelReadSchema):
+    name: str = Field()
+    phone_number: str | None = Field(default=None)
+    email: str | None = Field(default=None)
+    title: str = Field()
 
-    model_config = ConfigDict(from_attributes=True)
+class VendorCreate(ModelCreateSchema):
+    @staticmethod
+    def _to_list(l):
+        if not isinstance(l, list):
+            l = [l]
+        if not len(l):
+            raise ValueError("Must contain at least one value.")
+        return l
+    company_name: str = Field()
+    addresses: Annotated[list[VendorAddressCreate], BeforeValidator(_to_list)] = Field()
+    contacts: Annotated[list[VendorContactCreate], BeforeValidator(_to_list)] = Field()
 
-
-class VendorCreate(BaseModel):
-    """Input schema for creating a Vendor.
-
-    Fields:
-    - `company_name`: validated `CompanyName` (regex + max length)
-    - `addresses`: list of `AddressCreate` instances (business logic may
-      require at least one address)
-    - `contacts`: list of `ContactCreate` instances; a validator enforces a
-      maximum of 3 contacts.
-    """
-
-    company_name: CompanyName
-    addresses: List[AddressCreate]
-    contacts: List[ContactCreate]
-
-    @field_validator("contacts", mode="after")
-    @classmethod
-    def validate_contact_count(
-        cls, v: List[ContactCreate], info: ValidationInfo
-    ) -> List[ContactCreate]:
-        """Validator to limit the number of contacts to 3.
-
-        Runs after the list of contacts has been successfully parsed so the
-        full list length can be inspected. Raises ValueError when limit is
-        exceeded; includes company_name (if available) in the message.
-        """
-        limit = 3
-        if len(v) > limit:
-            company_name = info.data.get("company_name", "This Vendor")
-            raise ValueError(
-                f"Vendor '{company_name}' cannot have more than {limit} contacts."
-            )
-
-        return v
-
-
-class VendorRead(BaseModel):
-    """Schema returned by the API / repository for a persisted Vendor.
-
-    Includes identifiers and timestamps and uses Read variants for nested
-    objects so ORM -> schema population via attribute access works.
-    """
-
-    id: int
-    company_name: CompanyName
-    addresses: List[AddressRead]
-    contacts: List[ContactRead]
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
+class VendorRead(ModelReadSchemaWithIDDates):
+    company_name: str = Field()
+    addresses: list[VendorAddressRead] = Field()
+    contacts: list[VendorContactRead] = Field()

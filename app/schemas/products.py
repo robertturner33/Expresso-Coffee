@@ -31,7 +31,15 @@ class ProductReadSchema(ModelReadSchemaWithIDDates):
     allergen_list: list[str] = Field(default_factory=list)
     markup_percentage: float = Field()
 
+    @computed_field(return_type=float)
     @property
-    @computed_field
-    def sale_price(self):
-        return self.purchasing_cost + (self.purchasing_cost * self.markup_percentage)
+
+    def sale_price(self) -> float:
+        return round(self.purchasing_cost + (self.purchasing_cost * (self.markup_percentage / 100)), 2)
+    
+
+    def get_view_for_purchase(self):
+        return {
+            'name': self.name,
+            'sale_price': self.sale_price
+        }
