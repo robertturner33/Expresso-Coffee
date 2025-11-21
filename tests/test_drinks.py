@@ -335,3 +335,298 @@ async def test_create_drink_returns_422_when_mark_up_percentage_not_whole_number
     }
     resp = await async_client.post("/drinks", json=payload)
     assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_returns_200_with_updated_ingredients(async_client):
+    """Test successful update of drink ingredients."""
+    # Create ingredients
+    seed_ings = [
+        {
+            "name": "Espresso Shot",
+            "active": True,
+            "unit_of_measure": "fl_oz",
+            "unit_amount": 1.0,
+            "purchasing_cost": 0.50,
+        },
+        {
+            "name": "Caramel Syrup",
+            "active": True,
+            "unit_of_measure": "fl_oz",
+            "unit_amount": 1.0,
+            "purchasing_cost": 0.40,
+        },
+        {
+            "name": "Vanilla Syrup",
+            "active": True,
+            "unit_of_measure": "fl_oz",
+            "unit_amount": 1.0,
+            "purchasing_cost": 0.45,
+        },
+    ]
+
+    created_ids = []
+    for ing in seed_ings:
+        r = await async_client.post("/ingredients", json=ing)
+        if r.status_code != HTTPStatus.CREATED:
+            pytest.fail(f"Failed to seed ingredient: {r.status_code} {r.text}")
+        created_ids.append(r.json()["id"])
+
+    ing1, ing2, ing3 = created_ids
+
+    # Create a drink with initial ingredients
+    drink_payload = {
+        "name": "Test Latte",
+        "active": True,
+        "description": "A test latte",
+        "ingredients": [
+            {"id": ing1, "amount": 2.0, "unit": "mL"},
+            {"id": ing2, "amount": 1.5, "unit": "mL"},
+        ],
+        "type": "latte",
+        "production_cost": 4.50,
+        "mark_up_percentage": 60,
+    }
+
+    resp = await async_client.post("/drinks", json=drink_payload)
+    if resp.status_code != HTTPStatus.CREATED:
+        pytest.fail(f"Failed to create drink: {resp.status_code} {resp.text}")
+    
+    drink_id = resp.json()["id"]
+
+    # Update the ingredients list
+    update_payload = {
+        "ingredients": [
+            {"id": ing2, "amount": 2.5, "unit": "tbsp"},
+            {"id": ing3, "amount": 1.0, "unit": "tsp"},
+        ]
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.OK, resp.text
+
+    data = resp.json()
+    
+    # Verify response structure
+    assert "id" in data
+    assert "name" in data
+    assert "ingredients" in data
+    assert data["id"] == drink_id
+    assert data["name"] == "Test Latte"
+    
+    # Verify ingredients were updated
+    assert isinstance(data["ingredients"], list)
+    assert len(data["ingredients"]) == 2
+    
+    by_id = {i["id"]: i for i in data["ingredients"]}
+    assert ing2 in by_id and ing3 in by_id
+    assert by_id[ing2]["amount"] == 2.5 and by_id[ing2]["unit"] == "tbsp"
+    assert by_id[ing3]["amount"] == 1.0 and by_id[ing3]["unit"] == "tsp"
+    
+    # Verify ing1 is no longer in the list
+    assert ing1 not in by_id
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_returns_404_when_drink_not_found(async_client):
+    """Test that updating ingredients for non-existent drink returns 404."""
+    # Create an ingredient
+    seed_ing = {
+        "name": "Test Ingredient",
+        "active": True,
+        "unit_of_measure": "fl_oz",
+        "unit_amount": 1.0,
+        "purchasing_cost": 0.50,
+    }
+    r = await async_client.post("/ingredients", json=seed_ing)
+    assert r.status_code == HTTPStatus.CREATED
+    ing_id = r.json()["id"]
+
+    update_payload = {
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "mL"},
+        ]
+    }
+
+    resp = await async_client.patch("/drinks/999999/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.NOT_FOUND, resp.text
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_returns_400_when_ingredient_ids_invalid(async_client):
+    """Test that updating with invalid ingredient IDs returns 400."""
+    # Create an ingredient and a drink
+    seed_ing = {
+        "name": "Test Ingredient",
+        "active": True,
+        "unit_of_measure": "fl_oz",
+        "unit_amount": 1.0,
+        "purchasing_cost": 0.50,
+    }
+    r = await async_client.post("/ingredients", json=seed_ing)
+    assert r.status_code == HTTPStatus.CREATED
+    ing_id = r.json()["id"]
+
+    drink_payload = {
+        "name": "Test Drink",
+        "active": True,
+        "description": "A test drink",
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "mL"},
+        ],
+        "type": "coffee",
+        "production_cost": 3.50,
+        "mark_up_percentage": 50,
+    }
+
+    resp = await async_client.post("/drinks", json=drink_payload)
+    assert resp.status_code == HTTPStatus.CREATED
+    drink_id = resp.json()["id"]
+
+    # Try to update with non-existent ingredient IDs
+    update_payload = {
+        "ingredients": [
+            {"id": 999999, "amount": 1.0, "unit": "mL"},
+            {"id": 888888, "amount": 2.0, "unit": "mL"},
+        ]
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_returns_422_when_unit_invalid(async_client):
+    """Test that updating with invalid unit returns 422."""
+    # Create an ingredient and a drink
+    seed_ing = {
+        "name": "Test Ingredient",
+        "active": True,
+        "unit_of_measure": "fl_oz",
+        "unit_amount": 1.0,
+        "purchasing_cost": 0.50,
+    }
+    r = await async_client.post("/ingredients", json=seed_ing)
+    assert r.status_code == HTTPStatus.CREATED
+    ing_id = r.json()["id"]
+
+    drink_payload = {
+        "name": "Test Drink Unit",
+        "active": True,
+        "description": "A test drink",
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "mL"},
+        ],
+        "type": "coffee",
+        "production_cost": 3.50,
+        "mark_up_percentage": 50,
+    }
+
+    resp = await async_client.post("/drinks", json=drink_payload)
+    assert resp.status_code == HTTPStatus.CREATED
+    drink_id = resp.json()["id"]
+
+    # Try to update with invalid unit
+    update_payload = {
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "oz"},  # Invalid unit
+        ]
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative(async_client):
+    """Test that updating with zero or negative amount returns 422."""
+    # Create an ingredient and a drink
+    seed_ing = {
+        "name": "Test Ingredient",
+        "active": True,
+        "unit_of_measure": "fl_oz",
+        "unit_amount": 1.0,
+        "purchasing_cost": 0.50,
+    }
+    r = await async_client.post("/ingredients", json=seed_ing)
+    assert r.status_code == HTTPStatus.CREATED
+    ing_id = r.json()["id"]
+
+    drink_payload = {
+        "name": "Test Drink Amount",
+        "active": True,
+        "description": "A test drink",
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "mL"},
+        ],
+        "type": "coffee",
+        "production_cost": 3.50,
+        "mark_up_percentage": 50,
+    }
+
+    resp = await async_client.post("/drinks", json=drink_payload)
+    assert resp.status_code == HTTPStatus.CREATED
+    drink_id = resp.json()["id"]
+
+    # Try to update with zero amount
+    update_payload = {
+        "ingredients": [
+            {"id": ing_id, "amount": 0, "unit": "mL"},
+        ]
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+
+    # Try to update with negative amount
+    update_payload = {
+        "ingredients": [
+            {"id": ing_id, "amount": -1.5, "unit": "mL"},
+        ]
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
+
+
+@pytest.mark.asyncio
+async def test_update_drink_ingredients_can_clear_all_ingredients(async_client):
+    """Test that updating with empty ingredients list clears all ingredients."""
+    # Create an ingredient and a drink
+    seed_ing = {
+        "name": "Test Ingredient",
+        "active": True,
+        "unit_of_measure": "fl_oz",
+        "unit_amount": 1.0,
+        "purchasing_cost": 0.50,
+    }
+    r = await async_client.post("/ingredients", json=seed_ing)
+    assert r.status_code == HTTPStatus.CREATED
+    ing_id = r.json()["id"]
+
+    drink_payload = {
+        "name": "Test Drink Clear",
+        "active": True,
+        "description": "A test drink",
+        "ingredients": [
+            {"id": ing_id, "amount": 1.0, "unit": "mL"},
+        ],
+        "type": "coffee",
+        "production_cost": 3.50,
+        "mark_up_percentage": 50,
+    }
+
+    resp = await async_client.post("/drinks", json=drink_payload)
+    assert resp.status_code == HTTPStatus.CREATED
+    drink_id = resp.json()["id"]
+
+    # Update with empty ingredients list
+    update_payload = {
+        "ingredients": []
+    }
+
+    resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
+    assert resp.status_code == HTTPStatus.OK, resp.text
+    
+    data = resp.json()
+    assert len(data["ingredients"]) == 0
