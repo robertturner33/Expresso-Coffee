@@ -20,7 +20,6 @@ class PromoCodeService:
             HTTP responses.
         """
         data = create_data.model_dump()
-        # Ensure type is stored as string value, not enum object
         if hasattr(data['type'], 'value'):
             data['type'] = data['type'].value
         promo_code = await promo_code_repository.create(**data)
