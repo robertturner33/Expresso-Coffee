@@ -22,7 +22,7 @@ class PromoCodeRepository:
             here so that service or router layers can convert them into
             meaningful errors for API clients.
         """
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             new_promo = PromoCode(**create_data)
             session.add(new_promo)
             await session.commit()

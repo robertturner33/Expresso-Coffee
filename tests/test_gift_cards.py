@@ -1,7 +1,7 @@
 import pytest
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_gift_card(async_client):
     payload = {
         "code": "GIFT-2022-5WEB-7XYZ",
@@ -22,7 +22,8 @@ async def test_create_gift_card(async_client):
     assert (body["initial_balance"]) == payload["initial_balance"]
     assert (body["remaining_balance"]) == payload["remaining_balance"]
 
-@pytest.mark.anyio
+
+@pytest.mark.asyncio
 async def test_create_gift_card_invalid_code_400(async_client):
     payload = {
         "code": "INVALIDCODE",
@@ -39,7 +40,7 @@ async def test_create_gift_card_invalid_code_400(async_client):
     )
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_gift_card_validation_400(async_client):
     payload = {
         "code": "GIFT-2022-5WEB-7XYZ",
@@ -56,7 +57,7 @@ async def test_create_gift_card_validation_400(async_client):
     )
 
 
-@pytest.mark.anyio
+@pytest.mark.asyncio
 async def test_create_gift_card_all_invalid_400(async_client):
     payload = {
         "code": "GFT-2022-5WEB-7XYZ",
