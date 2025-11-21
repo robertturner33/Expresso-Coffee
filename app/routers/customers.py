@@ -17,7 +17,7 @@ async def create_vendor(payload: dict = Body()):
         raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
 
 
-@router.put("/{customer_id}", response_model=CustomerRead, status_code=status.HTTP_200_OK)
+@router.patch("/{customer_id}", response_model=CustomerRead, status_code=status.HTTP_200_OK)
 async def update_customer(customer_id: int, payload: dict = Body()):
     try:
         customer_data = CustomerUpdate.model_validate(payload)
