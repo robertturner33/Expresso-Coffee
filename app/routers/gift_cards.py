@@ -1,5 +1,4 @@
-from fastapi import APIRouter, status, Body, HTTPException
-from pydantic import ValidationError
+from fastapi import APIRouter, status, Body
 from ..schemas.gift_cards import Gift_Card_Create, Gift_Card_Read, Gift_Card_Update
 from ..services.gift_cards import gift_card_service
 
@@ -18,12 +17,8 @@ async def create_gift_card(payload: dict = Body()):
     Returns:
         Gift_Card_Read: The created gift card.
     """
-    try:
-        gift_card_data = Gift_Card_Create.model_validate(payload)
-        return await gift_card_service.create(gift_card_data)
-    except ValidationError as e:
-        messages = [err["msg"] for err in e.errors()]
-        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+    gift_card_data = Gift_Card_Create.model_validate(payload)
+    return await gift_card_service.create(gift_card_data)
 
 
 @gift_card_router.patch(
@@ -38,10 +33,5 @@ async def update_gift_card(id: int, payload: dict = Body()):
     Returns:
         Gift_Card_Read: The updated gift card.
     """
-    try:
-        gift_card_data = Gift_Card_Update.model_validate(payload)
-        update_dict = {k: v for k, v in gift_card_data.model_dump().items() if v is not None}
-        return await gift_card_service.update(id, update_dict)
-    except ValidationError as e:
-        messages = [err["msg"] for err in e.errors()]
-        raise HTTPException(status_code=400, detail=messages or ["Invalid input"])
+    gift_card_data = Gift_Card_Update.model_validate(payload)
+    return await gift_card_service.update(id, gift_card_data)

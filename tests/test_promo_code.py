@@ -53,8 +53,8 @@ async def test_create_promo_invalid_name(async_client):
     body = resp.json()
     assert resp.status_code == 400
     assert (
-        "Name contains invalid characters" in body["detail"][0]
-        or "Name must start with a letter" in body["detail"][0]
+        "Name contains invalid characters" in body["errors"][0]["msg"]
+        or "Name must start with a letter" in body["errors"][0]["msg"]
     )
 
 
@@ -72,7 +72,7 @@ async def test_create_promo_mpa_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert "Value must be non-zero" in body["detail"][0]
+    assert "Value must be non-zero" in body["errors"][0]["msg"]
 
 
 @pytest.mark.asyncio
@@ -89,7 +89,7 @@ async def test_create_promo_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert "Value error, Amount must be greater than 0." in body["detail"][0]
+    assert "Value error, Amount must be greater than 0." in body["errors"][0]["msg"]
 
 
 @pytest.mark.asyncio
@@ -106,7 +106,7 @@ async def test_create_promo_code_full_validation(async_client):
     resp = await async_client.post("/promos", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert len(body["detail"]) == 5
+    assert len(body["errors"]) == 5
 
 
 @pytest.mark.asyncio

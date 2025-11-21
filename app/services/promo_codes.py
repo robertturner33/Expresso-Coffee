@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from ..repositories.promo_codes import promo_code_repository, promo_code_by_name
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 
@@ -26,19 +27,21 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**data)
         return PromoCodeRead.model_validate(promo_code)
 
-    async def get_by_name(self, name: str) -> PromoCodeRead | None:
+    async def get_by_name(self, name: str) -> PromoCodeRead:
         """Retrieve a promo code by its name.
 
         Args:
             name (str): The name of the promo code to retrieve.
 
         Returns:
-            PromoCodeRead | None: The promo code as a Pydantic model if found,
-            otherwise None.
+            PromoCodeRead: The promo code as a Pydantic model.
+            
+        Raises:
+            HTTPException: 404 if promo code not found.
         """
         promo = await promo_code_by_name.get_by_name(name)
         if promo is None:
-            return None
+            raise HTTPException(status_code=404, detail="Promo code not found")
         return PromoCodeRead.model_validate(promo)
 
 
