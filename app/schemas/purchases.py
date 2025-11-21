@@ -1,9 +1,9 @@
 from __future__ import annotations
-from datetime import datetime
-from typing import Annotated, Any
-from click import INT
-from pydantic import Field, computed_field
-from pydantic.functional_validators import BeforeValidator, AfterValidator
+
+from typing import Annotated
+
+from pydantic import Field, computed_field, PlainSerializer
+from pydantic.functional_validators import BeforeValidator
 from ..validators import (
     normalize_payment_method,
 )
@@ -27,7 +27,6 @@ class PurchaseProductRead(ModelReadSchema):
 
     def price(self) -> float:
         return self.product.sale_price * self.quantity
-    
 
     @property
     def name(self):
@@ -37,14 +36,7 @@ class PurchaseProductRead(ModelReadSchema):
     def id(self) -> int:
         return self.product.id
     
-    def model_dump(self):
-        model_dict =  super().model_dump()
-        return {
-            "id": model_dict['product']['id'],
-            "quantity": model_dict['quantity'],
-            "name": model_dict['product']['name'],
-            "sale_price": model_dict["total_price"]
-        }
+
 
 class PurchaseCreate(ModelCreateSchema):
     customer_id: int | None =  Field(default=None)
@@ -54,10 +46,22 @@ class PurchaseCreate(ModelCreateSchema):
     payment_method: Annotated[str, BeforeValidator(normalize_payment_method)]
 
 class PurchaseRead(ModelReadSchemaWithIDDates):
+
+    @staticmethod
+    def serialize_products(products: list[PurchaseProductRead], _info):
+        return[
+            {
+                'id': p.id,
+                'name': p.name,
+                'quantity': p.quantity,
+                'price': p.price
+            } 
+            for p in products
+        ]
     customer_id: int | None = Field(default=None)
     promo_code: PromoCodeRead  | None = Field(default=None)
     gift_card: Gift_Card_Read | None = Field(default=None)
-    products: list[PurchaseProductRead]  = Field(default_factory=list)
+    products: Annotated[list[PurchaseProductRead], PlainSerializer(serialize_products)]  = Field(default_factory=list)
     payment_method: str = Field()
 
     @computed_field(return_type=float)
@@ -78,16 +82,3 @@ class PurchaseRead(ModelReadSchemaWithIDDates):
         
         return round(_total, 2)
     
-    def model_dump(self):
-        model_dict = super().model_dump()
-        products = [
-            {
-                'id': p.id,
-                'name': p.name,
-                'quantity': p.quantity,
-                'price': p.price
-            } 
-            for p in self.products
-        ]
-        model_dict['products'] = products
-        return model_dict
