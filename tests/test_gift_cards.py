@@ -104,7 +104,7 @@ async def test_update_gift_card_multiple_attributes(async_client):
         "active": False,
     }
 
-    update_resp = await async_client.put(
+    update_resp = await async_client.patch(
         f"/giftcards/{gift_card_id}", json=update_payload
     )
     assert update_resp.status_code == 200
