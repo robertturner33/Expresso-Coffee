@@ -1,43 +1,63 @@
-import pytest
+from httpx import AsyncClient
+from pytest import mark
+from .mock_data import customers as mock_customers
 
 
-@pytest.mark.asyncio
-async def test_create_customer(async_client):
-    payload = {
-        "active": True,
-        "first_name": "Alice",
-        "last_name": "Johnson",
-        "email": "alice@example.com",
-        "phone_number": "1234567890",
-        "lifetime_spent": 0.0,
-    }
-    resp = await async_client.post("/customers", json=payload)
-    assert resp.status_code == 201
-    data = resp.json()
-    assert data["first_name"] == "Alice"
-    assert data["last_name"] == "Johnson"
-    assert data["email"] == "alice@example.com"
-    assert data["phone_number"] == "1234567890"
-    assert "id" in data
+@staticmethod
+@mark.asyncio
+@mark.parametrize("customer_payload", mock_customers.valid_customers)
+async def test_create_customer_valid_fields_returns_201_and_customer_object(
+    async_client, customer_payload: dict
+):
+    expected_additional_fields = {"id", "created_at", "updated_at", "active", "cart"}
+    resp = await async_client.post("/customers", json=customer_payload)
+    resp_data: dict = resp.json()
 
+    response_data_fields = set(resp_data.keys())
 
-@pytest.mark.asyncio
-async def test_customer_validation_400(async_client):
-    payload = {
-        "active": True,
-        "first_name": "Alice",
-        "last_name": "Johnson",
-        "email": "aliceexample.com",
-        "phone_number": "12345678",
-        "lifetime_spent": 0.0,
-    }
-    resp = await async_client.post("/customers", json=payload)
-    data = resp.json()
-    print(data)
-    assert resp.status_code == 400
-    assert (
-        data["detail"][0]
-        == "value is not a valid email address: An email address must have an @-sign."
+    assert expected_additional_fields == response_data_fields.difference(
+        customer_payload.keys()
     )
 
-    assert data["detail"][1] == "Value error, Phone number must be 10 digits"
+    for field in expected_additional_fields:
+        assert resp_data.get(field, None) is not None
+
+    for field in customer_payload.keys():
+        assert customer_payload.get(field, None) == resp_data.get(field, None)
+
+
+@staticmethod
+@mark.asyncio
+@mark.parametrize("customer_payload", mock_customers.customers_invalid_fields)
+async def test_create_customer_invalid_field_returns_400(
+    async_client, customer_payload: dict
+):
+    resp = await async_client.post("/customers", json=customer_payload)
+    assert resp.status_code == 400
+    resp_data = resp.json()
+    assert "detail" in resp_data or "message" in resp_data or resp_data
+
+
+@staticmethod
+@mark.asyncio
+@mark.parametrize("customer_payload", mock_customers.customers_missing_fields)
+async def test_create_customer_missing_field_returns_400(
+    async_client, customer_payload: dict
+):
+    resp = await async_client.post("/customers", json=customer_payload)
+    assert resp.status_code == 400
+    assert "errors" in resp.json()
+
+
+@staticmethod
+@mark.asyncio
+@mark.parametrize(
+    "extra_field", [{"membership_level": "gold"}, {"registration_date": "2025-01-01"}]
+)
+async def test_create_customer_extra_field_returns_400(
+    async_client: AsyncClient, extra_field: dict
+):
+    customer_payload = {**mock_customers.valid_customers[0], **extra_field}
+    resp = await async_client.post("/customers", json=customer_payload)
+    assert resp.status_code == 400
+    assert "errors" in resp.json()

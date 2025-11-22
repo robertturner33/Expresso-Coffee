@@ -43,8 +43,8 @@ class ProductReadSchema(ProductReadBaseSchema, ModelReadSchemaWithDates):
 
 
 class ProductItemCreateSchema(ModelCreateSchema):
-    product_id: int = Field()
-    quantity: int = Field()
+    product_id: Annotated[int, BeforeValidator(positive_num_validator)]
+    quantity: Annotated[int, BeforeValidator(positive_num_validator)]
 
 
 class ProductItemReadSchema(ProductReadBaseSchema):
