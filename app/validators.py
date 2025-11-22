@@ -2,7 +2,6 @@ from datetime import datetime, date
 import re
 from typing import Any
 from enum import Enum
-
 from pydantic import ValidationInfo
 
 
@@ -264,7 +263,7 @@ def positive_num_validator(value: Any) -> float | int | None:
 
 
 def float_validator(
-    value: Any, precision: int = 2, allow_negative: bool = True, none_zero=True
+    value: Any, precision: int = 2, allow_negative: bool = True
 ) -> float | None:
     """
     Validates that a value is a float with specified precision.
@@ -485,3 +484,9 @@ def gf_mmddyyyy_dates_validator(value: Any):
         raise ValueError("Purchase date cannot be in the future.")
 
     return parsed_date
+def list_len_validator(lst:list | None, limit: int) -> list | None:
+    if not isinstance(lst, list):
+        return 
+    if len(lst) > limit:
+        raise ValueError('You cannot have more than 3 items.')
+    return lst
