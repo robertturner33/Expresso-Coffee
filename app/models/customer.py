@@ -1,18 +1,44 @@
-from sqlalchemy import Integer, String, Boolean, Numeric
-from app.models import BaseORMModel
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Integer, String, Boolean, Numeric, ForeignKey, Float
+from .base import BaseORMModel, SecondaryORMTable
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
+
+if TYPE_CHECKING:
+    from .product import Product
 
 class Customer(BaseORMModel):
     __tablename__ = "customers"
 
-    active: Mapped[Boolean] = mapped_column(Boolean, default=True, nullable=False)
-    first_name: Mapped[String] = mapped_column(String(50), nullable=False)
-    last_name: Mapped[String] = mapped_column(String(50), nullable=False)
-    email: Mapped[String] = mapped_column(
-        String, index=True, nullable=False, unique=True
+    active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True,)
+    first_name: Mapped[str] = mapped_column(String(50), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(50), nullable=False)
+    email: Mapped[str] = mapped_column(String(), nullable=False, unique=True )
+    phone_number: Mapped[str] = mapped_column(String(10), nullable=False)
+    lifetime_spent: Mapped[float] = mapped_column(Float(), nullable=False, default=0.00)
+    
+    cart_id: Mapped[int] = mapped_column(ForeignKey('carts.id', name='cart_id_constraint'))
+    cart: Mapped['Cart'] = relationship(foreign_keys=[cart_id], uselist=False)
+
+class Cart(SecondaryORMTable):
+    __tablename__ = 'carts'
+    id: Mapped[int] = mapped_column(
+        ForeignKey('customers.id', ondelete='CASCADE'), 
+        nullable=False, 
+        primary_key=True,
     )
-    phone_number: Mapped[String] = mapped_column(String(10), nullable=False)
-    lifetime_spent: Mapped[Numeric] = mapped_column(
-        Numeric(10, 2), default=0.00, nullable=False
+    product_list: Mapped[list["CartProduct"]] = relationship(
+        "CartProduct",
+        cascade="all, delete-orphan",
+        lazy="immediate",
     )
+    products: Mapped[list["Product"]] = relationship(secondary="cart_products", lazy="immediate", viewonly=True)
+
+class CartProduct(SecondaryORMTable):
+    __tablename__ = "cart_products"
+
+    cart_id: Mapped[int] = mapped_column(ForeignKey("carts.id"), primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    quantity: Mapped[int] = mapped_column(Integer(), nullable=False)
+
+__all__ = ['Customer', 'Cart', "CartProduct"]

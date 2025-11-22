@@ -1,7 +1,7 @@
 """Module containing all product data objects"""
 from typing import Annotated
 from pydantic import BeforeValidator, AfterValidator, computed_field
-from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates
+from .base import Field, ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchemaWithDates, ModelReadSchemaWithID
 from ..enums import ProductTypeEnum
 from ..validators import positive_num_validator, float_validator, name_validator
 
@@ -20,8 +20,18 @@ class ProductCreateSchema(ModelCreateSchema):
         float, BeforeValidator(lambda x: float_validator(x, allow_negative=False))
     ] = Field()
 
+
+class ProductReadBaseSchema(ModelReadSchemaWithID):
+    name: str = Field()
+    purchasing_cost: float = Field()
+    markup_percentage: float = Field()
+
+    @computed_field(return_type=float)
+    @property
+    def sale_price(self):
+        return self.purchasing_cost + (self.purchasing_cost * self.markup_percentage)
     
-class ProductReadSchema(ModelReadSchemaWithIDDates):
+class ProductReadSchema(ProductReadBaseSchema, ModelReadSchemaWithDates):
     name: str = Field()
     type: ProductTypeEnum = Field()
     active: bool = Field()
@@ -31,7 +41,14 @@ class ProductReadSchema(ModelReadSchemaWithIDDates):
     allergen_list: list[str] = Field(default_factory=list)
     markup_percentage: float = Field()
 
-    @property
-    @computed_field
-    def sale_price(self):
-        return self.purchasing_cost + (self.purchasing_cost * self.markup_percentage)
+
+class ProductItemCreateSchema(ModelCreateSchema):
+    product_id: int = Field()
+    quantity: int = Field()
+
+
+class ProductItemReadSchema(ProductReadBaseSchema):
+    quantity: int = Field()
+
+
+
