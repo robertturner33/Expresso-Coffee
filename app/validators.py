@@ -2,7 +2,6 @@ from datetime import datetime, date
 import re
 from typing import Any
 from enum import Enum
-
 from pydantic import ValidationInfo
 
 
@@ -14,7 +13,6 @@ def non_empty_str_validator(val: Any) -> str | None:
     if not len(val):
         raise ValueError("Value must be string.")
     return val
-
 
 def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | None:
     """
@@ -45,7 +43,6 @@ def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | N
         raise ValueError("Name contains invalid characters. Only letters and numbers")
 
     return name
-
 
 def promo_card_amount_validator(value: float, info: ValidationInfo):
     """Validate amount according to promo type rules.
@@ -485,3 +482,9 @@ def gf_mmddyyyy_dates_validator(value: Any):
         raise ValueError("Purchase date cannot be in the future.")
 
     return parsed_date
+def list_len_validator(lst:list | None, limit: int) -> list | None:
+    if not isinstance(lst, list):
+        return 
+    if len(lst) > limit:
+        raise ValueError('You cannot have more than 3 items.')
+    return lst
