@@ -263,7 +263,7 @@ def positive_num_validator(value: Any) -> float | int | None:
 
 
 def float_validator(
-    value: Any, precision: int = 2, allow_negative: bool = True
+    value: Any, precision: int = 2, allow_negative: bool = True, none_zero: bool = False
 ) -> float | None:
     """
     Validates that a value is a float with specified precision.
@@ -484,9 +484,11 @@ def gf_mmddyyyy_dates_validator(value: Any):
         raise ValueError("Purchase date cannot be in the future.")
 
     return parsed_date
-def list_len_validator(lst:list | None, limit: int) -> list | None:
+
+
+def list_len_validator(lst: list | None, limit: int) -> list | None:
     if not isinstance(lst, list):
-        return 
+        return
     if len(lst) > limit:
-        raise ValueError('You cannot have more than 3 items.')
+        raise ValueError("You cannot have more than 3 items.")
     return lst
