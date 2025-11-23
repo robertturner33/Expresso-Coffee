@@ -34,7 +34,16 @@ build-backend = "poetry.core.masonry.api"
 [tool.pytest.ini_options]
 minversion = "7.0"
 addopts = "-ra -q --tb=short"
-testpaths = ["tests"] 
+testpaths = ["tests"]
+python_classes = [
+    "Test*",
+    "*Tests",
+    "*Suite"
+]
+python_files = [
+    "test_*.py",
+    "*_tests.py",
+]
 asyncio_mode = "auto"
 markers = [
     "asyncio: mark async tests",

@@ -34,23 +34,23 @@ class CustomersRepository:
     async def add_to_cart(
         cls, customer_or_cart: int | Customer | Cart, product_id: int, quantity: int = 1
     ) -> Cart | None:
-        
-        cart: Cart
-        if isinstance(customer_or_cart, Cart):
-                cart = customer_or_cart
-
-        elif isinstance(customer_or_cart, Customer):
-            cart = customer_or_cart.cart
 
         async with DatabaseConnector.get_async_session() as session:
-            if not cart and not(
-                cart := (
+            cart: Cart | None = None
+            if isinstance(customer_or_cart, Cart):
+                    cart = customer_or_cart
+
+            elif isinstance(customer_or_cart, Customer):
+                cart = customer_or_cart.cart
+            else:
+                customer = (
                     await session.execute(
-                        select(Cart).where(Cart.id == customer_or_cart)
+                        select(Customer).where(Customer.id == customer_or_cart)
                     )
                 ).scalar_one_or_none()
-            ): return None
-
+                if not customer:
+                    return
+                cart = customer.cart
             if existing_item := next(
                 (item for item in cart.product_list if item.product_id == product_id),
                 None,

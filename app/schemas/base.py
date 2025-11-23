@@ -10,7 +10,7 @@ class ModelCreateSchema(BaseModel):
 
 
 class ModelReadSchema(BaseModel):
-    model_config = {"from_attributes": True, "extra": "ignore"}
+    model_config = {"from_attributes": True}
 
 class ModelReadSchemaWithDates(ModelReadSchema):
     created_at: Annotated[datetime, PlainSerializer(format_date_as_string)] = Field()
