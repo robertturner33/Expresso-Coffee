@@ -1,4 +1,3 @@
-import pprint
 import random
 from httpx import AsyncClient
 import pytest
