@@ -22,9 +22,11 @@ class CustomersRepository:
             customer = Customer(**create_data)
             session.add(customer)
             await session.flush()
-            session.add(Cart(id=customer.id))
+            cart = Cart(id=customer.id)
+            session.add(cart)
             await session.commit()
             await session.refresh(customer)
+            await session.refresh(cart)
             return customer
 
 

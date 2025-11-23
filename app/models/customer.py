@@ -10,22 +10,32 @@ if TYPE_CHECKING:
 class Customer(BaseORMModel):
     __tablename__ = "customers"
 
-    active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True,)
+    active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True)
     first_name: Mapped[str] = mapped_column(String(50), nullable=False)
     last_name: Mapped[str] = mapped_column(String(50), nullable=False)
     email: Mapped[str] = mapped_column(String(), nullable=False, unique=True )
     phone_number: Mapped[str] = mapped_column(String(10), nullable=False)
     lifetime_spent: Mapped[float] = mapped_column(Float(), nullable=False, default=0.00)
-    
-    cart_id: Mapped[int] = mapped_column(ForeignKey('carts.id', name='cart_id_constraint'))
-    cart: Mapped['Cart'] = relationship(foreign_keys=[cart_id], uselist=False)
+    cart: Mapped["Cart"] = relationship(
+        "Cart", 
+        back_populates="customer", 
+        uselist=False, 
+        cascade="all, delete-orphan",
+        lazy="immediate"
+    )
+
 
 class Cart(SecondaryORMTable):
     __tablename__ = 'carts'
     id: Mapped[int] = mapped_column(
-        ForeignKey('customers.id', ondelete='CASCADE'), 
-        nullable=False, 
+        Integer(),
+        ForeignKey("customers.id", ondelete="CASCADE"),
+        nullable=False,
         primary_key=True,
+        autoincrement=False,
+    )
+    customer: Mapped["Customer"] = relationship(
+        "Customer", back_populates="cart", uselist=False
     )
     product_list: Mapped[list["CartProduct"]] = relationship(
         "CartProduct",

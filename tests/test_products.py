@@ -10,13 +10,15 @@ async def test_create_product_valid_fields_returns_201_and_product_object(async_
         "id",
         "created_at",
         "updated_at",
-        "active"
+        "active",
+        "sale_price"
     }
     resp = await async_client.post("/products", json=product_payload)
     resp_data:dict = resp.json()
 
     reponse_data_fields = set(resp_data.keys())
     
+    assert resp.status_code == 201
     assert expected_additional_fields == reponse_data_fields.difference(product_payload.keys())
 
     for field in expected_additional_fields:

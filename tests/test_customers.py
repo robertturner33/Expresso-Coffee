@@ -9,7 +9,13 @@ from .mock_data import customers as mock_customers
 async def test_create_customer_valid_fields_returns_201_and_customer_object(
     async_client, customer_payload: dict
 ):
-    expected_additional_fields = {"id", "created_at", "updated_at", "active", "cart"}
+    expected_additional_fields = {
+        "id", 
+        "created_at", 
+        "updated_at", 
+        "active", 
+        "cart"
+    }
     resp = await async_client.post("/customers", json=customer_payload)
     resp_data: dict = resp.json()
 

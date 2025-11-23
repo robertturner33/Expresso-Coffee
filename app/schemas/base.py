@@ -1,6 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
-
+from typing import Annotated
+from pydantic import BaseModel, Field, PlainSerializer
+from ..utils.date_time import format_date_as_string
 
 class ModelCreateSchema(BaseModel):
     """Base class for Create schemas"""
@@ -12,9 +13,10 @@ class ModelReadSchema(BaseModel):
     model_config = {"from_attributes": True, "extra": "ignore"}
 
 class ModelReadSchemaWithDates(ModelReadSchema):
-    created_at: datetime = Field()
-    updated_at: datetime = Field()
+    created_at: Annotated[datetime, PlainSerializer(format_date_as_string)] = Field()
+    updated_at: Annotated[datetime, PlainSerializer(format_date_as_string)] = Field()
 
+    
 class ModelReadSchemaWithID(ModelReadSchema):
     id: int = Field()
     
