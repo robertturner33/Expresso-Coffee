@@ -14,7 +14,7 @@ class ProductReadBaseSchema(ModelReadSchemaWithID):
     @computed_field(return_type=float)
     @property
     def sale_price(self):
-        return self.purchasing_cost + (self.purchasing_cost * (self.markup_percentage / 100))
+        return round((self.purchasing_cost + (self.purchasing_cost * (self.markup_percentage / 100))), 2)
     
 class ProductCreateSchema(ModelCreateSchema):    
     name: Annotated[str, AfterValidator(lambda x: name_validator(x, max_len=100))] = Field()
