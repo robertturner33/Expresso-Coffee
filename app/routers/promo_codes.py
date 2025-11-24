@@ -9,11 +9,14 @@ promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
     "", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
 )
 async def create(promo: PromoCreate):
-    """Create a new promo code using validation.
+    """Create a new promo code.
+
     Args:
         promo (PromoCreate): The promo code data.
+
     Returns:
-        PromoCodeRead: The created promo code."""
+        PromoCodeRead: The created promo code.
+    """
     return await promo_code_service.create_promo(promo)
 
 

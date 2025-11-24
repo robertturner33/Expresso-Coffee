@@ -10,10 +10,11 @@ gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
     "", response_model=GiftCardRead, status_code=status.HTTP_201_CREATED
 )
 async def create(gift_card: GiftCardCreate):
-    """Create a new gift card using validation.
+    """Create a new gift card.
 
     Args:
         gift_card (GiftCardCreate): The gift card data.
+
     Returns:
         GiftCardRead: The created gift card.
     """
@@ -24,11 +25,13 @@ async def create(gift_card: GiftCardCreate):
     "/{id}", response_model=GiftCardRead, status_code=status.HTTP_200_OK
 )
 async def update(id: int, gift_card: GiftCardUpdate):
-    """Partially update an existing gift card using validation.
+    """Partially update an existing gift card.
 
     Args:
         id (int): The ID of the gift card to update.
-        gift_card (GiftCardUpdate): The gift card data to update (only include fields you want to change).
+        gift_card (GiftCardUpdate): The gift card data to update.
+            Only include fields you want to change.
+
     Returns:
         GiftCardRead: The updated gift card.
     """

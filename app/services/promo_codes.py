@@ -8,12 +8,11 @@ class PromoCodeService:
         """Create a new promo code and return its read-schema representation.
 
         Args:
-            create_data (PromoCreate): validated input payload for promo
-                creation.
+            create_data (PromoCreate): Validated input payload for promo code creation.
 
         Returns:
-            PromoCodeRead: the created promo as a Pydantic model (includes
-            fields such as `id`, `created_at`, and `updated_at`).
+            PromoCodeRead: The created promo code as a Pydantic model (includes
+                fields such as `id`, `created_at`, and `updated_at`).
 
         Raises:
             Propagates any exceptions from the repository layer (e.g.
