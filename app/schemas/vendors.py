@@ -5,18 +5,18 @@ from ..validators import (
     name_validator,
     phone_number_validator,
     zip_code_validator,
-    non_empty_str_validator,
+    length_validator,
 )
 from .base import Field, ModelCreateSchema, ModelReadSchema, ModelReadSchemaWithIDDates
 
 
 class VendorAddressCreate(ModelCreateSchema):
-    street: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
-    unit: Annotated[str | None, BeforeValidator(non_empty_str_validator)] = Field(
+    street: Annotated[str, BeforeValidator(lambda x: length_validator(x, min_len=1))] = Field()
+    unit: Annotated[str | None, BeforeValidator(lambda x: length_validator(x, min_len=1))] = Field(
         default=None
     )
-    city: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
-    state: Annotated[str, BeforeValidator(non_empty_str_validator)] = Field()
+    city: Annotated[str, BeforeValidator(lambda x: length_validator(x, min_len=1))] = Field()
+    state: Annotated[str, BeforeValidator(lambda x: length_validator(x, min_len=1))] = Field()
     zip: Annotated[str, BeforeValidator(zip_code_validator)] = Field()
 
 
@@ -29,10 +29,12 @@ class VendorAddressRead(ModelReadSchema):
 
 
 class VendorContactCreate(ModelCreateSchema):
-    name: Annotated[str, AfterValidator(name_validator)] = Field()
-    phone_number: Annotated[str | None, AfterValidator(phone_number_validator)] = Field(default=None)
+    name: Annotated[str, AfterValidator(lambda x: name_validator(x, max_len=50))] = Field()
+    phone_number: Annotated[str | None, AfterValidator(phone_number_validator)] = Field(
+        default=None
+    )
     email: Annotated[str | None, AfterValidator(email_validator)] = Field(default=None)
-    title: Annotated[str, AfterValidator(non_empty_str_validator)] = Field()
+    title: Annotated[str, AfterValidator(lambda x: length_validator(x, min_len=1))] = Field()
 
     @model_validator(mode="after")
     def validate(self) -> Self:
@@ -49,26 +51,16 @@ class VendorContactRead(ModelReadSchema):
 
 
 class VendorCreate(ModelCreateSchema):
-    @staticmethod
-    def _to_list(l):
-        if not isinstance(l, list):
-            l = [l]
-        if not len(l):
-            raise ValueError("Must contain at least one value.")
-        return l
-
     company_name: str = Field()
-    addresses: Annotated[list[VendorAddressCreate], BeforeValidator(_to_list)] = Field()
-    contacts: Annotated[list[VendorContactCreate], BeforeValidator(_to_list)] = Field()
+    addresses: Annotated[
+        list[VendorAddressCreate], 
+        BeforeValidator(lambda x: length_validator(x, min_len=1, max_len=3))
+    ] = Field()
+    contacts: Annotated[
+        list[VendorContactCreate],
+        BeforeValidator(lambda x: length_validator(x, min_len=1, max_len=3))
+    ] = Field()
 
-    @model_validator(mode="after")
-    def validate_contact_count(self) -> Self:
-        limit = 3
-        if len(self.contacts) > limit:
-            raise ValueError(
-                f"Vendor '{self.company_name}' cannot have more than {limit} contacts."
-            )
-        return self
 
 
 class VendorRead(ModelReadSchemaWithIDDates):
@@ -86,20 +78,12 @@ class VendorUpdate(ModelReadSchema):
     company_name: Annotated[str | None, BeforeValidator(name_validator)] = Field(
         default=None
     )
-    addresses: list[VendorAddressCreate] | None = Field(default=None)
-    contacts: list[VendorContactCreate] | None = Field(default=None)
+    addresses: Annotated[
+        list[VendorAddressCreate] | None, 
+        BeforeValidator(lambda x: length_validator(x, min_len=1, max_len=3))
+    ] = Field(default=None)
+    contacts: Annotated[
+        list[VendorContactCreate] | None, 
+        BeforeValidator(lambda x: length_validator(x, min_len=1, max_len=3))
+    ] = Field(default=None)
 
-    @model_validator(mode="after")
-    def validate_contacts(self) -> Self:
-        """
-        Validates and makes sure that no more than 3 contacts are added.
-        """
-        if self.contacts is None:
-            return self
-        limit = 3
-        if len(self.contacts) > limit:
-            company_name = self.company_name or "This Vendor"
-            raise ValueError(
-                f"Vendor '{company_name}' cannot have more than {limit} contacts."
-            )
-        return self

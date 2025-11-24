@@ -81,7 +81,7 @@ async def test_create_vendor_too_many_contacts(async_client):
     assert "errors" in body
     msgs = [e.get("msg") for e in body["errors"]]
     assert any(
-        "Vendor 'Bakery Inc' cannot have more than 3 contacts." in m for m in msgs
+        "Value must not exceed item count of 3" in m for m in msgs
     )
 
 
@@ -108,7 +108,6 @@ async def test_vendor_validation(async_client):
     }
     resp = await async_client.post("/vendors", json=payload)
     data = resp.json()
-    print(data)
     assert resp.status_code == 400
     assert "errors" in data
     msgs = [e.get("msg") for e in data["errors"]]

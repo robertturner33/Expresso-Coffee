@@ -1,198 +1,227 @@
 from datetime import datetime, date
 import re
-from typing import Any
+from re import fullmatch, compile, match
+from typing import Any, TypeVar
 
+T = TypeVar('T')
 
-def non_empty_str_validator(val: Any) -> str | None:
-    if val == None:
-        return
-    if not isinstance(val, str):
-        raise TypeError("Value must be string.")
-    if not len(val):
-        raise ValueError("Value must be string.")
-    return val
+PHONE_REGEX = compile(
+    r"^("                      
+    r"\d{10}"                  
+    r"|\(\d{3}\)\s\d{3}-\d{4}"
+    r"|\d{3}-\d{3}-\d{4}"      
+    r"|\d{3}\.\d{3}\.\d{4}"    
+    r")$"
+)
+NAME_REGEX = compile(r"^[A-Za-z](?:[A-Za-z\s'-]*[A-Za-z])?$")
+EMAIL_REGEX = compile(r"(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$)")
+ZIP_CODE_REGEX = compile(r"^\d{5}(-\d{4})?$")
+DATE_FORMATS = {
+    "%Y-%m-%d",           
+    "%m/%d/%Y",           
+    "%d/%m/%Y",           
+    "%m-%d-%Y",           
+    "%d-%m-%Y",           
+    "%B %d, %Y",          
+    "%b %d, %Y",          
+    "%d %B %Y",           
+    "%Y/%m/%d",           
+    "%Y.%m.%d",           
+    "%Y%m%d",             
+    "%Y-%m-%d %H:%M:%S",  
+    "%d/%m/%Y %H:%M",     
+    "%Y-%m-%dT%H:%M:%S%z",
+}
 
+def length_validator(value: T , min_len: int | None = None, max_len: int | None = None) -> T:
+    """Validates that the length of a value is within the specified bounds.
 
-def name_validator(name: Any, max_length: int | None = 100) -> str | None:
+    The function supports strings, lists, tuples, and integers. For integers, the length
+    is calculated as the number of digits in the absolute value (negative sign is ignored).
+
+    Args:
+        value (Any): The value to validate.
+        min_len (int | None, optional): Minimum allowed length. Must be at least 1 if provided.
+        max_len (int | None, optional): Maximum allowed length. Must be at least 1 if provided.
+
+    Raises:
+        ValueError: If both `min_len` and `max_len` are None.
+        ValueError: If `value` type does not have __len__ attribute. See notes for int type.
+        ValueError: If the value's length is less than `min_len`.
+        ValueError: If the value's length exceeds `max_len`.
+
+    Returns:
+        Any: The original value.
+
+    Notes:
+        - For integers, the string representation of the absolute calue is used to get length.
     """
-    Validates a person's name.
+    if value is not None:
+        if not (min_len or max_len):
+            raise ValueError("Must provide at least one argument for 'min_len' or 'max_len'.")
+    
+        if isinstance(value, int):
+            value = str(abs(value))  #type: ignore
+        try:
+            _length = len(value) #type: ignore
+        except TypeError:
+            raise ValueError(f"Value of type {type(value)} is not supported.")
 
-    Rules:
-    - Max 100 characters
-    - Letters, spaces, apostrophes, and dash allowed
-    - Must start with a letter
+        def custom_message(limit, limit_type):
+            if limit_type == 'min':
+                if isinstance(value, str):
+                    msg =  "Value does not meet minimum required length of"
+                else:
+                    msg = "Value must contain at least one item."
+            else:
+                if isinstance(value, str):
+                    msg =  "Value must not exceed maximum allowed length of"
+                else:
+                    msg = "Value must not exceed item count of"
+            return f"{msg} {limit}"
+
+
+
+        if min_len is not None and _length < min_len:
+            raise ValueError(custom_message(min_len, 'min'))
+
+        if max_len is not None and _length > max_len:
+            raise ValueError(custom_message(max_len, 'max'))
+
+    return value
+
+def name_validator(value: T, max_len: int | None = None) -> T:
     """
-    if name is None:
-        return None
+    Validates a value according to these rules:
+        - Letters, spaces, apostrophes, and dash allowed.
+        - Must start with a letter.
+        - Min and max lengths, if provided.
 
-    if not isinstance(name, str):
-        raise TypeError("Name must be a string")
+    Args:
+        value (Any) The value to validate.
+        min_len (int | None, optional): Minimum allowed length. Must be at least 1 if provided.
+        max_len (int | None, optional): Maximum allowed length. Must be at least 1 if provided.
 
-    if max_length is not None and len(name) > max_length:
-        raise ValueError(f"Name must be at most {max_length} characters")
-    name = name.strip()
+    Returns:
+        Any: The original value.
 
-    if len(name) == 0 or len(name) > 100:
-        raise ValueError("Name must be between 1 and 100 characters")
+    Raises:
+        ValueError: If the value's length is less than `min_len`.
+        ValueError: If the value's length exceeds `max_len`.
+        ValueError: If the value does not a valid name.
 
-    if not name[0].isalpha():
-        raise ValueError("Name must start with a letter")
+    """
+    if isinstance(value, str):
+        value =  length_validator(value, min_len=1, max_len=max_len)
+        if not match(NAME_REGEX, value):
+            raise ValueError(
+                "Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed"
+            )
+    return value
 
-    if not re.fullmatch(r"[A-Za-z' \-]+", name):
-        raise ValueError(
-            "Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed"
-        )
 
-    return name
-
-
-def email_validator(email: Any) -> str | None:
+def email_validator(value: T) -> T:
     """
     Validates that a string is a properly formatted email address.
 
     Args:
-        email: The email string to validate.
+        value: The value to validate.
 
     Returns:
-        The same email string if valid.
+        The original value
 
     Raises:
-        ValueError: If the email is not valid.
+        ValueError: If the value is not a valid email.
     """
-    if email == None:
-        return
-    if not isinstance(email, str):
-        raise TypeError("Email must be a string.")
-
-    if not len(email):
-        raise ValueError("Email cannot be empty.")
-    email = email.strip()
-
-    pattern = re.compile(r"(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$)")
-
-    if not pattern.match(email):
-        raise ValueError(f"Invalid email address: {email}")
-
-    return email.lower()
+    if isinstance(value, str):
+        if not fullmatch(EMAIL_REGEX, value):
+            raise ValueError(f"Invalid email address: {value}")
+    return value
 
 
-def phone_number_validator(phone: Any) -> str | None:
+def phone_number_validator(value: T) -> T:
     """
     Validates U.S. phone numbers in these formats:
       - 1234567890
       - (123) 456-7890
       - 123-456-7890
       - 123.456.7890
-    Returns the phone number as-is if valid, otherwise raises ValueError.
+    Returns:
+        The original value.
+    Raises:
+        ValueError: If value is not a valid phone number.
     """
-    if phone == None:
-        return
-    if not isinstance(phone, str):
-        raise TypeError("Phone must be a valid string or number")
-    elif isinstance(phone, int):
-        phone = str(phone)
-    pattern = re.compile(
-        r"^(\d{10}|"
-        r"\(\d{3}\) \d{3}-\d{4}|"
-        r"\d{3}-\d{3}-\d{4}|"
-        r"\d{3}\.\d{3}\.\d{4})$"
-    )
-
-    if not pattern.match(phone):
-        raise ValueError(f"Invalid phone number format: {phone}")
-    return phone
+    if isinstance(value, str):
+        if not fullmatch(PHONE_REGEX, value):
+            raise ValueError(f"Invalid phone number format: {value}")
+    return value
 
 
-def date_validator(date_str: Any | None, allow_past: bool = False) -> datetime | None:
+def date_time_validator(value: T, allowed_format: str  = "%m/%d/%Y", allow_past: bool = False) -> T:
     """
-    Validates and converts a string or datetime object into a datetime.datetime instance.
+    Validates  a value as a date compatible str.
 
     Args:
-        date: A string representing a date (e.g. "2025-11-06" or "2025-11-06T14:30:00"),
-              or an existing datetime.datetime object.
+        value (any): The value to validate.
+        allowed_format: The expected datetime formats. Default is %m/%d/%Y
+        allow_past: If past dates should be considered valid.
 
     Returns:
-        A datetime.datetime object.
+        The original value
 
     Raises:
-        ValueError: If the input string cannot be parsed into a valid datetime.
-        TypeError: If the input type is not str or datetime.
+        ValueError: 
+            If value does not match expected date format.
+            If past date is not allowed and date is in the past.
     """
-    if date_str is None:
-        return
-    if isinstance(date_str, datetime):
-        _date = date_str
-
-    if isinstance(date_str, date):
-        _date = datetime(date_str.year, date_str.month, date_str.day)
-
-    if isinstance(date_str, str):
+    if isinstance(value, str):
+        if allowed_format != "%m/%d/%Y":
+            if allowed_format not in DATE_FORMATS:
+                raise ValueError(f"Invalida date format: {allowed_format}")
         try:
-            return datetime.fromisoformat(date_str)
+                dt = datetime.strptime(value, allowed_format)
         except ValueError:
-            _date = None
-            for fmt in (
-                "%m/%d/%Y",
-                "%m/%d/%Y %H:%M:%S",
-                "%m-%d-%Y",
-                "%m-%d-%Y %H:%M:%S",
-            ):
-                try:
-                    _date = datetime.strptime(date_str, fmt)
-                    break
-                except ValueError:
-                    continue
-            if _date is None:
-                raise ValueError(
-                    f"Date string '{date_str}' is not in a recognized format."
-                )
-    if not allow_past and _date < datetime.now():
-        raise ValueError("Date cannot be in the past.")
-    return _date
+            raise ValueError(f"Value '{value}' does not match format '{allowed_format}'")
 
+        if not allow_past and dt < datetime.now():
+            raise ValueError(f"Past dates are not allowed: {value}")
 
-def zip_code_validator(zip_code: Any) -> str | None:
+    return value
+
+def zip_code_validator(zip_code: T) -> T:
     """
     Validates US ZIP codes in formats:
       - 12345
       - 12345-6789
     Returns the ZIP code if valid, otherwise raises a ValueError.
     """
-    if zip_code == None:
-        return
-    if not isinstance(zip_code, str):
-        raise TypeError("Zip must be a valid string or number")
-    elif isinstance(zip_code, int):
-        zip_code = str(int)
-
-    pattern = r"^\d{5}(-\d{4})?$"
-    if not re.match(pattern, zip_code):
-        raise ValueError(f"Invalid ZIP code format: {zip_code}")
+    if isinstance(zip_code, str):
+        if not fullmatch(ZIP_CODE_REGEX, zip_code):
+            raise ValueError(f"Invalid ZIP code format: {zip_code}")
     return zip_code
 
 
-def positive_num_validator(value: Any) -> float | int | None:
+def number_validator(value: T, precision: int = 2, allow_negative: bool = True) -> T:
     """
-    Validates that a value is a positive number.
+    Validates that a numeric value.
 
     Args:
         value: The value to validate.
+        precision: The float point precision.
+        allow_negative: If negative numbers should be considered valid.
     Returns:
-        The same value as a float or int if valid.
+        The original value.
     Raises:
-        ValueError: If the value is not positive.
+        ValueError: If constraints are not met.
     """
-    if value is None:
-        return
-    if isinstance(value, (int, float)):
-        if value < 0:
-            raise ValueError("Value must be positive.")
+    if isinstance(value, (float | int)):
+        if not allow_negative and value < 0:
+            raise ValueError("Value cannot be nagetive.")
+        if isinstance(value, float) and len(str(value).split('.')[-1]) > precision:
+            raise ValueError(f"Value must have at most {precision} decimal places.")
     return value
 
-
-def float_validator(
-    value: Any, precision: int = 2, allow_negative: bool = True
-) -> float | None:
+def float_validator(value: Any, precision: int = 2, allow_negative: bool = True ) -> float | None:
     """
     Validates that a value is a float with specified precision.
 
@@ -297,24 +326,6 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
         )
 
     return desc
-
-def normalize_payment_method(v: Any) -> str:
-    if isinstance(v, str):
-        return v.strip().lower()
-    raise TypeError("payment_method must be a string")
-
-
-def validate_payment_method(v: str) -> str:
-    allowed = {"cash", "credit", "gift_card", "debit"}
-    if v not in allowed:
-        raise ValueError(f"payment_method must be one of {sorted(allowed)}")
-    return v
-
-
-def validate_products_not_empty(v: list[Any]) -> list[Any]:
-    if not v:
-        raise ValueError("products must contain at least one item")
-    return v
 
 
 def list_len_validator(lst:list | None, limit: int) -> list | None:
