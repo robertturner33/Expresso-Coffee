@@ -1,18 +1,9 @@
 from __future__ import annotations
-from datetime import datetime
-from zoneinfo import ZoneInfo
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import IntegrityError
 from app.db import database_connector
 from app.models.ingredient import Ingredient
-from app.models.drink import Drink
-from app.models.drink_ingredient import DrinkIngredientsAssociation
 from app.schemas.ingredients import IngredientCreate
-from app.exceptions import BadRequest
-
-
-CENTRAL = ZoneInfo("America/Chicago")
+from app.exceptions import BadRequest  
 
 
 class IngredientRepository:
