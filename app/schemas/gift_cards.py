@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, InvalidOperation
 import re
 
 
-class Gift_Card_Create(BaseModel):
+class GiftCardCreate(BaseModel):
     code: str
     purchase_date: date
     initial_balance: Decimal
@@ -132,9 +132,8 @@ class Gift_Card_Create(BaseModel):
         return self
 
 
-class Gift_Card_Read(Gift_Card_Create):
+class GiftCardRead(GiftCardCreate):
     model_config = {"from_attributes": True}
     id: int
     created_at: datetime
     updated_at: datetime
-    
