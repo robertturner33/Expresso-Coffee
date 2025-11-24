@@ -21,13 +21,10 @@ class DrinksRepository:
     async def create_drink(self, payload: DrinkCreate) -> Drink:
         """
         Create a new Drink record.
-        - Verifies all ingredient IDs exist.
         - Lets the database set timestamps automatically via server_default.
         - Commits and returns the new Drink with ingredients populated.
         """
         async with database_connector.get_async_session() as session:
-            await self._verify_ingredient_ids(session, payload)
-
             drink = Drink(
                 name=payload.name,
                 active=payload.active,
@@ -65,37 +62,6 @@ class DrinksRepository:
             
             return drink
 
-    async def _verify_ingredient_ids(
-        self, session: AsyncSession, payload: DrinkCreate
-    ) -> None:
-        """Ensure all ingredient IDs exist, otherwise raise BadRequest."""
-        if not payload.ingredients:
-            return
-
-        ids = [ing.id for ing in payload.ingredients]
-        result = await session.execute(
-            select(Ingredient.id).where(Ingredient.id.in_(ids))
-        )
-        existing = {row[0] for row in result.all()}
-        missing = set(ids) - existing
-        if missing:
-            raise BadRequest(f"Invalid ingredient IDs: {sorted(missing)}")
-
-    async def _verify_ingredient_ids_list(
-        self, session: AsyncSession, ingredient_ids: list[int]
-    ) -> None:
-        """Ensure all ingredient IDs exist, otherwise raise BadRequest."""
-        if not ingredient_ids:
-            return
-
-        result = await session.execute(
-            select(Ingredient.id).where(Ingredient.id.in_(ingredient_ids))
-        )
-        existing = {row[0] for row in result.all()}
-        missing = set(ingredient_ids) - existing
-        if missing:
-            raise BadRequest(f"Invalid ingredient IDs: {sorted(missing)}")
-
     async def update_drink_ingredients(
         self, drink_id: int, payload: DrinkUpdateIngredients
     ) -> Drink:
@@ -115,10 +81,6 @@ class DrinksRepository:
             drink = result.scalar_one_or_none()
             if not drink:
                 raise NotFound(f"Drink with id {drink_id} not found")
-
-            
-            ingredient_ids = [ing.id for ing in payload.ingredients]
-            await self._verify_ingredient_ids_list(session, ingredient_ids)
 
             
             await session.execute(

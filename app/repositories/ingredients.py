@@ -19,12 +19,7 @@ class IngredientRepository:
     """Repository for Ingredient CRUD operations."""
 
     async def create(self, ingredient: IngredientCreate) -> Ingredient:
-        """
-        Create a new Ingredient record.
-        - Lets the database set timestamps automatically via server_default.
-        - Commits and returns the new Ingredient.
-        """
-        
+        """Persist a new Ingredient and return it. (No business logic)."""
         async with database_connector.get_async_session() as session:
             db_ingredient = Ingredient(
                 name=ingredient.name,
@@ -34,16 +29,20 @@ class IngredientRepository:
                 unit_of_measure=ingredient.unit_of_measure,
                 allergens=ingredient.allergens,
             )
-            
             session.add(db_ingredient)
-            
-            try:
-                await session.commit()
-                await session.refresh(db_ingredient)
-                return db_ingredient
-            except IntegrityError as e:
-                await session.rollback()
-                raise BadRequest(f"Database integrity error: {str(e)}")
+            await session.commit()
+            await session.refresh(db_ingredient)
+            return db_ingredient
+
+    async def get_existing_ingredient_ids(self, ingredient_ids: list[int]) -> set[int]:
+        """Return a set of ingredient IDs that currently exist in the database."""
+        if not ingredient_ids:
+            return set()
+        async with database_connector.get_async_session() as session:
+            result = await session.execute(
+                select(Ingredient.id).where(Ingredient.id.in_(ingredient_ids))
+            )
+            return {row[0] for row in result.all()}
 
 
 ingredients_repository = IngredientRepository()
