@@ -118,6 +118,5 @@ class TestCart:
 
         assert resp.status_code == 201
         assert isinstance(resp_data, list)
-        for item in resp_data:
-            assert
+
 
