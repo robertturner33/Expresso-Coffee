@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime, date
 import re
 from re import fullmatch, compile, match
@@ -32,6 +33,25 @@ DATE_FORMATS = {
     "%d/%m/%Y %H:%M",     
     "%Y-%m-%dT%H:%M:%S%z",
 }
+
+def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
+    """
+    Validates that a value matches a given regex pattern.
+
+    Args:
+        value: The value to validate.
+        pattern: The regex pattern to match against.
+        error_msg: The error message to raise if validation fails. Optional.
+
+    Returns:
+        The original value.
+    Raises:
+        ValueError: If the value does not match the pattern.
+    """
+    if isinstance(value, str):
+        if not fullmatch(pattern, value):
+            raise ValueError(error_msg or f"Value does not match the required pattern: {pattern}")
+    return value
 
 def length_validator(value: T , min_len: int | None = None, max_len: int | None = None) -> T:
     """Validates that the length of a value is within the specified bounds.
@@ -201,7 +221,7 @@ def zip_code_validator(zip_code: T) -> T:
     return zip_code
 
 
-def number_validator(value: T, precision: int = 2, allow_negative: bool = True) -> T:
+def number_validator(value: T, precision: int = 2, allow_negative: bool = True, allow_zero:bool = True, cb: Callable[[T], bool]  |  None = None) -> T:
     """
     Validates that a numeric value.
 
@@ -216,9 +236,14 @@ def number_validator(value: T, precision: int = 2, allow_negative: bool = True) 
     """
     if isinstance(value, (float | int)):
         if not allow_negative and value < 0:
-            raise ValueError("Value cannot be nagetive.")
+            raise ValueError("Value cannot be negative.")
+        if not allow_zero and value == 0:
+            raise ValueError("Value cannot be zero.")
         if isinstance(value, float) and len(str(value).split('.')[-1]) > precision:
             raise ValueError(f"Value must have at most {precision} decimal places.")
+        
+        if cb and not cb(value):
+            raise ValueError("Value does not meet validation criteria.")
     return value
 
 def float_validator(value: Any, precision: int = 2, allow_negative: bool = True ) -> float | None:
@@ -297,32 +322,3 @@ def promo_name_validator(name: Any, max_length: int | None = 25) -> str | None:
 
     return name
 
-
-def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
-    """
-    Validates a promocode's description.
-
-    Rules:
-    - Max 75 characters
-    - Letters and numbers only
-    - Must start with a letter
-    """
-    if desc is None:
-        return None
-
-    if not isinstance(desc, str):
-        raise TypeError("Description must be a string")
-
-    if max_length is not None and len(desc) > max_length:
-        raise ValueError(f"Description must be at most {max_length} characters")
-    # desc = desc.strip()
-
-    if len(desc) == 0 or len(desc) > 75:
-        raise ValueError("Description must be between 1 and 75 characters")
-
-    if not re.fullmatch(r"[A-Za-z0-9 .,!?:%;/()]+", desc):
-        raise ValueError(
-            "Description contains invalid characters. Only letters, numbers, spaces, and punctuation"
-        )
-
-    return desc
