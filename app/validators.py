@@ -14,7 +14,6 @@ def non_empty_str_validator(val: Any) -> str | None:
         raise ValueError("Value must be string.")
     return val
 
-
 def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | None:
     """
     Validates a promocode's name.
@@ -44,7 +43,6 @@ def promo_code_name_validator(name: Any, max_length: int | None = 25) -> str | N
         raise ValueError("Name contains invalid characters. Only letters and numbers")
 
     return name
-
 
 def promo_card_amount_validator(value: float, info: ValidationInfo):
     """Validate amount according to promo type rules.
@@ -263,7 +261,7 @@ def positive_num_validator(value: Any) -> float | int | None:
 
 
 def float_validator(
-    value: Any, precision: int = 2, allow_negative: bool = True, none_zero: bool = False
+    value: Any, precision: int = 2, allow_negative: bool = True, none_zero=True
 ) -> float | None:
     """
     Validates that a value is a float with specified precision.

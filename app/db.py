@@ -296,5 +296,4 @@ class DatabaseConnector:
         with self.get_sync_connection() as conn:
             base_model.metadata.create_all(bind=conn)
 
-
 database_connector = DatabaseConnector()

@@ -33,7 +33,7 @@ class PromoCodeRepository:
 promo_code_repository = PromoCodeRepository()
 
 
-class Promo_Code_by_name:
+class PromoCodeByName:
     async def get_by_name(self, name: str) -> PromoCode | None:
         """Retrieve a PromoCode record by its name.
 
@@ -51,4 +51,4 @@ class Promo_Code_by_name:
             return promo_code
 
 
-promo_code_by_name = Promo_Code_by_name()
+promo_code_by_name = PromoCodeByName()
