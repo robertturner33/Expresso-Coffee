@@ -1,6 +1,6 @@
 from ..models.gift_card import GiftCard
 from app.db import database_connector
-from sqlalchemy import update
+from sqlalchemy import update, select
 
 
 class GiftCardRepository:
@@ -23,28 +23,34 @@ class GiftCardRepository:
             await session.refresh(new_gift_card)
             return new_gift_card
 
-    async def update(self, id: int, **update_data) -> GiftCard:
+    async def update(self, id_or_giftcard: int | GiftCard, **update_data: dict) -> GiftCard | None:
         """Update an existing GiftCard record in the database.
-
         Args:
-            id (int): The ID of the GiftCard to update.
-            **update_data: keyword arguments matching the `GiftCard`
+            id_or_giftcard (int | GiftCard): The ID of the gift card to update
+                or the GiftCard ORM object itself.
+            **update_data: Keyword arguments matching the `GiftCard`
                 model fields to be updated.
-
         Returns:
-            GiftCard: the updated ORM object with DB-populated fields
-            available (id, created_at, updated_at, etc.).
+            GiftCard: The updated GiftCard ORM object.
         """
         async with database_connector.get_async_session() as session:
-            query = (
-                update(GiftCard)
-                .where(GiftCard.id == id)
-                .values(**update_data)
-                .returning(GiftCard)
-            )
-            result = await session.execute(query)
+            if isinstance(id_or_giftcard, int):
+                gift_card = (
+                    await session.execute(
+                        select(GiftCard).where(GiftCard.id == id_or_giftcard)
+                    )
+                ).scalar_one_or_none()
+                if gift_card is None:
+                    return None
+            else:
+                gift_card = id_or_giftcard
+            
+            for key, value in update_data.items():
+                setattr(gift_card, key, value)
+            session.add(gift_card)
             await session.commit()
-            return result.scalar_one()
+            await session.refresh(gift_card)
+            return gift_card
 
 
 gift_card_repository = GiftCardRepository()

@@ -1,120 +1,98 @@
-import pytest
+from pytest import mark, fixture
+from .mock_data import gift_cards
 
+class TestGiftCard:
+    class TestCreate:
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize('valid_gift_card', gift_cards.valid_gift_cards)
+        async def test_create_gift_card_returns_201_and_gift_card(async_client, valid_gift_card):
+            expected_additional_fields = {
+                "active",
+                "id",
+                "created_at",
+                "updated_at",
+                "purchase_date"
+            }
 
-@pytest.mark.asyncio
-async def test_create_gift_card(async_client):
-    payload = {
-        "code": "GIFT-2022-5WEB-7XYZ",
-        "purchase_date": "10/30/2025",
-        "initial_balance": 100.0,
-        "remaining_balance": 100.0,
-        "active": True,
-    }
+            resp = await async_client.post("/giftcards", json=valid_gift_card)
+            resp_data:dict = resp.json()
 
-    resp = await async_client.post("/giftcards", json=payload)
-    assert resp.status_code == 201
-    body = resp.json()
-    gift_card_id = body.pop("id")
-    assert gift_card_id is not None
-    assert body["code"] == payload["code"]
-    assert body["purchase_date"] == "2025-10-30"
-    assert body["active"] is True
-    assert (body["initial_balance"]) == payload["initial_balance"]
-    assert (body["remaining_balance"]) == payload["remaining_balance"]
+            reponse_data_fields = set(resp_data.keys())
+            
+            assert resp.status_code == 201
+            assert expected_additional_fields == reponse_data_fields.difference(valid_gift_card.keys())
 
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
 
-@pytest.mark.asyncio
-async def test_create_gift_card_invalid_code_400(async_client):
-    payload = {
-        "code": "INVALIDCODE",
-        "purchase_date": "10/30/2025",
-        "initial_balance": 100.00,
-        "remaining_balance": 100.00,
-    }
-    resp = await async_client.post("/giftcards", json=payload)
-    body = resp.json()
-    assert resp.status_code == 400
-    assert (
-        body["errors"][0]["msg"]
-        == "Value error, Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
-    )
+            for field in valid_gift_card.keys():
+                assert valid_gift_card.get(field, None) == resp_data.get(field, None)
+            
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize('valid_gift_card', gift_cards.gift_cards_invalid_fields)
+        async def test_create_gift_card_invalid_fields_returns_400_and_errors(async_client, valid_gift_card):
+            resp = await async_client.post("/giftcards", json=valid_gift_card)
+            resp_data:dict = resp.json()
 
+            assert resp.status_code == 400
+            assert "errors" in resp_data
 
-@pytest.mark.asyncio
-async def test_create_gift_card_validation_400_IBalance(async_client):
-    payload = {
-        "code": "GIFT-2022-5WEB-7XYZ",
-        "purchase_date": "11/21/2025",
-        "initial_balance": 0.0,
-        "remaining_balance": 100.0,
-    }
-    resp = await async_client.post("/giftcards", json=payload)
-    body = resp.json()
-    assert resp.status_code == 400
-    assert (
-        body["errors"][0]["msg"]
-        == "Value error, Initial balance must be greater than zero and divisible by 5."
-    )
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize('valid_gift_card', gift_cards.gift_cards_missing_fields)
+        async def test_create_gift_card_missing_fields_returns_400_and_errors(async_client, valid_gift_card):
+            resp = await async_client.post("/giftcards", json=valid_gift_card)
+            resp_data:dict = resp.json()
 
+            assert resp.status_code == 400
+            assert "errors" in resp_data
 
-@pytest.mark.asyncio
-async def test_create_gift_card_all_invalid_400_3E(async_client):
-    payload = {
-        "code": "GIFT-2022-5WEB-7XYZ",
-        "purchase_date": "0/30/2025",
-        "initial_balance": 0.00,
-        "remaining_balance": -100.00,
-    }
-    resp = await async_client.post("/giftcards", json=payload)
-    body = resp.json()
-    assert resp.status_code == 400
-    assert (
-        body["errors"][0]["msg"]
-        == "Value error, Purchase date must be in mm/dd/yyyy format (e.g., 03/15/2025)."
-    )
-    assert (
-        body["errors"][1]["msg"]
-        == "Value error, Initial balance must be greater than zero and divisible by 5."
-    )
-    assert (
-        body["errors"][2]["msg"] == "Value error, Remaining balance cannot be negative."
-    )
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize('extra_fields', [{"extra_field_1": "value1"}, {"extra_field_2": 12345}])
+        async def test_create_gift_card_extra_fields_returns_400_and_errors(async_client, extra_fields):
+            base_payload = gift_cards.valid_gift_cards[0]
+            payload = {**base_payload, **extra_fields}
+            resp = await async_client.post("/giftcards", json=payload)
+            resp_data:dict = resp.json()
 
+            assert resp.status_code == 400
+            assert "errors" in resp_data
 
-@pytest.mark.asyncio
-async def test_update_gift_card_multiple_attributes(async_client):
-    # First, create a gift card
-    create_payload = {
-        "code": "ABCD-1234-EFGH-5678",
-        "purchase_date": "10/15/2025",
-        "initial_balance": 100.0,
-        "remaining_balance": 100.0,
-        "active": True,
-    }
+    class TestUpdate:
+        @fixture(scope="function")
+        async def created_gift_card(self, async_client):
+            payload = gift_cards.valid_gift_cards[0]
+            resp = await async_client.post("/giftcards", json=payload)
+            return resp.json()
+        
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize('update_data', [
+            {"remaining_balance": 30.00},
+            {"code": "UPDA-TEDY-CODE-1234"},
+            {"initial_balance": 150.00, "remaining_balance": 150.00},
+        ])
+        async def test_update_gift_card_returns_200_and_updated_gift_card(async_client, created_gift_card, update_data):
+            gift_card_id = created_gift_card["id"]
+            resp = await async_client.patch(f"/giftcards/{gift_card_id}", json=update_data)
+            resp_data:dict = resp.json()
 
-    create_resp = await async_client.post("/giftcards", json=create_payload)
-    assert create_resp.status_code == 201
-    created_card = create_resp.json()
-    gift_card_id = created_card["id"]
+            assert resp.status_code == 200
 
-    # Update multiple attributes
-    update_payload = {
-        "code": "WXYZ-9876-MNOP-5432",
-        "purchase_date": "11/20/2025",
-        "initial_balance": 200.0,
-        "remaining_balance": 150.0,
-        "active": False,
-    }
+            for field in update_data.keys():
+                assert update_data.get(field, None) == resp_data.get(field, None)
 
-    update_resp = await async_client.patch(
-        f"/giftcards/{gift_card_id}", json=update_payload
-    )
-    assert update_resp.status_code == 200
+        @staticmethod
+        @mark.asyncio
+        async def test_update_gift_card_to_zero_balance_deactivates_card( async_client, created_gift_card):
+            gift_card_id = created_gift_card["id"]
+            update_data = {"remaining_balance": 0.00}
+            resp = await async_client.patch(f"/giftcards/{gift_card_id}", json=update_data)
+            resp_data:dict = resp.json()
 
-    updated_card = update_resp.json()
-    assert updated_card["id"] == gift_card_id
-    assert updated_card["code"] == update_payload["code"]
-    assert updated_card["purchase_date"] == "2025-11-20"
-    assert updated_card["initial_balance"] == update_payload["initial_balance"]
-    assert updated_card["remaining_balance"] == update_payload["remaining_balance"]
-    assert updated_card["active"] is False
+            assert resp.status_code == 200
+            assert resp_data.get("remaining_balance", None) == 0.00
+            assert resp_data.get("active", None) is False
