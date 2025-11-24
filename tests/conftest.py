@@ -63,3 +63,19 @@ async def async_client():
     asgi_app = ASGITransport(create_app("test"))
     async with AsyncClient(transport=asgi_app, base_url="http://test") as aclient:
         yield aclient
+
+@pytest.fixture(scope="module", autouse=True)
+async def setup_for_each_test_file():
+    "Clears all records from tables before each test file"
+    yield
+    async with DatabaseConnector.get_aysnc_connection() as conn:
+        for table in reversed(BaseORMModel.metadata.sorted_tables):
+            await conn.execute(table.delete())
+
+@pytest.fixture(scope="class", autouse=True)
+async def setup_for_each_test_class():
+    "Clears all records from tables before each test class"
+    yield
+    async with DatabaseConnector.get_aysnc_connection() as conn:
+        for table in reversed(BaseORMModel.metadata.sorted_tables):
+            await conn.execute(table.delete())
