@@ -12,11 +12,6 @@ class GiftCardService:
         Returns:
             GiftCardRead: The created gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
-
-        Raises:
-            Propagates any exceptions from the repository layer (e.g.
-            IntegrityError) to allow higher layers to convert them into
-            HTTP responses.
         """
         gift_card = await gift_card_repository.create(**create_data.model_dump())
         return GiftCardRead.model_validate(gift_card)
@@ -32,11 +27,6 @@ class GiftCardService:
         Returns:
             GiftCardRead: The updated gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
-
-        Raises:
-            Propagates any exceptions from the repository layer (e.g.
-            IntegrityError, NoResultFound) to allow higher layers to convert
-            them into HTTP responses.
         """
         update_dict = {
             k: v for k, v in update_data.model_dump().items() if v is not None

@@ -15,12 +15,6 @@ class GiftCardRepository:
         Returns:
             GiftCard: The persisted ORM object with DB-populated fields
                 available (id, created_at, updated_at, etc.).
-
-        Raises:
-            Any database/ORM exceptions raised during add/commit/refresh
-            (e.g. IntegrityError). These are intentionally not swallowed
-            here so that service or router layers can convert them into
-            meaningful errors for API clients.
         """
         async with database_connector.get_async_session() as session:
             new_gift_card = GiftCard(**create_data)
@@ -40,12 +34,6 @@ class GiftCardRepository:
         Returns:
             GiftCard: the updated ORM object with DB-populated fields
             available (id, created_at, updated_at, etc.).
-
-        Raises:
-            Any database/ORM exceptions raised during add/commit/refresh
-            (e.g. IntegrityError). These are intentionally not swallowed
-            here so that service or router layers can convert them into
-            meaningful errors for API clients.
         """
         async with database_connector.get_async_session() as session:
             query = (

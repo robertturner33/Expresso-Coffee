@@ -13,11 +13,6 @@ class PromoCodeService:
         Returns:
             PromoCodeRead: The created promo code as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
-
-        Raises:
-            Propagates any exceptions from the repository layer (e.g.
-            IntegrityError) to allow higher layers to convert them into
-            HTTP responses.
         """
         data = create_data.model_dump()
         if hasattr(data['type'], 'value'):
