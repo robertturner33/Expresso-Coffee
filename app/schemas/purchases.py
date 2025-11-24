@@ -1,7 +1,6 @@
 from __future__ import annotations
 from typing import Annotated
-from pydantic import Field, computed_field
-from pydantic.functional_validators import BeforeValidator
+from pydantic import Field, computed_field, BeforeValidator, PlainSerializer
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
 from .products import ProductItemCreateSchema, ProductItemReadSchema, ProductReadBaseSchema
 from .promo_code import PromoCodeRead
@@ -24,8 +23,8 @@ class PurchaseCreate(ModelCreateSchema):
 
 class PurchaseRead(ModelReadSchemaWithIDDates):
     customer_id: int | None = Field(default=None)
-    promo_code: PromoCodeRead | None = Field(default=None)
-    gift_card: GiftCardRead | None = Field(default=None)
+    promo_code: Annotated[PromoCodeRead | None, PlainSerializer(lambda x: x.id if x else x)] = Field(default=None, serialization_alias='promo_code_id')
+    gift_card: Annotated[GiftCardRead | None, PlainSerializer(lambda x: x.id if x else x)] = Field(default=None, serialization_alias='gift_card_id')
     products: list[ProductItemReadSchema] = Field(default_factory=list)
     payment_method: PurchasePaymentTypeEnum = Field()
 

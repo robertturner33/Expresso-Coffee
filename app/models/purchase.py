@@ -1,9 +1,8 @@
 from __future__ import annotations
-from sqlalchemy import ForeignKey, Integer, String, CheckConstraint
+from sqlalchemy import ForeignKey, Integer, String, CheckConstraint, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import BaseORMModel
+from .base import BaseORMModel, SecondaryORMTable
 from typing import TYPE_CHECKING
-from .purchase_product import PurchaseProduct 
 from ..enums import PurchasePaymentTypeEnum
 
 if TYPE_CHECKING:
@@ -28,7 +27,8 @@ class Purchase(BaseORMModel):
         cascade="all, delete-orphan",
         lazy="immediate"
         )
-    products: Mapped[list["Product"]] = relationship(secondary="purchase_products", lazy="immediate")
+    products: Mapped[list["Product"]] = relationship(secondary="purchase_products", lazy="immediate", viewonly=True)
+
     __table_args__ = (
         CheckConstraint(
             payment_method.in_([e.value for e in PurchasePaymentTypeEnum]),
@@ -36,5 +36,12 @@ class Purchase(BaseORMModel):
         ),
     )
 
+class PurchaseProduct(SecondaryORMTable):
+    __tablename__ = "purchase_products"
 
-__all__ = ["Purchase"]
+    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"), primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    quantity: Mapped[float] = mapped_column(Float(), nullable=False)
+
+
+__all__ = ["Purchase", "PurchaseProduct"]
