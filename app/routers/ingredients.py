@@ -15,5 +15,4 @@ async def create_ingredient(
     try:
         return await ingredient_service.create_ingredient(ingredient)
     except ValueError as e:
-        # Repository/service raise ValueError for domain errors; map to 400
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
