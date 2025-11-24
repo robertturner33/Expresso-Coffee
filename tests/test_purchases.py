@@ -128,6 +128,46 @@ class TestProducts:
             for field in purchase_payload.keys():
                 assert purchase_payload.get(field, None) == resp_data.get(field, None)
 
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("purchase_payload", purchases.purchases_invalid_fields)
+        async def test_create_product_invalid_field_returns_400(async_client: AsyncClient, purchase_payload, product_ids_fixture):
+
+            optional_fields = {
+                'promo_code_id',
+                'gift_card_id',
+                'customer_id',
+            }
+            expected_additional_fields = {
+                "id",
+                "created_at",
+                "updated_at",
+                "purchase_total",
+                "products",
+            }
+            
+
+            purchase_payload["product_list"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1,2,3])
+                }
+            ]
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            assert resp.status_code == 400
+            resp_data = resp.json()
+            assert expected_additional_fields == resp_data.difference(
+                purchase_payload.keys(), optional_fields
+            )
+
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
+
+            for field in purchase_payload.keys():
+                assert purchase_payload.get(field, None) == resp_data.get(field, None)
+                assert "detail" in resp_data or "message" in resp_data or resp_data
+                
+
 
 
 
