@@ -42,18 +42,15 @@ class CustomersRepository:
             result = await session.execute(stmt)
             return [row[0] for row in result.fetchall()]
 
-    async def update_customer(self, customer_id: int, **update_data) -> Customer:
+    async def update_customer(self, customer_id: int, **update_data) -> Customer | None:
         async with database_connector.get_async_session() as session:
             stmt = select(Customer).where(Customer.id == customer_id)
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()
-            
             if not customer:
-                raise NotFoundError("Customer")
-            
+                return None
             for key, value in update_data.items():
                 setattr(customer, key, value)
-            
             await session.commit()
             await session.refresh(customer)
             return customer
