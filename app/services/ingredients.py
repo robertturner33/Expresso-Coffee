@@ -13,10 +13,10 @@ class IngredientService:
         try:
             return await self.repository.create(ingredient_data)
         except IntegrityError as e:
-            # Translate low-level DB integrity errors to domain BadRequest
+            
             raise BadRequest("Database integrity error: duplicate or invalid ingredient") from e
         except ValueError as e:
-            # Re-raise validation errors (already handled by global handlers if needed)
+            
             raise BadRequest(str(e)) from e
 
 

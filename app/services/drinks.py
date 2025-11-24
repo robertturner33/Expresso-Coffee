@@ -30,7 +30,7 @@ class DrinksService:
         if dto.active is None:
             raise BadRequest("active field is required")
         
-        # Validate ingredient IDs exist
+        
         if dto.ingredients:
             ingredient_ids = [ing.id for ing in dto.ingredients]
             await DrinksService._verify_ingredient_ids(ingredient_ids)
@@ -67,7 +67,7 @@ class DrinksService:
         """
         dto = DrinkUpdateIngredients.model_validate(payload)
         
-        # Validate ingredient IDs exist
+        
         if dto.ingredients:
             ingredient_ids = [ing.id for ing in dto.ingredients]
             await DrinksService._verify_ingredient_ids(ingredient_ids)
