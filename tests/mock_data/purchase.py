@@ -33,7 +33,7 @@ valid_purchases = [
             { "product_id": 1, "quantity": 2 },
             { "product_id": 2, "quantity": 1 }
         ],
-        "payment_method": "gift_card"
+        "payment_method": "credit"
     },
     {
         #'promo_code_id': 1,

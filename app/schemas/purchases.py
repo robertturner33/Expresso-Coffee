@@ -1,12 +1,8 @@
 from __future__ import annotations
-
 from typing import Annotated
-
 from pydantic import Field, computed_field, PlainSerializer
 from pydantic.functional_validators import BeforeValidator
-from ..validators import (
-    normalize_payment_method,
-)
+from ..validators import normalize_payment_method
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
 from .products import ProductReadSchema
 from .promo_code import PromoCodeRead
