@@ -13,5 +13,8 @@ class BaseORMModel(DeclarativeBase):
         TIMESTAMP(), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
+SecondaryORMTable: type = BaseORMModel.registry.generate_base(name='SecondaryORMTable')
+
+
 
 __all__ = ["BaseORMModel"]
