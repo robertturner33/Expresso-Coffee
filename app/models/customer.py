@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, String, Boolean, Numeric, ForeignKey, Float
+from sqlalchemy import Integer, String, Boolean, ForeignKey, Float
 from .base import BaseORMModel, SecondaryORMTable
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING

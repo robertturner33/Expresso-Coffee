@@ -75,7 +75,6 @@ async def setup_for_each_test_file():
 @pytest.fixture(scope="class", autouse=True)
 async def setup_for_each_test_class():
     "Clears all records from tables before each test class"
-
     yield
     async with DatabaseConnector.get_aysnc_connection() as conn:
         for table in reversed(BaseORMModel.metadata.sorted_tables):

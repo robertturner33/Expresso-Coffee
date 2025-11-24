@@ -103,11 +103,21 @@ class TestCart:
     async def test_add_to_cart_returns_400(
         async_client: AsyncClient, customer_fixture, product_ids_fixture: list[int]
     ):
-        print(product_ids_fixture)
+        expected_cart_item_keys = {
+            'product_id',
+            'product_name',
+            'quantity',
+            'sale_price'
+        }
         cart_payload = {"product_id": random.choice(product_ids_fixture), "quantity": 1}
         customer_id = customer_fixture.get("id")
         resp = await async_client.patch(
             f"/customers/{customer_id}/cart", json=cart_payload
         )
         resp_data = resp.json()
+
         assert resp.status_code == 201
+        assert isinstance(resp_data, list)
+        for item in resp_data:
+            assert
+
