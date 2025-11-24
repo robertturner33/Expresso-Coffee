@@ -1,5 +1,5 @@
-from fastapi import APIRouter, status, Body
-from ..schemas.gift_cards import Gift_Card_Create, Gift_Card_Read, Gift_Card_Update
+from fastapi import APIRouter, status
+from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..services.gift_cards import gift_card_service
 
 
@@ -7,31 +7,29 @@ gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
 
 
 @gift_card_router.post(
-    "", response_model=Gift_Card_Read, status_code=status.HTTP_201_CREATED
+    "", response_model=GiftCardRead, status_code=status.HTTP_201_CREATED
 )
-async def create_gift_card(payload: dict = Body()):
+async def create(gift_card: GiftCardCreate):
     """Create a new gift card using validation.
 
     Args:
-        payload (dict): The gift card data.
+        gift_card (GiftCardCreate): The gift card data.
     Returns:
-        Gift_Card_Read: The created gift card.
+        GiftCardRead: The created gift card.
     """
-    gift_card_data = Gift_Card_Create.model_validate(payload)
-    return await gift_card_service.create(gift_card_data)
+    return await gift_card_service.create(gift_card)
 
 
 @gift_card_router.patch(
-    "/{id}", response_model=Gift_Card_Read, status_code=status.HTTP_200_OK
+    "/{id}", response_model=GiftCardRead, status_code=status.HTTP_200_OK
 )
-async def update_gift_card(id: int, payload: dict = Body()):
+async def update(id: int, gift_card: GiftCardUpdate):
     """Partially update an existing gift card using validation.
 
     Args:
         id (int): The ID of the gift card to update.
-        payload (dict): The gift card data to update (only include fields you want to change).
+        gift_card (GiftCardUpdate): The gift card data to update (only include fields you want to change).
     Returns:
-        Gift_Card_Read: The updated gift card.
+        GiftCardRead: The updated gift card.
     """
-    gift_card_data = Gift_Card_Update.model_validate(payload)
-    return await gift_card_service.update(id, gift_card_data)
+    return await gift_card_service.update(id, gift_card)

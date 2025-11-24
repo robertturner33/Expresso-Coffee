@@ -4,10 +4,9 @@ from pydantic import (
     AfterValidator,
     Field,
     model_validator,
-    field_validator,
 )
 from datetime import date, datetime
-from typing import Annotated, Self
+from typing import Annotated
 from ..validators import (
     date_format_validator,
     float_validator,

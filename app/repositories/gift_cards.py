@@ -3,7 +3,7 @@ from app.db import database_connector
 from sqlalchemy import update
 
 
-class Gift_Card_Repository:
+class GiftCardRepository:
     async def create(self, **create_data) -> GiftCard:
         async with database_connector.get_async_session() as session:
             new_gift_card = GiftCard(**create_data)
@@ -42,5 +42,4 @@ class Gift_Card_Repository:
             return result.scalar_one()
 
 
-gift_card_repository = Gift_Card_Repository()
-update_gift_card = gift_card_repository.update
+gift_card_repository = GiftCardRepository()
