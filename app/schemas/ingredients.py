@@ -5,8 +5,6 @@ from pydantic import Field, field_validator
 from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 import re
 
-VALID_UNITS = Literal["g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"]
-
 
 class IngredientBase(ModelCreateSchema):
     name: Annotated[
@@ -33,7 +31,7 @@ class IngredientBase(ModelCreateSchema):
         )
     ]
     unit_of_measure: Annotated[
-        VALID_UNITS,
+        Literal["g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"],
         Field(
             description="One of: g (gram), lbs (pounds), c (cup), oz (dry ounce), fl_oz (fluid oz), L (liter), pt (pint), qt (quart)"
         )
@@ -56,18 +54,8 @@ class IngredientBase(ModelCreateSchema):
     @field_validator('name', mode='after')
     @classmethod
     def validate_name(cls, v: str) -> str:
-        if len(v) > 100:
-            raise ValueError('String_should_have_at_most_100_characters')
         if not re.match(r"^[a-zA-Z0-9\s']+$", v):
             raise ValueError('string_does_not_match_pattern')
-        return v
-
-    @field_validator('unit_of_measure', mode='after')
-    @classmethod
-    def validate_unit(cls, v: str) -> str:
-        allowed = {"g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"}
-        if v not in allowed:
-            raise ValueError("Input_should_be_'g',_'lbs',_'c',_'oz',_'fl_oz',_'L',_'pt'_or_'qt'")
         return v
 
     @field_validator('purchasing_cost', 'unit_amount', mode='after')
