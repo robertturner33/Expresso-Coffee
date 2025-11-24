@@ -1,10 +1,13 @@
 from datetime import datetime, date
 import re
+<<<<<<< HEAD
 from typing import Any
 from enum import Enum
 from pydantic import ValidationInfo
-from re import compile, match
+=======
+from re import fullmatch, compile, match
 from typing import Any, TypeVar
+>>>>>>> 8ce1bee6d55375a617b0313464b1accfde36d773
 
 T = TypeVar('T')
 
@@ -104,6 +107,8 @@ def promo_card_amount_validator(value: float, info: ValidationInfo):
 
     return value
 
+def length_validator(value: T , min_len: int | None = None, max_len: int | None = None) -> T:
+    """Validates that the length of a value is within the specified bounds.
 
     The function supports strings, lists, tuples, and integers. For integers, the length
     is calculated as the number of digits in the absolute value (negative sign is ignored).
