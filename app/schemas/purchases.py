@@ -3,12 +3,17 @@ from typing import Annotated
 from pydantic import Field, computed_field
 from pydantic.functional_validators import BeforeValidator
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
-from .products import ProductItemCreateSchema, ProductItemReadSchema
+from .products import ProductItemCreateSchema, ProductItemReadSchema, ProductReadBaseSchema
 from .promo_code import PromoCodeRead
 from .gift_cards import GiftCardRead
 from ..enums import PurchasePaymentTypeEnum
 
 
+class PurchaseProductRead(ModelReadSchema):
+    product: ProductReadBaseSchema
+    quantity: int
+    
+    
 class PurchaseCreate(ModelCreateSchema):
     customer_id: int | None = Field(default=None)
     promo_code_id: int | None = Field(default=None)

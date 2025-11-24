@@ -1,19 +1,12 @@
 from ..repositories.purchases import purchases_repository
-from ..schemas.purchases import PurchaseCreate, PurchaseRead,  PurchaseProductRead
-from ..schemas.products import ProductReadSchema
+from ..services.products import ProductService, ProductReadSchema
+from ..schemas.purchases import PurchaseCreate, PurchaseRead
 
 class PurchaseService:
     async def create_purchase(self, payload: PurchaseCreate):
-
         purchase = await purchases_repository.create_purchase(payload.model_dump())
-        purchased_products = []
-        for product in payload.product_list:
-            _product  = next(p for p in purchase.products if p.id == product.product_id)
-            purchased_products.append(
-                PurchaseProductRead(product=ProductReadSchema.model_validate(_product),quantity= product.quantity)
-            )        
-        setattr(purchase, 'products', purchased_products)
-        return PurchaseRead.model_validate(purchase)
-
+        products = [ProductReadSchema.model_validate(p) for p in purchase.products]
+        product_item_list = ProductService.normalize_items(payload.product_list, products)
+        return PurchaseRead.model_validate({**purchase.__dict__, 'products': product_item_list})
 
 purchases_service = PurchaseService()
