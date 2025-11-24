@@ -21,6 +21,8 @@ class TestCustomers:
             "updated_at",
             "active",
             "cart",
+            "lifetime_spent",
+
         }
         resp = await async_client.post("/customers", json=customer_payload)
         resp_data: dict = resp.json()

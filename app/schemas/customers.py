@@ -10,7 +10,6 @@ class CustomerCreateSchema(ModelCreateSchema):
     last_name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=50))] = Field()
     email: Annotated[str, BeforeValidator(email_validator)] = Field()
     phone_number: Annotated[str, BeforeValidator(phone_number_validator)]
-    lifetime_spent: Annotated[float, BeforeValidator(lambda v: number_validator(v, allow_negative=False))]
 
 class CustomerReadSchema(ModelReadSchemaWithIDDates):
     first_name: str = Field()
