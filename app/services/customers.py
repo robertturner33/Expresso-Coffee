@@ -1,5 +1,6 @@
 from ..repositories.customers import customer_repository
 from ..schemas.customer import CustomerCreate, CustomerRead, CustomerUpdate
+from ..exceptions import NotFoundError
 
 
 class CustomerService:
@@ -16,10 +17,14 @@ class CustomerService:
         update_data.pop('lifetime_spent', None)
         
         customer = await customer_repository.update_customer(customer_id, **update_data)
+        if not customer:
+            raise NotFoundError("Customer")
         return CustomerRead.model_validate(customer)
 
     async def get_customer(self, customer_id: int) -> CustomerRead:
         customer = await customer_repository.get_customer_by_id(customer_id)
+        if not customer:
+            raise NotFoundError("Customer")
         return CustomerRead.model_validate(customer)
 
     async def list_customers(self) -> list[CustomerRead]:
