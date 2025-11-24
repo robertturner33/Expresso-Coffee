@@ -17,8 +17,6 @@ class CustomerService:
         update_data.pop('lifetime_spent', None)
         
         customer = await customer_repository.update_customer(customer_id, **update_data)
-        if not customer:
-            raise NotFoundError("Customer")
         return CustomerRead.model_validate(customer)
 
     async def get_customer(self, customer_id: int) -> CustomerRead:
