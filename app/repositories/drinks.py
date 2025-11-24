@@ -38,19 +38,19 @@ class DrinksRepository:
             )
 
             session.add(drink)
-            await session.flush()  # Get drink.id before creating associations
+            await session.flush()  
 
-            # Store ingredient associations with amount/unit
+           
             associations_data = []
             if payload.ingredients:
                 for ing_entry in payload.ingredients:
                     assoc = DrinkIngredientsAssociation(
                         drink_id=drink.id,
                         ingredient_id=ing_entry.id,
-                        quantity=ing_entry.amount  # Store amount as quantity
+                        quantity=ing_entry.amount  
                     )
                     session.add(assoc)
-                    # Keep track of the data for response
+                   
                     associations_data.append({
                         'id': ing_entry.id,
                         'amount': ing_entry.amount,
@@ -60,7 +60,7 @@ class DrinksRepository:
             await session.commit()
             await session.refresh(drink)
             
-            # Attach association data to drink for serialization
+            
             drink._ingredient_entries = associations_data
             
             return drink
@@ -108,7 +108,7 @@ class DrinksRepository:
         - Returns the updated Drink with new ingredients.
         """
         async with database_connector.get_async_session() as session:
-            # Verify drink exists
+           
             result = await session.execute(
                 select(Drink).where(Drink.id == drink_id)
             )
@@ -116,11 +116,11 @@ class DrinksRepository:
             if not drink:
                 raise NotFound(f"Drink with id {drink_id} not found")
 
-            # Verify all ingredient IDs exist
+            
             ingredient_ids = [ing.id for ing in payload.ingredients]
             await self._verify_ingredient_ids_list(session, ingredient_ids)
 
-            # Delete existing drink-ingredient associations
+            
             await session.execute(
                 select(DrinkIngredientsAssociation).where(
                     DrinkIngredientsAssociation.drink_id == drink_id
@@ -134,7 +134,7 @@ class DrinksRepository:
             for assoc in delete_result.scalars().all():
                 await session.delete(assoc)
 
-            # Create new associations
+            
             associations_data = []
             for ing_entry in payload.ingredients:
                 assoc = DrinkIngredientsAssociation(
@@ -152,7 +152,7 @@ class DrinksRepository:
             await session.commit()
             await session.refresh(drink)
             
-            # Attach association data to drink for serialization
+           
             drink._ingredient_entries = associations_data
             
             return drink

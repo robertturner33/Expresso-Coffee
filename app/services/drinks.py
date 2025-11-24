@@ -19,7 +19,7 @@ class DrinksService:
             raise BadRequest("active field is required")
         drink_obj = await drinks_repository.create_drink(dto)
         
-        # Build response dict manually
+        
         response = {
             'id': drink_obj.id,
             'name': drink_obj.name,
@@ -33,7 +33,7 @@ class DrinksService:
             'ingredients': getattr(drink_obj, '_ingredient_entries', []),
         }
         
-        # Calculate sale_price
+        
         response['sale_price'] = response['production_cost'] * (1.0 + (response['mark_up_percentage'] / 100.0))
         
         return response
@@ -49,7 +49,7 @@ class DrinksService:
         dto = DrinkUpdateIngredients.model_validate(payload)
         drink_obj = await drinks_repository.update_drink_ingredients(drink_id, dto)
         
-        # Build response dict manually
+        
         response = {
             'id': drink_obj.id,
             'name': drink_obj.name,
@@ -63,7 +63,7 @@ class DrinksService:
             'ingredients': getattr(drink_obj, '_ingredient_entries', []),
         }
         
-        # Calculate sale_price
+        
         response['sale_price'] = response['production_cost'] * (1.0 + (response['mark_up_percentage'] / 100.0))
         
         return response

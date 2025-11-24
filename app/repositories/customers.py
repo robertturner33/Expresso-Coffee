@@ -37,9 +37,9 @@ class CustomerRepository:
             if not customer:
                 raise NotFoundError("Customer")
             
-            # Update only the fields that are provided (not None)
+          
             for key, value in update_data.items():
-                if value is not None and key != 'lifetime_spent':  # Ensure lifetime_spent cannot be updated
+                if value is not None and key != 'lifetime_spent':  
                     setattr(customer, key, value)
             
             await session.commit()
