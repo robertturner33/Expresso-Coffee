@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Optional, Annotated
+from typing import List, Optional, Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 
@@ -24,16 +24,9 @@ def _two_decimals(value: float) -> float:
 class IngredientEntry(BaseModel):
     id: int
     amount: Annotated[float, Field(gt=0)]
-    unit: Annotated[str, Field(description="Measurement unit: tsp, tbsp, or mL")]
+    unit: Literal["mL", "tbsp", "tsp"]
 
     model_config = ConfigDict(from_attributes=True)
-
-    @field_validator("unit", mode="after")
-    @classmethod
-    def _unit_allowed(cls, v: str) -> str:
-        if v not in _ALLOWED_UNITS:
-            raise ValueError(f"unit must be one of {sorted(_ALLOWED_UNITS)}")
-        return v
 
 
 
