@@ -33,5 +33,11 @@ class VendorService:
             raise NotFound("Vendor not found")
         return VendorRead.model_validate(vendor)
 
+    async def get_vendor_by_name(self, company_name: str):
+        vendor = await vendor_repository.get_by_name(company_name)
+        if vendor is None:
+            raise NotFound(f"Vendor with name '{company_name}' not found")
+        return VendorRead.model_validate(vendor)
+
 
 vendor_service = VendorService()

@@ -115,5 +115,16 @@ class VendorRepository:
             updated_vendor = result.scalar_one()
             return updated_vendor
 
+    async def get_by_name(self, company_name: str) -> Vendor | None:
+        """Retrieve a vendor by company_name. Returns None if not found."""
+        async with database_connector.get_session() as session:
+            stmt = (
+                select(Vendor)
+                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
+                .where(Vendor.company_name == company_name)
+            )
+            result = await session.execute(stmt)
+            return result.scalar_one_or_none()
+
 
 vendor_repository = VendorRepository()
