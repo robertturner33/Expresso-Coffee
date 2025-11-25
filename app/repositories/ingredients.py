@@ -3,7 +3,6 @@ from sqlalchemy import select
 from app.db import database_connector
 from app.models.ingredient import Ingredient
 from app.schemas.ingredients import IngredientCreate
-from app.exceptions import BadRequest  
 
 
 class IngredientRepository:

@@ -23,7 +23,6 @@ class DrinksRepository:
             session.add(drink)
             await session.flush()  
             for ing_entry in ingredient_list:
-                # Handle both dict and object formats
                 if isinstance(ing_entry, dict):
                     ingredient_id = ing_entry['id']
                     quantity = ing_entry.get('amount', ing_entry.get('quantity'))
