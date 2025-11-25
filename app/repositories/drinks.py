@@ -1,58 +1,47 @@
 from __future__ import annotations
 from sqlalchemy import select
-from app.db import database_connector
-from app.models.drink import Drink
-from app.models.drink_ingredient import DrinkIngredientsAssociation
-from app.exceptions import NotFound
-from app.schemas.drinks import DrinkCreate, DrinkUpdateIngredients
+from ..db import database_connector
+from ..models.drink import Drink
+from ..models.drink import DrinkIngredient
+from ..exceptions import NotFound
+from ..schemas.drinks import DrinkUpdateIngredients
 
 
 
 class DrinksRepository:
     """Repository for Drink CRUD operations."""
 
-    async def create_drink(self, payload: DrinkCreate) -> Drink:
+    async def create(self, **payload) -> Drink:
         """
         Create a new Drink record.
         - Lets the database set timestamps automatically via server_default.
         - Commits and returns the new Drink with ingredients populated.
         """
         async with database_connector.get_async_session() as session:
-            drink = Drink(
-                name=payload.name,
-                active=payload.active,
-                description=payload.description,
-                type=payload.type,
-                production_cost=payload.production_cost,
-                mark_up_percentage=payload.mark_up_percentage,
-            )
-
+            ingredient_list = payload.pop('ingredient_list', [])
+            drink = Drink(**payload)
             session.add(drink)
             await session.flush()  
-
-           
-            associations_data = []
-            if payload.ingredients:
-                for ing_entry in payload.ingredients:
-                    assoc = DrinkIngredientsAssociation(
-                        drink_id=drink.id,
-                        ingredient_id=ing_entry.id,
-                        quantity=ing_entry.amount  
-                    )
-                    session.add(assoc)
-                   
-                    associations_data.append({
-                        'id': ing_entry.id,
-                        'amount': ing_entry.amount,
-                        'unit': ing_entry.unit
-                    })
-
+            for ing_entry in ingredient_list:
+                # Handle both dict and object formats
+                if isinstance(ing_entry, dict):
+                    ingredient_id = ing_entry['id']
+                    quantity = ing_entry.get('amount', ing_entry.get('quantity'))
+                    unit = ing_entry.get('unit', 'mL')
+                else:
+                    ingredient_id = ing_entry.id
+                    quantity = getattr(ing_entry, 'amount', getattr(ing_entry, 'quantity', None))
+                    unit = getattr(ing_entry, 'unit', 'mL')
+                
+                drink_ingredient = DrinkIngredient(
+                    drink_id=drink.id,
+                    ingredient_id=ingredient_id,
+                    quantity=quantity,
+                    unit=unit
+                )
+                session.add(drink_ingredient)
             await session.commit()
             await session.refresh(drink)
-            
-            
-            drink._ingredient_entries = associations_data
-            
             return drink
 
     async def update_drink_ingredients(
@@ -76,39 +65,26 @@ class DrinksRepository:
                 raise NotFound(f"Drink with id {drink_id} not found")
 
             
-            await session.execute(
-                select(DrinkIngredientsAssociation).where(
-                    DrinkIngredientsAssociation.drink_id == drink_id
-                )
-            )
             delete_result = await session.execute(
-                select(DrinkIngredientsAssociation).where(
-                    DrinkIngredientsAssociation.drink_id == drink_id
+                select(DrinkIngredient).where(
+                    DrinkIngredient.drink_id == drink_id
                 )
             )
             for assoc in delete_result.scalars().all():
                 await session.delete(assoc)
 
             
-            associations_data = []
             for ing_entry in payload.ingredients:
-                assoc = DrinkIngredientsAssociation(
+                assoc = DrinkIngredient(
                     drink_id=drink_id,
                     ingredient_id=ing_entry.id,
-                    quantity=ing_entry.amount
+                    quantity=ing_entry.amount,
+                    unit=ing_entry.unit
                 )
                 session.add(assoc)
-                associations_data.append({
-                    'id': ing_entry.id,
-                    'amount': ing_entry.amount,
-                    'unit': ing_entry.unit
-                })
 
             await session.commit()
             await session.refresh(drink)
-            
-           
-            drink._ingredient_entries = associations_data
             
             return drink
 
