@@ -1,8 +1,8 @@
 from sqlalchemy.exc import IntegrityError
-from app.repositories.ingredients import ingredients_repository
-from app.schemas.ingredients import IngredientCreate
-from app.models.ingredient import Ingredient
-from app.exceptions import BadRequest
+from ..repositories.ingredients import ingredients_repository
+from ..schemas.ingredients import IngredientCreate
+from ..models.ingredient import Ingredient
+from ..exceptions import BadRequest
 
 class IngredientService:
     def __init__(self):

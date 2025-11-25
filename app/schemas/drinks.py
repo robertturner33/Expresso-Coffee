@@ -1,9 +1,8 @@
 from __future__ import annotations
-from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List, Optional, Annotated, Literal, Any
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates
+from .base import ModelReadSchemaWithIDDates
 from ..enums import DrinkTypeEnum
 
 def _two_decimals(value: float) -> float:
@@ -78,7 +77,6 @@ class DrinkRead(DrinkBase, ModelReadSchemaWithIDDates):
     def _extract_ingredients(cls, data: Any) -> Any:
         """Convert ingredient_list associations to IngredientEntry format."""
         if hasattr(data, 'ingredient_list'):
-            # ORM object - extract from relationship
             ingredients = []
             for assoc in data.ingredient_list:
                 ingredients.append({

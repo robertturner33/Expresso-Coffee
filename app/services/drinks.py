@@ -1,8 +1,8 @@
 from __future__ import annotations
-from app.repositories.drinks import drinks_repository
-from app.repositories.ingredients import ingredients_repository
-from app.schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
-from app.exceptions import BadRequest
+from ..repositories.drinks import drinks_repository
+from ..repositories.ingredients import ingredients_repository
+from ..schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
+from ..exceptions import BadRequest
 
 
 class DrinksService:
@@ -14,7 +14,6 @@ class DrinksService:
             ingredient_ids = [ing.id for ing in payload.ingredients]
             await self._verify_ingredient_ids(ingredient_ids)
         
-        # Map 'ingredients' to 'ingredient_list' for the repository
         drink_data = payload.model_dump()
         drink_data['ingredient_list'] = drink_data.pop('ingredients', [])
         

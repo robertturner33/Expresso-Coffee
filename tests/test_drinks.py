@@ -340,7 +340,7 @@ async def test_create_drink_returns_422_when_mark_up_percentage_not_whole_number
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_returns_200_with_updated_ingredients(async_client):
     """Test successful update of drink ingredients."""
-    # Create ingredients
+    
     seed_ings = [
         {
             "name": "Espresso Shot",
@@ -374,7 +374,7 @@ async def test_update_drink_ingredients_returns_200_with_updated_ingredients(asy
 
     ing1, ing2, ing3 = created_ids
 
-    # Create a drink with initial ingredients
+    
     drink_payload = {
         "name": "Test Latte",
         "active": True,
@@ -394,7 +394,7 @@ async def test_update_drink_ingredients_returns_200_with_updated_ingredients(asy
     
     drink_id = resp.json()["id"]
 
-    # Update the ingredients list
+    
     update_payload = {
         "ingredients": [
             {"id": ing2, "amount": 2.5, "unit": "tbsp"},
@@ -407,14 +407,14 @@ async def test_update_drink_ingredients_returns_200_with_updated_ingredients(asy
 
     data = resp.json()
     
-    # Verify response structure
+    
     assert "id" in data
     assert "name" in data
     assert "ingredients" in data
     assert data["id"] == drink_id
     assert data["name"] == "Test Latte"
     
-    # Verify ingredients were updated
+    
     assert isinstance(data["ingredients"], list)
     assert len(data["ingredients"]) == 2
     
@@ -423,14 +423,14 @@ async def test_update_drink_ingredients_returns_200_with_updated_ingredients(asy
     assert by_id[ing2]["amount"] == 2.5 and by_id[ing2]["unit"] == "tbsp"
     assert by_id[ing3]["amount"] == 1.0 and by_id[ing3]["unit"] == "tsp"
     
-    # Verify ing1 is no longer in the list
+    
     assert ing1 not in by_id
 
 
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_returns_404_when_drink_not_found(async_client):
     """Test that updating ingredients for non-existent drink returns 404."""
-    # Create an ingredient
+    
     seed_ing = {
         "name": "Test Ingredient",
         "active": True,
@@ -455,7 +455,7 @@ async def test_update_drink_ingredients_returns_404_when_drink_not_found(async_c
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_returns_400_when_ingredient_ids_invalid(async_client):
     """Test that updating with invalid ingredient IDs returns 400."""
-    # Create an ingredient and a drink
+    
     seed_ing = {
         "name": "Test Ingredient",
         "active": True,
@@ -483,7 +483,7 @@ async def test_update_drink_ingredients_returns_400_when_ingredient_ids_invalid(
     assert resp.status_code == HTTPStatus.CREATED
     drink_id = resp.json()["id"]
 
-    # Try to update with non-existent ingredient IDs
+    
     update_payload = {
         "ingredients": [
             {"id": 999999, "amount": 1.0, "unit": "mL"},
@@ -498,7 +498,7 @@ async def test_update_drink_ingredients_returns_400_when_ingredient_ids_invalid(
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_returns_422_when_unit_invalid(async_client):
     """Test that updating with invalid unit returns 422."""
-    # Create an ingredient and a drink
+    
     seed_ing = {
         "name": "Test Ingredient",
         "active": True,
@@ -526,10 +526,10 @@ async def test_update_drink_ingredients_returns_422_when_unit_invalid(async_clie
     assert resp.status_code == HTTPStatus.CREATED
     drink_id = resp.json()["id"]
 
-    # Try to update with invalid unit
+    
     update_payload = {
         "ingredients": [
-            {"id": ing_id, "amount": 1.0, "unit": "oz"},  # Invalid unit
+            {"id": ing_id, "amount": 1.0, "unit": "oz"},  
         ]
     }
 
@@ -540,7 +540,7 @@ async def test_update_drink_ingredients_returns_422_when_unit_invalid(async_clie
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative(async_client):
     """Test that updating with zero or negative amount returns 422."""
-    # Create an ingredient and a drink
+    
     seed_ing = {
         "name": "Test Ingredient",
         "active": True,
@@ -568,7 +568,7 @@ async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative
     assert resp.status_code == HTTPStatus.CREATED
     drink_id = resp.json()["id"]
 
-    # Try to update with zero amount
+    
     update_payload = {
         "ingredients": [
             {"id": ing_id, "amount": 0, "unit": "mL"},
@@ -578,7 +578,7 @@ async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative
     resp = await async_client.patch(f"/drinks/{drink_id}/ingredients", json=update_payload)
     assert resp.status_code == HTTPStatus.BAD_REQUEST, resp.text
 
-    # Try to update with negative amount
+    
     update_payload = {
         "ingredients": [
             {"id": ing_id, "amount": -1.5, "unit": "mL"},
@@ -592,7 +592,7 @@ async def test_update_drink_ingredients_returns_422_when_amount_zero_or_negative
 @pytest.mark.asyncio
 async def test_update_drink_ingredients_can_clear_all_ingredients(async_client):
     """Test that updating with empty ingredients list clears all ingredients."""
-    # Create an ingredient and a drink
+    
     seed_ing = {
         "name": "Test Ingredient",
         "active": True,
@@ -620,7 +620,7 @@ async def test_update_drink_ingredients_can_clear_all_ingredients(async_client):
     assert resp.status_code == HTTPStatus.CREATED
     drink_id = resp.json()["id"]
 
-    # Update with empty ingredients list
+    
     update_payload = {
         "ingredients": []
     }

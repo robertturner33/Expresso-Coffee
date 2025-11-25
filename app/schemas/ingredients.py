@@ -2,7 +2,7 @@ from typing import Optional, Literal, Annotated
 from datetime import datetime
 from decimal import Decimal
 from pydantic import Field, field_validator
-from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
+from ..schemas.base import ModelCreateSchema, ModelReadSchemaWithID
 import re
 
 
