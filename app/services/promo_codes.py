@@ -23,15 +23,17 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
     
-    async def get_promo(self, name: str | None = None, id: int | None = None) -> PromoCodeRead | None:
+    async def get_promo(self, name: str | None = None, id: int | None = None) -> PromoCodeRead:
         """Retrieve a promo code by its name or ID.
 
         Args:
             name (str | None): The name of the promo code to retrieve.
             id (int | None): The ID of the promo code to retrieve. 
         Returns:
-            PromoCodeRead | None: The retrieved promo code as a Pydantic model,
-            or None if not found.
+            PromoCodeRead: The retrieved promo code as a Pydantic model.
+            
+        Raises:
+            HTTPException: 404 if promo code not found.
         """
         promo_code = await promo_code_repository.get(name=name, id=id)
         if promo_code is None:

@@ -20,22 +20,27 @@ async def create(promo: PromoCreate):
     return await promo_code_service.create_promo(promo)
 
 
-@promo_code_router.get("", response_model=PromoCodeRead)
-async def read(
-    name: str | None = Query(
-        None, description="The name of the promo code to retrieve"
-    ),
-    id: int | None = Query(None, description="The ID of the promo code to retrieve"),
-):
-    """Retrieve a promo code by name or ID.
-
-    Provide either name or id as a query parameter.
+@promo_code_router.get("/name/{name}", response_model=PromoCodeRead)
+async def read_by_name(name: str):
+    """Retrieve a promo code by name.
 
     Args:
-        name (str | None): The name of the promo code to retrieve.
-        id (int | None): The ID of the promo code to retrieve.
+        name (str): The name of the promo code to retrieve.
 
     Returns:
         PromoCodeRead: The promo code.
     """
-    return await promo_code_service.get_promo(name=name, id=id)
+    return await promo_code_service.get_promo(name=name)
+
+
+@promo_code_router.get("/{id}", response_model=PromoCodeRead)
+async def read_by_id(id: int):
+    """Retrieve a promo code by ID.
+
+    Args:
+        id (int): The ID of the promo code to retrieve.
+
+    Returns:
+        PromoCodeRead: The promo code.
+    """
+    return await promo_code_service.get_promo(id=id)
