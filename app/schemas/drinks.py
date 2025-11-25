@@ -3,11 +3,17 @@ from pydantic import computed_field, BeforeValidator, Field
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
 from .ingredients import IngredientItemCreateSchema, IngredientItemReadSchema
 from ..enums import DrinkTypeEnum
-from ..validators import name_validator, number_validator, length_validator
+from ..validators import name_validator, number_validator, length_validator, regex_validator
 
 class DrinkCreateSchema(ModelCreateSchema):
     name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=100))] = Field()
-    description: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=200))] = Field()
+    description: Annotated[
+        str, 
+        BeforeValidator(lambda v: regex_validator(
+            v, 
+            pattern=r'^[\w\s.,!?-]{0,200}$', 
+            error_msg="Description contains invalid characters or exceeds length limit of 200."
+    ))] = Field()
     ingredients: Annotated[list[IngredientItemCreateSchema], BeforeValidator(lambda v: length_validator(v, min_len=1))] = Field()
     type: DrinkTypeEnum = Field()
     production_cost: Annotated[
@@ -28,7 +34,7 @@ class DrinkReadSchema(ModelReadSchemaWithIDDates):
     type: DrinkTypeEnum = Field()
     production_cost: float = Field()
     mark_up_percentage: float = Field()
-
+    active: bool = Field()
 
     @computed_field
     @property

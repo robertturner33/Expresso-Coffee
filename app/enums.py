@@ -27,7 +27,7 @@ class DrinkTypeEnum(str, Enum):
     MACCHIATO = "macchiato"
     AMERICANO = "americano"
     MOCHA = "mocha"
-    CAFE_AU_LAIT = "café au lait"
+    CAFE_AU_LAIT = "cafe au lait"
     CAFE_AU_LAIT_2 = "cafe au lait"
     CORTADO = "cortado"
     AFFOGATO = "affogato"

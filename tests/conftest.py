@@ -49,7 +49,7 @@ async def prepare_db():
         await conn.run_sync(BaseORMModel.metadata.drop_all)
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 async def async_client():
     """Provide an asynchronous HTTP client for FastAPI application tests.
 

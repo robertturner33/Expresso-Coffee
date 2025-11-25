@@ -27,6 +27,7 @@ class IngredientReadSchema(IngredientReadBase, ModelReadSchemaWithDates ):
     unit_amount: float = Field()
     unit_of_measure: IngredientUnitEnum =  Field()
     allergens: list[str] = Field(default=[])
+    active: bool = Field()
 
 
 class IngredientItemCreateSchema(ModelCreateSchema):

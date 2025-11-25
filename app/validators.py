@@ -34,6 +34,26 @@ DATE_FORMATS = {
     "%Y-%m-%dT%H:%M:%S%z",
 }
 
+
+def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
+    """
+    Validates that a value matches a given regex pattern.
+    Args:
+        value: The value to validate.
+        pattern: The regex pattern to match against.
+        error_msg: The error message to raise if validation fails. Optional.
+    Returns:
+        The original value.
+    Raises:
+        ValueError: If the value does not match the pattern.
+    """
+    if isinstance(value, str):
+        if not fullmatch(pattern, value):
+            raise ValueError(
+                error_msg or f"Value does not match the required pattern: {pattern}"
+            )
+    return value
+
 def length_validator(value: T , min_len: int | None = None, max_len: int | None = None) -> T:
     """Validates that the length of a value is within the specified bounds.
 

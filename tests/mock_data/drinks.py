@@ -42,9 +42,9 @@ valid_drinks = [
         "mark_up_percentage": 170.0,
     },
     {
-        "name": "Café au Lait",
+        "name": "Cafe au Lait",
         "description": "Coffee with steamed milk",
-        "type": "café au lait",
+        "type": "cafe au lait",
         "production_cost": 0.65,
         "mark_up_percentage": 155.0,
     },
