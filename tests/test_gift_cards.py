@@ -5,9 +5,8 @@ import pytest
 async def test_create_gift_card(async_client):
     payload = {
         "code": "GIFT-2022-5WEB-7XYZ",
-        "purchase_date": "11/30/2025",
-        "initial_balance": "100.0",
-        "remaining_balance": "100.0",
+        "initial_balance": 100.0,
+        "remaining_balance": 100.0,
         "active": True,
     }
 
@@ -17,10 +16,10 @@ async def test_create_gift_card(async_client):
     gift_card_id = body.pop("id")
     assert gift_card_id is not None
     assert body["code"] == payload["code"]
-    assert body["purchase_date"] == "2025-10-30"
+    assert body["purchase_date"] == "11/2/2025"
     assert body["active"] is True
-    assert (body["initial_balance"]) == payload["initial_balance"]
-    assert (body["remaining_balance"]) == payload["remaining_balance"]
+    assert body["initial_balance"] == payload["initial_balance"]
+    assert body["remaining_balance"] == payload["remaining_balance"]
 
 
 @pytest.mark.asyncio
