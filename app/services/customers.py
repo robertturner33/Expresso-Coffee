@@ -36,6 +36,14 @@ class CustomerService:
         return cls._normalize_cart_items(cart)
 
     @classmethod
+    async def update(cls, customer_id: int, update_obj: dict) -> CustomerReadSchema:
+        customer = await CustomersRepository().update_customer(customer_id, **update_obj)
+        if not customer:
+            raise NotFoundError("Customer")
+        cart = cls._normalize_cart_items(customer.cart)
+        return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
+
+    @classmethod
     def _normalize_cart_items(cls, cart: Cart) -> list[ProductItemReadSchema]:
         _cart: list[ProductItemReadSchema] = []
 
