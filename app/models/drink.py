@@ -1,42 +1,45 @@
-from datetime import datetime
-from sqlalchemy import Computed, Integer, Numeric, String, Boolean, func, DateTime
-from sqlalchemy.orm import Mapped, mapped_column
-from .base import BaseORMModel
-import json
-
+from sqlalchemy import  CheckConstraint, Float, Numeric, String, Boolean, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from .base import BaseORMModel, SecondaryORMTable
+from .ingredient import Ingredient
+from ..enums import DrinkTypeEnum
 
 class Drink(BaseORMModel):
     __tablename__ = "drinks"
-
-    # id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    active: Mapped[bool] = mapped_column(Boolean, default=True)
-    name: Mapped[str] = mapped_column(String, nullable=False, unique=True)
-    description: Mapped[str] = mapped_column(String, nullable=True)
-    _ingredients: Mapped[str] = mapped_column('ingredients', String, nullable=True)
-    type: Mapped[str] = mapped_column(String, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean(), default=True)
+    name: Mapped[str] = mapped_column(String(), nullable=False, unique=True)
+    description: Mapped[str] = mapped_column(String(), nullable=True)
+    type: Mapped[DrinkTypeEnum] = mapped_column(String(), nullable=False)
     production_cost: Mapped[float] = mapped_column(Numeric(12,2), nullable= False)
     mark_up_percentage: Mapped[float] = mapped_column(Numeric(5,2), nullable=False)
-    sale_price: Mapped[float] = mapped_column(Numeric(12, 2),Computed("(production_cost * (1 + (mark_up_percentage / 100.0)))", persisted=True),nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    ingredient_list: Mapped[list['DrinkIngredient']] = relationship(
+        'DrinkIngredient',
+        cascade='all, delete-orphan',
+        lazy='immediate',
+    )
 
-    @property
-    def ingredients(self):
-        val = getattr(self, "_ingredients", None)
-        if not val:
-            return None
-        try:
-            return json.loads(val)
-        except Exception:
-            return None
+    ingredients: Mapped[list['Ingredient']] = relationship(
+        secondary='drink_ingredients',
+        cascade='all, delete-orphan',
+        lazy='immediate',
+        viewonly=True,
+    )
 
-    @ingredients.setter
-    def ingredients(self, value):
-        if value is None:
-            setattr(self, "_ingredients", None)
-        else:
-            setattr(self, "_ingredients", json.dumps(value))
+    __table_args__ = (
+        CheckConstraint(
+            type.in_([e.value for e in DrinkTypeEnum]),
+            name="drink_type_constraint",
+        ),
+    )
 
+class DrinkIngredient(SecondaryORMTable):
+    __tablename__  = 'drink_ingredients'
+    
+    drink_id: Mapped[int] = mapped_column(ForeignKey("drinks.id"), primary_key=True, nullable=False)
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"), primary_key=True, nullable=False)
+    quantity: Mapped[float] = mapped_column(Float(), nullable=False)
+        
+__all__ = ['Drink', 'DrinkIngredient']
 
-__all__ = ['Drink']
+  

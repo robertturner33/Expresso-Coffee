@@ -38,12 +38,10 @@ DATE_FORMATS = {
 def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
     """
     Validates that a value matches a given regex pattern.
-
     Args:
         value: The value to validate.
         pattern: The regex pattern to match against.
         error_msg: The error message to raise if validation fails. Optional.
-
     Returns:
         The original value.
     Raises:
@@ -56,10 +54,7 @@ def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
             )
     return value
 
-
-def length_validator(
-    value: T, min_len: int | None = None, max_len: int | None = None
-) -> T:
+def length_validator(value: T , min_len: int | None = None, max_len: int | None = None) -> T:
     """Validates that the length of a value is within the specified bounds.
 
     The function supports strings, lists, tuples, and integers. For integers, the length
@@ -291,54 +286,8 @@ def float_validator(
     return value
 
 
-def non_empty_list_validator(value: Any) -> list | None:
-    """
-    Validates that a value is a non-empty list.
 
-    Args:
-        value: The value to validate.
-
-    Returns:
-        The same list if valid.
-
-    Raises:
-        ValueError: If the value is not a non-empty list.
-    """
-    if value is None:
-        return
-    if not isinstance(value, list):
-        raise TypeError("Value must be a list.")
-    if len(value) == 0:
-        raise ValueError("List cannot be empty.")
+def conditional_validator(value:T, cb: Callable[[T], Any], msg: str |None = None) -> T:
+    if not cb(value):
+        raise ValueError(msg or 'Value does not meet condition.')
     return value
-
-
-def promo_name_validator(name: Any, max_length: int | None = 25) -> str | None:
-    """
-    Validates a promocode's name.
-
-    Rules:
-    - Max 25 characters
-    - Letters and numbers only
-    - Must start with a letter
-    """
-    if name is None:
-        return None
-
-    if not isinstance(name, str):
-        raise TypeError("Name must be a string")
-
-    if max_length is not None and len(name) > max_length:
-        raise ValueError(f"Name must be at most {max_length} characters")
-    name = name.strip()
-
-    if len(name) == 0 or len(name) > 25:
-        raise ValueError("Name must be between 1 and 25 characters")
-
-    if not name[0].isalpha():
-        raise ValueError("Name must start with a letter")
-
-    if not re.fullmatch(r"[A-Z0-9]+", name):
-        raise ValueError("Name contains invalid characters. Only letters and numbers")
-
-    return name
