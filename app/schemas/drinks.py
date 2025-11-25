@@ -78,7 +78,6 @@ class DrinkRead(DrinkBase, ModelReadSchemaWithIDDates):
     def _extract_ingredients(cls, data: Any) -> Any:
         """Convert ingredient_list associations to IngredientEntry format."""
         if hasattr(data, 'ingredient_list'):
-            # ORM object - extract from relationship
             ingredients = []
             for assoc in data.ingredient_list:
                 ingredients.append({

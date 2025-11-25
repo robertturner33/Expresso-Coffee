@@ -14,7 +14,6 @@ class DrinksService:
             ingredient_ids = [ing.id for ing in payload.ingredients]
             await self._verify_ingredient_ids(ingredient_ids)
         
-        # Map 'ingredients' to 'ingredient_list' for the repository
         drink_data = payload.model_dump()
         drink_data['ingredient_list'] = drink_data.pop('ingredients', [])
         
