@@ -29,7 +29,6 @@ class GiftCardUpdate(ModelUpdateSchema):
         str | None, 
         BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$"))
     ] = Field(default=None)
-
     initial_balance: Annotated[
         float | None, 
         BeforeValidator(lambda v: number_validator(v, precision=2, allow_zero=False, allow_negative=False, cb=lambda  x: x % 5 == 0))

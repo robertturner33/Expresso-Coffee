@@ -1,6 +1,8 @@
+from datetime import date
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..exceptions import NotFoundError
+
 
 class GiftCardService:
     async def create(self, create_data: GiftCardCreate) -> GiftCardRead:
@@ -13,7 +15,9 @@ class GiftCardService:
             GiftCardRead: The created gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
         """
-        gift_card = await gift_card_repository.create(**create_data.model_dump())
+        gift_card_data = create_data.model_dump()
+        gift_card_data["purchase_date"] = date.today()
+        gift_card = await gift_card_repository.create(**gift_card_data)
         return GiftCardRead.model_validate(gift_card)
 
     async def update(self, id: int, update_data: GiftCardUpdate) -> GiftCardRead:
@@ -28,7 +32,9 @@ class GiftCardService:
             GiftCardRead: The updated gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
         """
-        gift_card = await gift_card_repository.update(id, **update_data.model_dump(exclude_none=True))
+        gift_card = await gift_card_repository.update(
+            id, **update_data.model_dump(exclude_none=True)
+        )
         if not gift_card:
             raise NotFoundError(f"Gift card with ID {id}")
         if gift_card.remaining_balance <= 0:
