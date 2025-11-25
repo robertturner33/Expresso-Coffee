@@ -1,17 +1,34 @@
 from __future__ import annotations
-from app.exceptions import BadRequest, NotFound
-from app.schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
 from app.repositories.drinks import drinks_repository
 from app.repositories.ingredients import ingredients_repository
+from app.schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
+from app.exceptions import BadRequest
 
 
 class DrinksService:
-    """
-    Service layer for Drink use cases.
-    - Validates the incoming payload using DrinkCreate.
-    - Delegates DB logic to DrinksRepository.
-    - Returns DrinkRead for API responses.
-    """
+    """Service layer for Drink use cases."""
+
+    async def create(self, payload: DrinkCreate) -> DrinkRead:
+        """Create a new drink."""
+        if payload.ingredients:
+            ingredient_ids = [ing.id for ing in payload.ingredients]
+            await self._verify_ingredient_ids(ingredient_ids)
+        
+        # Map 'ingredients' to 'ingredient_list' for the repository
+        drink_data = payload.model_dump()
+        drink_data['ingredient_list'] = drink_data.pop('ingredients', [])
+        
+        drink = await drinks_repository.create(**drink_data)
+        return DrinkRead.model_validate(drink)
+
+    async def update_drink_ingredients(self, drink_id: int, payload: DrinkUpdateIngredients) -> DrinkRead:
+        """Update the ingredients list for an existing drink."""
+        if payload.ingredients:
+            ingredient_ids = [ing.id for ing in payload.ingredients]
+            await self._verify_ingredient_ids(ingredient_ids)
+        
+        drink = await drinks_repository.update_drink_ingredients(drink_id, payload)
+        return DrinkRead.model_validate(drink)
 
     @staticmethod
     async def _verify_ingredient_ids(ingredient_ids: list[int]) -> None:
@@ -23,75 +40,6 @@ class DrinksService:
         missing = set(ingredient_ids) - existing_ids
         if missing:
             raise BadRequest(f"Invalid ingredient IDs: {sorted(missing)}")
-
-    @staticmethod
-    async def create_drink(payload: dict) -> dict:
-        dto = DrinkCreate.model_validate(payload)
-        if dto.active is None:
-            raise BadRequest("active field is required")
-        
-        
-        if dto.ingredients:
-            ingredient_ids = [ing.id for ing in dto.ingredients]
-            await DrinksService._verify_ingredient_ids(ingredient_ids)
-        
-        drink_obj = await drinks_repository.create_drink(dto)
-        
-        
-        response = {
-            'id': drink_obj.id,
-            'name': drink_obj.name,
-            'active': drink_obj.active,
-            'description': drink_obj.description,
-            'type': drink_obj.type,
-            'production_cost': float(drink_obj.production_cost),
-            'mark_up_percentage': float(drink_obj.mark_up_percentage),
-            'created_at': drink_obj.created_at,
-            'updated_at': drink_obj.updated_at,
-            'ingredients': getattr(drink_obj, '_ingredient_entries', []),
-        }
-        
-        
-        response['sale_price'] = response['production_cost'] * (1.0 + (response['mark_up_percentage'] / 100.0))
-        
-        return response
-
-    @staticmethod
-    async def update_drink_ingredients(drink_id: int, payload: dict) -> dict:
-        """
-        Update the ingredients list for an existing drink.
-        - Validates the incoming payload using DrinkUpdateIngredients.
-        - Validates ingredient IDs exist.
-        - Delegates DB logic to DrinksRepository.
-        - Returns updated drink data for API responses.
-        """
-        dto = DrinkUpdateIngredients.model_validate(payload)
-        
-        
-        if dto.ingredients:
-            ingredient_ids = [ing.id for ing in dto.ingredients]
-            await DrinksService._verify_ingredient_ids(ingredient_ids)
-        
-        drink_obj = await drinks_repository.update_drink_ingredients(drink_id, dto)
-        
-        
-        response = {
-            'id': drink_obj.id,
-            'name': drink_obj.name,
-            'active': drink_obj.active,
-            'description': drink_obj.description,
-            'type': drink_obj.type,
-            'production_cost': float(drink_obj.production_cost),
-            'mark_up_percentage': float(drink_obj.mark_up_percentage),
-            'created_at': drink_obj.created_at,
-            'updated_at': drink_obj.updated_at,
-            'ingredients': getattr(drink_obj, '_ingredient_entries', []),
-        }
-        
-        
-        response['sale_price'] = response['production_cost'] * (1.0 + (response['mark_up_percentage'] / 100.0))
-        
-        return response
 
 
 drinks_service = DrinksService()
