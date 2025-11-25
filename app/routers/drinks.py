@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
-from app.schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
-from app.services.drinks import drinks_service
+from ..schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
+from ..services.drinks import drinks_service
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 from sqlalchemy import select
-from app.db import database_connector
-from app.models.ingredient import Ingredient
-from app.schemas.ingredients import IngredientCreate
+from ..db import database_connector
+from ..models.ingredient import Ingredient
+from ..schemas.ingredients import IngredientCreate
 
 
 class IngredientRepository:
