@@ -252,8 +252,15 @@ def date_time_validator(
                 f"Value '{value}' does not match expected format: {friendly_format}"
             )
 
-        if not allow_past and dt < datetime.now():
-            raise ValueError(f"Past dates are not allowed: {value}")
+        if not allow_past:
+            has_time = any(x in allowed_format for x in ["%H", "%M", "%S", "%I", "%p"])
+
+            if has_time:
+                if dt < datetime.now():
+                    raise ValueError(f"Past dates are not allowed: {value}")
+            else:
+                if dt.date() < datetime.now().date():
+                    raise ValueError(f"Past dates are not allowed: {value}")
 
         if convert_to_date:
             return dt.date()
