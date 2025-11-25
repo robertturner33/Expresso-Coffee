@@ -204,10 +204,10 @@ async def test_update_vendor_name(async_client):
 @pytest.mark.asyncio
 async def test_get_vendor_by_name(async_client):
     create_payload = {
-        "company_name": "Tech Solutions Inc",
+        "company_name": "Some Bread Company",
         "addresses": [
             {
-                "street": "500 Tech Ave",
+                "street": "500 Donut Ave",
                 "city": "San Francisco",
                 "state": "CA",
                 "zip": "94105",
@@ -216,7 +216,7 @@ async def test_get_vendor_by_name(async_client):
         "contacts": [
             {
                 "name": "Jane Smith",
-                "email": "jane@tech.com",
+                "email": "jane@mail.com",
                 "title": "Director",
                 "phone_number": "4155551234",
             }

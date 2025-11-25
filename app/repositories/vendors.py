@@ -47,7 +47,7 @@ class VendorRepository:
             vendor_data.pop("contacts") if "contacts" in vendor_data else None
         )
 
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             stmt = (
                 select(Vendor)
                 .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
