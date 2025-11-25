@@ -1,4 +1,3 @@
-"""Module containing all promo code data objects"""
 
 from pydantic import (
     BeforeValidator,

@@ -20,7 +20,7 @@ async def create(promo: PromoCreate):
     return await promo_code_service.create_promo(promo)
 
 
-@promo_code_router.get("/{name}", response_model=PromoCodeRead)
+@promo_code_router.get("/name/{name}", response_model=PromoCodeRead)
 async def read_by_name(name: str):
     """Retrieve a promo code by name.
 
