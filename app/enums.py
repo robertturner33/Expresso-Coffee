@@ -8,6 +8,17 @@ class ProductTypeEnum(str, Enum):
     DRINK = "drink"
     MERCHANDISE = "merchandise"
 
+
+class IngredientUnitEnum(str, Enum):
+    G ="g"
+    LBS = "lbs", 
+    C = "c", 
+    OZ ="oz", 
+    FL_OZ = "fl_oz", 
+    L = "L", 
+    PT ="pt", 
+    QT ="qt"
+
 class DrinkTypeEnum(str, Enum):
     COFFEE = "coffee"
     ESPRESSO = "espresso"

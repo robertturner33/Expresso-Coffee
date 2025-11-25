@@ -1,38 +1,25 @@
-from __future__ import annotations
-from sqlalchemy import select
 from ..db import database_connector
 from ..models.ingredient import Ingredient
-from ..schemas.ingredients import IngredientCreate
+
 
 
 class IngredientRepository:
     """Repository for Ingredient CRUD operations."""
+    _instance: 'IngredientRepository | None' = None
 
-    async def create(self, ingredient: IngredientCreate) -> Ingredient:
+    def __new__(cls) -> "IngredientRepository":
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    async def create(cls, **create_data: dict) -> Ingredient:
         """Persist a new Ingredient and return it. (No business logic)."""
         async with database_connector.get_async_session() as session:
-            db_ingredient = Ingredient(
-                name=ingredient.name,
-                active=ingredient.active,
-                purchasing_cost=float(ingredient.purchasing_cost),
-                unit_amount=float(ingredient.unit_amount),
-                unit_of_measure=ingredient.unit_of_measure,
-                allergens=ingredient.allergens,
-            )
-            session.add(db_ingredient)
+            ingredient =  Ingredient(**create_data)
+            session.add(ingredient)
             await session.commit()
-            await session.refresh(db_ingredient)
-            return db_ingredient
-
-    async def get_existing_ingredient_ids(self, ingredient_ids: list[int]) -> set[int]:
-        """Return a set of ingredient IDs that currently exist in the database."""
-        if not ingredient_ids:
-            return set()
-        async with database_connector.get_async_session() as session:
-            result = await session.execute(
-                select(Ingredient.id).where(Ingredient.id.in_(ingredient_ids))
-            )
-            return {row[0] for row in result.all()}
-
-
-ingredients_repository = IngredientRepository()
+            await session.refresh(ingredient)
+            return ingredient
+        

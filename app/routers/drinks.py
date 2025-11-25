@@ -1,16 +1,12 @@
 from fastapi import APIRouter
-from ..schemas.drinks import DrinkCreate, DrinkUpdateIngredients
-from ..services.drinks import drinks_service
+from ..schemas.drinks import DrinkCreateSchema, DrinkReadSchema
+from ..services.drinks import DrinksService
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
 
 
-@router.post("", status_code=201)
-async def create_drink(drink: DrinkCreate):
-    return await drinks_service.create(drink)
+@router.post("", status_code=201, response_model=DrinkReadSchema)
+async def create_drink(drink: DrinkCreateSchema) -> DrinkReadSchema:
+    return await DrinksService.create(drink)
 
-
-@router.patch("/{drink_id}/ingredients", status_code=200)
-async def update_drink_ingredients(drink_id: int, payload: DrinkUpdateIngredients):
-    return await drinks_service.update_drink_ingredients(drink_id, payload)
 

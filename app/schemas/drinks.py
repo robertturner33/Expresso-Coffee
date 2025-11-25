@@ -1,101 +1,47 @@
-from __future__ import annotations
-from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Optional, Annotated, Literal, Any
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
-from .base import ModelReadSchemaWithIDDates
+from typing import Annotated
+from pydantic import computed_field, BeforeValidator, Field
+from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
+from .ingredients import IngredientItemCreateSchema, IngredientItemReadSchema
 from ..enums import DrinkTypeEnum
+from ..validators import name_validator, number_validator, length_validator
 
-def _two_decimals(value: float) -> float:
-    d = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return float(d)
-
-
-class IngredientEntry(BaseModel):
-    id: int
-    amount: Annotated[float, Field(gt=0)]
-    unit: Literal["mL", "tbsp", "tsp"]
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-
-class DrinkBase(BaseModel):
-    name: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9' ]{1,100}$")]
-    active: bool
-    description: Annotated[str, Field(min_length=1, max_length=200)]
-    ingredients: Optional[List[IngredientEntry]] = None
-    type: Annotated[str, Field(description="Allowed drink type")]
-    production_cost: Annotated[float, Field(ge=0)]
-    mark_up_percentage: Annotated[float, Field(ge=0)]
+class DrinkCreateSchema(ModelCreateSchema):
+    name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=100))] = Field()
+    description: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=200))] = Field()
+    ingredients: Annotated[list[IngredientItemCreateSchema], BeforeValidator(lambda v: length_validator(v, min_len=1))] = Field()
+    type: DrinkTypeEnum = Field()
+    production_cost: Annotated[
+        float, 
+        BeforeValidator(lambda v: number_validator(v, precision=2, allow_negative=False))
+    ] = Field()
+    mark_up_percentage: Annotated[
+        float, 
+        BeforeValidator(lambda v: number_validator(v, precision=2, allow_negative=False))
+    ] = Field()
 
 
 
-    @field_validator("name", mode="before")
-    @classmethod
-    def _name_strip(cls, v: str) -> str:
-        return v.strip() if isinstance(v, str) else v
+class DrinkReadSchema(ModelReadSchemaWithIDDates):
+    name: str= Field()
+    description: str = Field()
+    ingredients:  list[IngredientItemReadSchema] = Field()
+    type: DrinkTypeEnum = Field()
+    production_cost: float = Field()
+    mark_up_percentage: float = Field()
 
-    @field_validator("description", mode="before")
-    @classmethod
-    def _description_strip(cls, v: str) -> str:
-        return v.strip() if isinstance(v, str) else v
-
-    @field_validator("type", mode="before")
-    @classmethod
-    def _normalize_type(cls, v: str) -> str:
-        return v.strip().lower() if isinstance(v, str) else v
-
-    @field_validator("type", mode="after")
-    @classmethod
-    def _validate_type(cls, v: str) -> str:
-        allowed = {drink_type.value.lower() for drink_type in DrinkTypeEnum}
-        if v not in allowed:
-            raise ValueError("type is not allowed for drinks")
-        return v
-
-    @field_validator("production_cost", mode="after")
-    @classmethod
-    def _round_production_cost(cls, v: float) -> float:
-        return _two_decimals(v)
-
-    @field_validator("mark_up_percentage", mode="after")
-    @classmethod
-    def _validate_markup(cls, v: float) -> float:
-        if float(v) != float(int(v)):
-            raise ValueError("mark_up_percentage must be a whole number")
-        return float(int(v))
-
-
-class DrinkCreate(DrinkBase):
-    pass
-
-
-class DrinkRead(DrinkBase, ModelReadSchemaWithIDDates):
-    
-    @model_validator(mode='before')
-    @classmethod
-    def _extract_ingredients(cls, data: Any) -> Any:
-        """Convert ingredient_list associations to IngredientEntry format."""
-        if hasattr(data, 'ingredient_list'):
-            ingredients = []
-            for assoc in data.ingredient_list:
-                ingredients.append({
-                    'id': assoc.ingredient_id,
-                    'amount': float(assoc.quantity),
-                    'unit': assoc.unit
-                })
-            data.ingredients = ingredients
-        return data
 
     @computed_field
     @property
     def sale_price(self) -> float:
-        price = self.production_cost * (1.0 + (self.mark_up_percentage / 100.0))
-        return _two_decimals(price)
+        ingredients_cost = sum([i.get_sale_price() for i in self.ingredients])
+        pre_sale_cost = self.production_cost + ingredients_cost
+        return pre_sale_cost + (pre_sale_cost * (self.mark_up_percentage / 100))
 
-
-class DrinkUpdateIngredients(BaseModel):
+class DrinkUpdateSchema(ModelUpdateSchema):
     """Schema for updating the ingredients list of a drink."""
-    ingredients: List[IngredientEntry]
+    ingredients: Annotated[
+        list[IngredientItemCreateSchema] | None, 
+        BeforeValidator(lambda v: length_validator(v, min_len=1))
+    ] = Field()
 
-    model_config = ConfigDict(from_attributes=True)
+

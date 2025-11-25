@@ -12,7 +12,6 @@ async def test_create_valid_ingredient_returns_201_and_json(async_client):
         "purchasing_cost": 1.25,
         "unit_amount": 100.00,
         "unit_of_measure": "g",
-        "allergens": None,
     }
 
     resp = await async_client.post("/ingredients", json=body)
@@ -36,7 +35,7 @@ async def test_create_valid_ingredient_returns_201_and_json(async_client):
     assert float(data["purchasing_cost"]) == body["purchasing_cost"]
     assert float(data["unit_amount"]) == body["unit_amount"]
     assert data["unit_of_measure"] == body["unit_of_measure"]
-    assert data["allergens"] == body["allergens"]
+    assert data["allergens"] == body["allergens"] or []
 
 
 @pytest.mark.asyncio
