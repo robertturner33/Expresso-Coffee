@@ -120,3 +120,48 @@ class TestGiftCard:
             assert resp.status_code == 200
             assert resp_data.get("remaining_balance", None) == 0.00
             assert resp_data.get("active", None) is False
+
+    class TestRead:
+        @fixture(scope="function")
+        async def created_gift_card(self, async_client):
+            payload = gift_cards.valid_gift_cards[0]
+            resp = await async_client.post("/giftcards", json=payload)
+            return resp.json()
+
+        @staticmethod
+        @mark.asyncio
+        async def test_read_gift_card_by_id_returns_200_and_gift_card(
+            async_client, created_gift_card
+        ):
+            gift_card_id = created_gift_card["id"]
+            resp = await async_client.get(f"/giftcards/{gift_card_id}")
+            resp_data: dict = resp.json()
+
+            assert resp.status_code == 200
+            assert resp_data["id"] == gift_card_id
+            assert resp_data["code"] == created_gift_card["code"]
+            assert resp_data["initial_balance"] == created_gift_card["initial_balance"]
+            assert (
+                resp_data["remaining_balance"]
+                == created_gift_card["remaining_balance"]
+            )
+            assert resp_data["active"] == created_gift_card["active"]
+
+        @staticmethod
+        @mark.asyncio
+        async def test_read_gift_card_by_code_returns_200_and_gift_card(
+            async_client, created_gift_card
+        ):
+            gift_card_code = created_gift_card["code"]
+            resp = await async_client.get(f"/giftcards/{gift_card_code}")
+            resp_data: dict = resp.json()
+
+            assert resp.status_code == 200
+            assert resp_data["id"] == created_gift_card["id"]
+            assert resp_data["code"] == gift_card_code
+            assert resp_data["initial_balance"] == created_gift_card["initial_balance"]
+            assert (
+                resp_data["remaining_balance"]
+                == created_gift_card["remaining_balance"]
+            )
+            assert resp_data["active"] == created_gift_card["active"]

@@ -2,6 +2,7 @@ from datetime import date
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..exceptions import NotFoundError
+from fastapi import HTTPException
 
 
 class GiftCardService:
@@ -41,6 +42,44 @@ class GiftCardService:
             gift_card.active = False
             gift_card = await gift_card_repository.update(gift_card)
         return GiftCardRead.model_validate(gift_card)
+    
+    async def read(self, code: str | None = None, id: int | None = None) -> GiftCardRead:
+        """Retrieve a gift card by its code or ID.
+
+        Args:
+            code (str | None): The code of the gift card to retrieve.
+            id (int | None): The ID of the gift card to retrieve. 
+        Returns:
+            GiftCardRead: The retrieved gift card as a Pydantic model.
+            
+        Raises:
+            HTTPException: 404 if gift card not found.
+        """
+        gift_card = await gift_card_repository.read(code=code, id=id)
+        if gift_card is None:
+            raise HTTPException(status_code=404, detail="Gift card not found")
+        return GiftCardRead.model_validate(gift_card)
+
+    async def read_identifier(self, identifier: str) -> GiftCardRead:
+        """Retrieve a gift card by identifier (ID or code).
+
+        If the identifier is numeric, it's treated as an ID.
+        Otherwise, it's treated as a code.
+
+        Args:
+            identifier (str): The ID (numeric) or code of the gift card.
+            
+        Returns:
+            GiftCardRead: The retrieved gift card as a Pydantic model.
+            
+        Raises:
+            HTTPException: 404 if gift card not found.
+        """
+        try:
+            id_value = int(identifier)
+            return await self.read(id=id_value)
+        except ValueError:
+            return await self.read(code=identifier)
 
 
 gift_card_service = GiftCardService()

@@ -21,6 +21,19 @@ async def create(gift_card: GiftCardCreate):
     return await gift_card_service.create(gift_card)
 
 
+@gift_card_router.get("/{identifier}", response_model=GiftCardRead)
+async def read(identifier: str):
+    """Retrieve a gift card by ID or code.
+
+    Args:
+        identifier (str): The ID (numeric) or code of the gift card to retrieve.
+
+    Returns:
+        GiftCardRead: The gift card.
+    """
+    return await gift_card_service.read_identifier(identifier)
+
+
 @gift_card_router.patch(
     "/{id}", response_model=GiftCardRead, status_code=status.HTTP_200_OK
 )
@@ -36,5 +49,5 @@ async def update(id: int, gift_card: GiftCardUpdate):
         GiftCardRead: The updated gift card.
     """
     return await gift_card_service.update(id, gift_card)
-    
+
 

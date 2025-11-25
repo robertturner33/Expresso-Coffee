@@ -52,5 +52,37 @@ class GiftCardRepository:
             await session.refresh(gift_card)
             return gift_card
 
+    async def read(self, code: str | None = None, id: int | None = None) -> GiftCard | None:
+        """Retrieve a GiftCard by its code or ID.
+
+        This method searches for a gift card in the database using either
+        the code or id parameter. Only one parameter should be provided at a time.
+        If both are provided, code takes precedence. If neither is provided,
+        the method returns None.
+
+        Args:
+            code (str | None, optional): The unique code of the gift card to retrieve.
+                Defaults to None.
+            id (int | None, optional): The ID of the gift card to retrieve.
+                Defaults to None.
+
+        Returns:
+            GiftCard | None: The GiftCard object if found, otherwise None.
+                Returns None if:
+                - No matching record is found in the database
+                - Neither code nor id is provided
+        """
+        async with database_connector.get_async_session() as session:
+            if code is not None:
+                result = await session.execute(
+                    select(GiftCard).where(GiftCard.code == code)
+                )
+                return result.scalar_one_or_none()
+            if id is not None:
+                result = await session.execute(
+                    select(GiftCard).where(GiftCard.id == id)
+                )
+                return result.scalar_one_or_none()
+            return None
 
 gift_card_repository = GiftCardRepository()
