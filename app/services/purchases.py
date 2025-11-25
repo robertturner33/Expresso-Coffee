@@ -1,9 +1,7 @@
-from http import HTTPStatus
-from fastapi import HTTPException
 from ..repositories.purchases import purchases_repository
 from ..services.products import ProductService, ProductReadSchema
 from ..schemas.purchases import PurchaseCreate, PurchaseRead
-from ..schemas.customers import CustomerReadSchema
+
 
 class PurchaseService:
     async def create_purchase(self, payload: PurchaseCreate):

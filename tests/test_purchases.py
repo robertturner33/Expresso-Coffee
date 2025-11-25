@@ -5,7 +5,7 @@ from .mock_data.vendors import valid_vendors
 from .mock_data.products import valid_products
 from .mock_data.customers import valid_customers
 from .mock_data import purchases
-from app.utils.common import is_dict_subset
+
 
 class TestPurchase:
     class TestCreate:
