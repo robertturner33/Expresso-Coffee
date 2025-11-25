@@ -1,20 +1,25 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import IntegrityError
+from ..db import database_connector
 from ..models.ingredient import Ingredient
-from ..schemas.ingredients import IngredientCreate
+
+
 
 class IngredientRepository:
-    def __init__(self, db: AsyncSession):
-        self.db = db
+    """Repository for Ingredient CRUD operations."""
+    _instance: 'IngredientRepository | None' = None
 
-    async def create(self, ingredient: IngredientCreate) -> Ingredient:
-        db_ingredient = Ingredient(**ingredient.model_dump())
-        self.db.add(db_ingredient)
+    def __new__(cls) -> "IngredientRepository":
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    async def create(cls, **create_data: dict) -> Ingredient:
+        """Persist a new Ingredient and return it. (No business logic)."""
+        async with database_connector.get_async_session() as session:
+            ingredient =  Ingredient(**create_data)
+            session.add(ingredient)
+            await session.commit()
+            await session.refresh(ingredient)
+            return ingredient
         
-        try:
-            await self.db.commit()
-            await self.db.refresh(db_ingredient)
-            return db_ingredient
-        except IntegrityError as e:
-            await self.db.rollback()
-            raise ValueError(f"Database integrity error: {e}")
