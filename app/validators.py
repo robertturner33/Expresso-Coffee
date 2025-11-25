@@ -55,6 +55,7 @@ PATTERN_DESCRIPTIONS = {
     r"^[A-Z][A-Z0-9]*$": "uppercase letters and numbers, must start with a letter",
     r"^[A-Za-z0-9 .,!?:%;/()$]+$": "letters, numbers, spaces, and common punctuation (.,!?:%;/()$)",
     r"^[A-Za-z](?:[A-Za-z\s'-]*[A-Za-z])?$": "letters, spaces, apostrophes, and hyphens, must start and end with a letter",
+    r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$": "16 alphanumeric characters in format XXXX-XXXX-XXXX-XXXX",
 }
 
 

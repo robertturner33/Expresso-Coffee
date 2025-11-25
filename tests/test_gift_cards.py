@@ -5,7 +5,7 @@ import pytest
 async def test_create_gift_card(async_client):
     payload = {
         "code": "GIFT-2022-5WEB-7XYZ",
-        "purchase_date": "10/30/2025",
+        "purchase_date": "11/30/2025",
         "initial_balance": "100.0",
         "remaining_balance": "100.0",
         "active": True,
@@ -36,7 +36,7 @@ async def test_create_gift_card_invalid_code_400(async_client):
     assert resp.status_code == 400
     assert (
         body["detail"][0]
-        == "Value error, Code must be in format 'DDDD-DDDD-DDDD-DDDD' with alphanumeric characters."
+        == "Value error, Value must contain only 16 alphanumeric characters in format XXXX-XXXX-XXXX-XXXX"
     )
 
 
@@ -51,10 +51,7 @@ async def test_create_gift_card_validation_400(async_client):
     resp = await async_client.post("/giftcards", json=payload)
     body = resp.json()
     assert resp.status_code == 400
-    assert (
-        body["detail"][0]
-        == "Value error, Initial balance must be greater than zero and divisible by 5."
-    )
+    assert body["detail"][0] == "Value error, Value cannot be zero."
 
 
 @pytest.mark.asyncio
