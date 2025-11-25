@@ -246,7 +246,7 @@ def number_validator(value: T, precision: int = 2, allow_negative: bool = True, 
             raise ValueError("Value does not meet validation criteria.")
     return value
 
-def float_validator(value: Any, precision: int = 2, allow_negative: bool = True ) -> float | None:
+def float_validator(value: Any, precision: int = 2, allow_negative: bool = True ,none_zero: bool = True) -> float | None:
     """
     Validates that a value is a float with specified precision.
 
@@ -267,6 +267,8 @@ def float_validator(value: Any, precision: int = 2, allow_negative: bool = True 
             return round(float(value), precision)
         if len(str(value).split('.')[-1]) > precision:
             raise ValueError(f"Value must have at most {precision} decimal places.")
+        if not none_zero and value == 0:
+            raise ValueError("Value must be non-zero.")
     return value
 
 

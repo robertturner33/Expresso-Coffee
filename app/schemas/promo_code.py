@@ -1,70 +1,73 @@
 """Module containing all promo code data objects"""
-from pydantic import Field, BeforeValidator, AfterValidator, model_validator
-from datetime import date
+
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    Field,
+    model_validator,
+)
+from datetime import date, datetime
 from typing import Annotated
-from ..utils.date_time import parse_date_from_string
 from ..validators import (
     date_time_validator,
-    number_validator,
+    float_validator,
     regex_validator,
-    name_validator
 )
 from ..enums import PromoCodeType
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates
+from.base import ModelCreateSchema, ModelReadSchemaWithIDDates,PlainSerializer
 from ..utils.date_time import format_date_as_string
-from .base import PlainSerializer 
-
 
 class PromoCreate(ModelCreateSchema):
     name: Annotated[
-        str, 
-        AfterValidator(lambda x: name_validator(x, max_len=25)),
-        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Z0-9]+$"))
-    ] = Field()
+        str,
+        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Z][A-Z0-9]*$"))
+    ] = Field(min_length=1, max_length=25)
+    
     description: Annotated[
         str,
-        AfterValidator(lambda x: name_validator(x, max_len=75)),
-        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Za-z0-9 %.,!'-]+$"))
-    ] = Field()
+        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Za-z0-9 .,!?:%;/()]+$"))
+    ] = Field(min_length=1, max_length=75)
+    
     type: PromoCodeType = Field()
+    
     amount: Annotated[
         float,
-        BeforeValidator(lambda v: number_validator(v, precision=2, allow_zero=False, allow_negative=False))
+        BeforeValidator(
+            lambda x: float_validator(
+                x, precision=2, allow_negative=False, none_zero=True
+            )
+        ),
     ] = Field()
-    start_date: Annotated[
-        date,
-        BeforeValidator(lambda v: date_time_validator(v, allowed_format="%m/%d/%Y"))
-    ] = Field()
-    end_date: Annotated[
-        date,
-        BeforeValidator(lambda v: date_time_validator(v, allowed_format="%m/%d/%Y"))
-    ] = Field()
+    
+    start_date: Annotated[date, BeforeValidator(date_time_validator)] = Field()
+    end_date: Annotated[date, BeforeValidator(date_time_validator)] = Field()
+    
     minimum_purchase_amount: Annotated[
         float,
-        BeforeValidator(lambda v: number_validator(v, precision=2, allow_zero=False, allow_negative=False))
+        BeforeValidator(
+            lambda x: float_validator(
+                x, precision=2, allow_negative=False, none_zero=True
+            )
+        ),
     ] = Field()
 
     @model_validator(mode="after")
-    def validate_dates_and_amount(self):
-        """Validate that end_date is after start_date and amount follows type rules.
+    def validate_business_rules(self) -> "PromoCreate":
+        """Validate business rules: dates and amount based on type.
         
-        Returns:
-            PromoCreate: The validated instance.
-            
-        Raises:
-            ValueError: If validation fails.
+        Returns the validated instance or raises ValueError when validation fails.
         """
-        # Validate dates
         if self.end_date <= self.start_date:
-            raise ValueError("End date must occur after start date.")
+            raise ValueError("end_date must be after start_date")
         
-        # Validate amount based on type
         if self.type == PromoCodeType.PERCENT:
             if not float(self.amount).is_integer():
                 raise ValueError("Amount must be a whole number when type is 'percent'.")
         elif self.type == PromoCodeType.FLAT:
-            if self.amount <= 0:
-                raise ValueError("Amount must be greater than 0.")
+            if round(self.amount, 2) != self.amount:
+                raise ValueError(
+                    "Amount only supports two decimal precision when type is 'flat'."
+                )
         
         return self
 
