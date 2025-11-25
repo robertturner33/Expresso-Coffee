@@ -1,11 +1,12 @@
 from __future__ import annotations
 from typing import Annotated
-from pydantic import Field, computed_field, BeforeValidator, PlainSerializer
+from pydantic import AfterValidator, Field, computed_field, BeforeValidator, PlainSerializer
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
 from .products import ProductItemCreateSchema, ProductItemReadSchema, ProductReadBaseSchema
 from .promo_code import PromoCodeRead
 from .gift_cards import GiftCardRead
 from ..enums import PurchasePaymentTypeEnum
+from ..validators import length_validator, conditional_validator
 
 
 class PurchaseProductRead(ModelReadSchema):
@@ -17,7 +18,17 @@ class PurchaseCreate(ModelCreateSchema):
     customer_id: int | None = Field(default=None)
     promo_code_id: int | None = Field(default=None)
     gift_card_id: int | None = Field(default=None)
-    product_list: list[ProductItemCreateSchema] = Field(default_factory=list)
+    products: Annotated[
+        list[ProductItemCreateSchema], 
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+        AfterValidator(
+            lambda x: conditional_validator(
+                x, 
+                cb = lambda x: not any([e for e in x if e.quantity == 0]),
+                msg = "Each item must have quantity of at least 1."
+            )
+        )
+    ] = Field()
     payment_method: PurchasePaymentTypeEnum = Field()
 
 

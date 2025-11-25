@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime, date
 import re
 from re import fullmatch, compile, match
@@ -70,15 +71,14 @@ def length_validator(value: T , min_len: int | None = None, max_len: int | None 
         def custom_message(limit, limit_type):
             if limit_type == 'min':
                 if isinstance(value, str):
-                    msg =  "Value does not meet minimum required length of"
+                    return  f"Value does not meet minimum required length of {limit}."
                 else:
-                    msg = "Value must contain at least one item."
+                    return  f"Value must contain at least {limit} item{'s' if limit > 1 else ''}."
             else:
                 if isinstance(value, str):
-                    msg =  "Value must not exceed maximum allowed length of"
+                    return "Value must not exceed maximum allowed length of {limit}"
                 else:
-                    msg = "Value must not exceed item count of"
-            return f"{msg} {limit}"
+                    return f"Value must not exceed {limit} item{'s' if limit > 1 else ''}"
 
 
 
@@ -327,28 +327,7 @@ def promo_desc_validator(desc: Any, max_length: int | None = 75) -> str | None:
 
     return desc
 
-def normalize_payment_method(v: Any) -> str:
-    if isinstance(v, str):
-        return v.strip().lower()
-    raise TypeError("payment_method must be a string")
-
-
-def validate_payment_method(v: str) -> str:
-    allowed = {"cash", "credit", "gift_card", "debit"}
-    if v not in allowed:
-        raise ValueError(f"payment_method must be one of {sorted(allowed)}")
-    return v
-
-
-def validate_products_not_empty(v: list[Any]) -> list[Any]:
-    if not v:
-        raise ValueError("products must contain at least one item")
-    return v
-
-
-def list_len_validator(lst:list | None, limit: int) -> list | None:
-    if not isinstance(lst, list):
-        return 
-    if len(lst) > limit:
-        raise ValueError('You cannot have more than 3 items.')
-    return lst
+def conditional_validator(value:T, cb: Callable[[T], Any], msg: str |None = None) -> T:
+    if not cb(value):
+        raise ValueError(msg or 'Value does not meet condition.')
+    return value

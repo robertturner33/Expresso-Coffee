@@ -6,7 +6,7 @@ class PurchaseRepository:
 
     async def create_purchase(self, data: dict) -> Purchase:
         async with database_connector.get_async_session() as session:
-            product_list = data.pop('product_list', None)
+            product_list = data.pop('products', None)
             purchase = Purchase(**data)
             session.add(purchase)
             await session.flush()

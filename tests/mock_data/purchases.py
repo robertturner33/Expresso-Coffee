@@ -1,27 +1,27 @@
 valid_purchases = [
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
             { "product_id": 2, "quantity": 1 }
         ],
         "payment_method": "cash"
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
             { "product_id": 2, "quantity": 1 }
         ],
         "payment_method": "debit"
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
             { "product_id": 2, "quantity": 1 }
         ],
         "payment_method": "credit"
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
             { "product_id": 2, "quantity": 1 }
         ],
@@ -31,41 +31,41 @@ valid_purchases = [
 
 purchases_invalid_fields = [
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
         ],
         "payment_method": "VISA",
     },
     {
-        "product_list": [],
+        "products": [],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "quantity": 1 },
         ],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1 },
         ],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": -1 },
         ],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 0 },
         ],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": "two" },
         ],
         "payment_method": "debit",
@@ -74,22 +74,22 @@ purchases_invalid_fields = [
         "payment_method": "credit",
     },
     {
-        "product_list": [
+        "products": [
             { "id": 1, "quantity": 2 },
         ],
         "payment_method": "debit",
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": -3 },
         ],
         "payment_method": "cash_app",
     },
 ]
 
-purchases_missing_fields = purchases_missing_fields = [
+purchases_missing_fields = [
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 }
         ]
     },
@@ -99,34 +99,34 @@ purchases_missing_fields = purchases_missing_fields = [
     {
     },
     {
-        "product_list": [
+        "products": [
             { "quantity": 2 }
         ],
         "payment_method": "credit"
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1 }
         ],
         "payment_method": "credit"
     },
     {
-        "product_list": [
+        "products": [
             { }
         ],
         "payment_method": "debit"
     },
     {
-        "product_list": [
+        "products": [
             { "product_id": 1, "quantity": 2 },
-            { "product_id": 2 }      # missing quantity
+            { "product_id": 2 }      
         ],
         "payment_method": "credit"
     },
     {
-        "product_list": [
-            { "quantity": 3 },       # missing product_id
-            { "product_id": 1 }      # missing quantity
+        "products": [
+            { "quantity": 3 },       
+            { "product_id": 1 }      
         ],
         "payment_method": "debit"
     },

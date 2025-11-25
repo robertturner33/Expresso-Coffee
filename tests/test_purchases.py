@@ -5,9 +5,9 @@ from .mock_data.vendors import valid_vendors
 from .mock_data.products import valid_products
 from .mock_data.customers import valid_customers
 from .mock_data import purchases
-from tests.mock_data import products
+from app.utils.common import is_dict_subset
 
-class TestProducts:
+class TestPurchase:
     class TestCreate:
         @fixture(scope="class", autouse=True)
         @staticmethod
@@ -44,26 +44,29 @@ class TestProducts:
                 "created_at",
                 "updated_at",
                 "purchase_total",
-                "products",
             }
             
-
-            purchase_payload["product_list"] = [
+            purchase_payload["products"] = [
                 {
                     "product_id": choice(product_ids_fixture),
                     "quantity": choice([1,2,3])
                 }
             ]
 
-
             resp = await async_client.post("/purchases", json=purchase_payload)
             resp_data: dict = resp.json()
-            purchase_payload.pop('product_list')
+            
             response_data_fields = set(resp_data.keys())
-
+            
             assert expected_additional_fields == response_data_fields.difference(
                 purchase_payload.keys(), optional_fields
             )
+            assert len(payload_products := sorted(purchase_payload.pop('products'), key=lambda x: x["product_id"])) \
+                == len(resp_products := sorted(resp_data['products'], key=lambda x: x["id"]))
+            
+            for idx, resp_product in enumerate(resp_products):
+                assert payload_products[idx]['product_id'] ==  resp_product['id']
+                assert payload_products[idx]['quantity'] ==  resp_product['quantity']
 
             for field in expected_additional_fields:
                 assert resp_data.get(field, None) is not None
@@ -86,7 +89,7 @@ class TestProducts:
             async_client: AsyncClient, 
             customer_id_fixture,
             product_ids_fixture
-            ):
+        ):
             """
             Simple POST test for /purchases endpoint — no validation checks.
             """
@@ -100,11 +103,10 @@ class TestProducts:
                 "created_at",
                 "updated_at",
                 "purchase_total",
-                "products",
             }
             
 
-            purchase_payload["product_list"] = [
+            purchase_payload["products"] = [
                 {
                     "product_id": choice(product_ids_fixture),
                     "quantity": choice([1,2,3])
@@ -115,12 +117,18 @@ class TestProducts:
 
             resp = await async_client.post("/purchases", json=purchase_payload)
             resp_data: dict = resp.json()
-            purchase_payload.pop('product_list')
+            
             response_data_fields = set(resp_data.keys())
-
+            
             assert expected_additional_fields == response_data_fields.difference(
                 purchase_payload.keys(), optional_fields
             )
+            assert len(payload_products := sorted(purchase_payload.pop('products'), key=lambda x: x["product_id"])) \
+                == len(resp_products := sorted(resp_data['products'], key=lambda x: x["id"]))
+            
+            for idx, resp_product in enumerate(resp_products):
+                assert payload_products[idx]['product_id'] ==  resp_product['id']
+                assert payload_products[idx]['quantity'] ==  resp_product['quantity']
 
             for field in expected_additional_fields:
                 assert resp_data.get(field, None) is not None
@@ -128,44 +136,34 @@ class TestProducts:
             for field in purchase_payload.keys():
                 assert purchase_payload.get(field, None) == resp_data.get(field, None)
 
+# arrange, act, assert
         @staticmethod
         @mark.asyncio
         @mark.parametrize("purchase_payload", purchases.purchases_invalid_fields)
-        async def test_create_product_invalid_field_returns_400(async_client: AsyncClient, purchase_payload, product_ids_fixture):
-
-            optional_fields = {
-                'promo_code_id',
-                'gift_card_id',
-                'customer_id',
-            }
-            expected_additional_fields = {
-                "id",
-                "created_at",
-                "updated_at",
-                "purchase_total",
-                "products",
-            }
-            
-
-            purchase_payload["product_list"] = [
-                {
-                    "product_id": choice(product_ids_fixture),
-                    "quantity": choice([1,2,3])
-                }
-            ]
+        async def test_create_purchase_invalid_field_returns_400_and_errors(async_client: AsyncClient, purchase_payload, product_ids_fixture):
             resp = await async_client.post("/purchases", json=purchase_payload)
             assert resp.status_code == 400
-            resp_data = resp.json()
-            assert expected_additional_fields == resp_data.difference(
-                purchase_payload.keys(), optional_fields
-            )
+            assert 'errors' in resp.json()
 
-            for field in expected_additional_fields:
-                assert resp_data.get(field, None) is not None
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("purchase_payload", purchases.purchases_missing_fields)
+        async def test_create_purchase_missing_field_returns_400_and_errors(async_client: AsyncClient, purchase_payload, product_ids_fixture):
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            assert resp.status_code == 400
+            assert 'errors' in resp.json()
 
-            for field in purchase_payload.keys():
-                assert purchase_payload.get(field, None) == resp_data.get(field, None)
-                assert "detail" in resp_data or "message" in resp_data or resp_data
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("extra_field", [{"stock_count": 100}, {"expiration_date": "2025-12-31"}])
+        async def test_create_purchase_extra_field_returns_400(async_client: AsyncClient, extra_field: dict):
+            product_payload = {**purchases.valid_purchases[0], **extra_field}
+            resp = await async_client.post("/purchases", json=product_payload)
+            assert resp.status_code == 400
+            assert "errors" in resp.json()
+
+
+            
                 
 
 
