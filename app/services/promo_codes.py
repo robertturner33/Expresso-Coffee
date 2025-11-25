@@ -40,6 +40,27 @@ class PromoCodeService:
             raise HTTPException(status_code=404, detail="Promo code not found")
         return PromoCodeRead.model_validate(promo_code)
 
+    async def get_promo_by_identifier(self, identifier: str) -> PromoCodeRead:
+        """Retrieve a promo code by identifier (ID or name).
+
+        If the identifier is numeric, it's treated as an ID.
+        Otherwise, it's treated as a name.
+
+        Args:
+            identifier (str): The ID (numeric) or name of the promo code.
+            
+        Returns:
+            PromoCodeRead: The retrieved promo code as a Pydantic model.
+            
+        Raises:
+            HTTPException: 404 if promo code not found.
+        """
+        try:
+            id_value = int(identifier)
+            return await self.get_promo(id=id_value)
+        except ValueError:
+            return await self.get_promo(name=identifier)
+
 promo_code_service = PromoCodeService()
 
 

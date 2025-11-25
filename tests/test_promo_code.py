@@ -76,7 +76,7 @@ class TestPromoCodes:
         assert create_resp.status_code == 201
         created_promo = create_resp.json()
 
-        resp = await async_client.get(f"/promos/name/{promo_payload['name']}")
+        resp = await async_client.get(f"/promos/{promo_payload['name']}")
         resp_data = resp.json()
 
         assert resp.status_code == 200

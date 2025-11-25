@@ -34,6 +34,29 @@ DATE_FORMATS = {
     "%Y-%m-%dT%H:%M:%S%z",
 }
 
+DATE_FORMAT_DESCRIPTIONS = {
+    "%Y-%m-%d": "YYYY-MM-DD",
+    "%m/%d/%Y": "MM/DD/YYYY",
+    "%d/%m/%Y": "DD/MM/YYYY",
+    "%m-%d-%Y": "MM-DD-YYYY",
+    "%d-%m-%Y": "DD-MM-YYYY",
+    "%B %d, %Y": "Month DD, YYYY (e.g., January 01, 2025)",
+    "%b %d, %Y": "Mon DD, YYYY (e.g., Jan 01, 2025)",
+    "%d %B %Y": "DD Month YYYY (e.g., 01 January 2025)",
+    "%Y/%m/%d": "YYYY/MM/DD",
+    "%Y.%m.%d": "YYYY.MM.DD",
+    "%Y%m%d": "YYYYMMDD",
+    "%Y-%m-%d %H:%M:%S": "YYYY-MM-DD HH:MM:SS",
+    "%d/%m/%Y %H:%M": "DD/MM/YYYY HH:MM",
+    "%Y-%m-%dT%H:%M:%S%z": "YYYY-MM-DDTHH:MM:SS+ZZZZ (ISO 8601)",
+}
+
+PATTERN_DESCRIPTIONS = {
+    r"^[A-Z][A-Z0-9]*$": "uppercase letters and numbers, must start with a letter",
+    r"^[A-Za-z0-9 .,!?:%;/()$]+$": "letters, numbers, spaces, and common punctuation (.,!?:%;/()$)",
+    r"^[A-Za-z](?:[A-Za-z\s'-]*[A-Za-z])?$": "letters, spaces, apostrophes, and hyphens, must start and end with a letter",
+}
+
 
 def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
     """
@@ -51,9 +74,17 @@ def regex_validator(value: T, pattern: str, error_msg: str | None = None) -> T:
     """
     if isinstance(value, str):
         if not fullmatch(pattern, value):
-            raise ValueError(
-                error_msg or f"Value does not match the required pattern: {pattern}"
-            )
+            if error_msg:
+                raise ValueError(error_msg)
+            else:
+                # Try to get a friendly description, fallback to pattern
+                friendly_desc = PATTERN_DESCRIPTIONS.get(pattern)
+                if friendly_desc:
+                    raise ValueError(f"Value must contain only {friendly_desc}")
+                else:
+                    raise ValueError(
+                        f"Value does not match the required pattern: {pattern}"
+                    )
     return value
 
 
@@ -214,8 +245,11 @@ def date_time_validator(
         try:
             dt = datetime.strptime(value, allowed_format)
         except ValueError:
+            friendly_format = DATE_FORMAT_DESCRIPTIONS.get(
+                allowed_format, allowed_format
+            )
             raise ValueError(
-                f"Value '{value}' does not match format '{allowed_format}'"
+                f"Value '{value}' does not match expected format: {friendly_format}"
             )
 
         if not allow_past and dt < datetime.now():
