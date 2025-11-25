@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from ..schemas.drinks import DrinkCreate, DrinkRead, DrinkUpdateIngredients
+from ..schemas.drinks import DrinkCreate, DrinkUpdateIngredients
 from ..services.drinks import drinks_service
 
 router = APIRouter(prefix="/drinks", tags=["drinks"])
