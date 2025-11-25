@@ -4,9 +4,7 @@ from fastapi import Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-
-from .exceptions import DBError
-from .exceptions import BadRequest, NotFound, Conflict, UnprocessableEntity
+from .exceptions import NotFoundError, DBError
 
 
 async def request_validation_exception_handler(
@@ -86,30 +84,15 @@ async def orm_exception_handler(request: Request, exc: DBError) -> Response:
     )
 
 
-async def bad_request_handler(request: Request, exc: BadRequest) -> Response:
-    return JSONResponse(status_code=400, content={"detail": str(exc)})
 
+async def not_found_handler(request: Request, exc: NotFoundError) -> Response:
+    return JSONResponse(status_code=404, content=str(exc))
 
-async def not_found_handler(request: Request, exc: NotFound) -> Response:
-    return JSONResponse(status_code=404, content={"detail": str(exc)})
-
-
-async def conflict_handler(request: Request, exc: Conflict) -> Response:
-    return JSONResponse(status_code=409, content={"detail": str(exc)})
-
-
-async def unprocessable_entity_handler(
-    request: Request, exc: UnprocessableEntity
-) -> Response:
-    return JSONResponse(status_code=422, content={"detail": str(exc)})
 
 
 exception_handlers = {
     RequestValidationError: request_validation_exception_handler,
     ValidationError: field_validation_exception_handler,
     DBError: orm_exception_handler,
-    BadRequest: bad_request_handler,
-    NotFound: not_found_handler,
-    Conflict: conflict_handler,
-    UnprocessableEntity: unprocessable_entity_handler,
+    NotFoundError: not_found_handler,
 }
