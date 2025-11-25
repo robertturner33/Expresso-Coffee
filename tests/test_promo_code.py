@@ -76,7 +76,7 @@ class TestPromoCodes:
         assert create_resp.status_code == 201
         created_promo = create_resp.json()
 
-        resp = await async_client.get(f"/promos/name/{promo_payload['name']}")
+        resp = await async_client.get(f"/promos/{promo_payload['name']}")
         resp_data = resp.json()
 
         assert resp.status_code == 200
@@ -107,7 +107,7 @@ class TestPromoCodes:
     async def test_get_promo_not_found_returns_404(
         async_client: AsyncClient,
     ):
-        resp = await async_client.get("/promos/name/NONEXISTENT")
+        resp = await async_client.get("/promos/NONEXISTENT")
         assert resp.status_code == 404
         resp_data = resp.json()
         assert "detail" in resp_data or "message" in resp_data

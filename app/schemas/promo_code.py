@@ -1,12 +1,11 @@
 """Module containing all promo code data objects"""
 
 from pydantic import (
-    BaseModel,
     BeforeValidator,
     Field,
     model_validator,
 )
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated
 from ..validators import (
     date_time_validator,
