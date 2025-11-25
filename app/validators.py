@@ -4,33 +4,33 @@ import re
 from re import fullmatch, compile, match
 from typing import Any, TypeVar
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 PHONE_REGEX = compile(
-    r"^("                      
-    r"\d{10}"                  
+    r"^("
+    r"\d{10}"
     r"|\(\d{3}\)\s\d{3}-\d{4}"
-    r"|\d{3}-\d{3}-\d{4}"      
-    r"|\d{3}\.\d{3}\.\d{4}"    
+    r"|\d{3}-\d{3}-\d{4}"
+    r"|\d{3}\.\d{3}\.\d{4}"
     r")$"
 )
 NAME_REGEX = compile(r"^[A-Za-z](?:[A-Za-z\s'-]*[A-Za-z])?$")
 EMAIL_REGEX = compile(r"(^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$)")
 ZIP_CODE_REGEX = compile(r"^\d{5}(-\d{4})?$")
 DATE_FORMATS = {
-    "%Y-%m-%d",           
-    "%m/%d/%Y",           
-    "%d/%m/%Y",           
-    "%m-%d-%Y",           
-    "%d-%m-%Y",           
-    "%B %d, %Y",          
-    "%b %d, %Y",          
-    "%d %B %Y",           
-    "%Y/%m/%d",           
-    "%Y.%m.%d",           
-    "%Y%m%d",             
-    "%Y-%m-%d %H:%M:%S",  
-    "%d/%m/%Y %H:%M",     
+    "%Y-%m-%d",
+    "%m/%d/%Y",
+    "%d/%m/%Y",
+    "%m-%d-%Y",
+    "%d-%m-%Y",
+    "%B %d, %Y",
+    "%b %d, %Y",
+    "%d %B %Y",
+    "%Y/%m/%d",
+    "%Y.%m.%d",
+    "%Y%m%d",
+    "%Y-%m-%d %H:%M:%S",
+    "%d/%m/%Y %H:%M",
     "%Y-%m-%dT%H:%M:%S%z",
 }
 
@@ -79,36 +79,37 @@ def length_validator(value: T , min_len: int | None = None, max_len: int | None 
     """
     if value is not None:
         if not (min_len or max_len):
-            raise ValueError("Must provide at least one argument for 'min_len' or 'max_len'.")
-    
+            raise ValueError(
+                "Must provide at least one argument for 'min_len' or 'max_len'."
+            )
+
         if isinstance(value, int):
-            value = str(abs(value))  #type: ignore
+            value = str(abs(value))  # type: ignore
         try:
-            _length = len(value) #type: ignore
+            _length = len(value)  # type: ignore
         except TypeError:
             raise ValueError(f"Value of type {type(value)} is not supported.")
 
         def custom_message(limit, limit_type):
-            if limit_type == 'min':
+            if limit_type == "min":
                 if isinstance(value, str):
-                    return  f"Value does not meet minimum required length of {limit}."
+                    msg = "Value does not meet minimum required length of"
                 else:
                     return  f"Value must contain at least {limit} item{'s' if limit > 1 else ''}."
             else:
                 if isinstance(value, str):
-                    return "Value must not exceed maximum allowed length of {limit}"
+                    msg = "Value must not exceed maximum allowed length of"
                 else:
                     return f"Value must not exceed {limit} item{'s' if limit > 1 else ''}"
 
-
-
         if min_len is not None and _length < min_len:
-            raise ValueError(custom_message(min_len, 'min'))
+            raise ValueError(custom_message(min_len, "min"))
 
         if max_len is not None and _length > max_len:
-            raise ValueError(custom_message(max_len, 'max'))
+            raise ValueError(custom_message(max_len, "max"))
 
     return value
+
 
 def name_validator(value: T, max_len: int | None = None) -> T:
     """
@@ -132,7 +133,7 @@ def name_validator(value: T, max_len: int | None = None) -> T:
 
     """
     if isinstance(value, str):
-        value =  length_validator(value, min_len=1, max_len=max_len)
+        value = length_validator(value, min_len=1, max_len=max_len)
         if not match(NAME_REGEX, value):
             raise ValueError(
                 "Name contains invalid characters. Only letters, spaces, apostrophes, and dash allowed"
@@ -177,7 +178,9 @@ def phone_number_validator(value: T) -> T:
     return value
 
 
-def date_time_validator(value: T, allowed_format: str  = "%m/%d/%Y", allow_past: bool = False) -> T:
+def date_time_validator(
+    value: T, allowed_format: str = "%m/%d/%Y", allow_past: bool = False
+) -> T:
     """
     Validates  a value as a date compatible str.
 
@@ -190,7 +193,7 @@ def date_time_validator(value: T, allowed_format: str  = "%m/%d/%Y", allow_past:
         The original value
 
     Raises:
-        ValueError: 
+        ValueError:
             If value does not match expected date format.
             If past date is not allowed and date is in the past.
     """
@@ -199,14 +202,17 @@ def date_time_validator(value: T, allowed_format: str  = "%m/%d/%Y", allow_past:
             if allowed_format not in DATE_FORMATS:
                 raise ValueError(f"Invalida date format: {allowed_format}")
         try:
-                dt = datetime.strptime(value, allowed_format)
+            dt = datetime.strptime(value, allowed_format)
         except ValueError:
-            raise ValueError(f"Value '{value}' does not match format '{allowed_format}'")
+            raise ValueError(
+                f"Value '{value}' does not match format '{allowed_format}'"
+            )
 
         if not allow_past and dt < datetime.now():
             raise ValueError(f"Past dates are not allowed: {value}")
 
     return value
+
 
 def zip_code_validator(zip_code: T) -> T:
     """
@@ -221,7 +227,13 @@ def zip_code_validator(zip_code: T) -> T:
     return zip_code
 
 
-def number_validator(value: T, precision: int = 2, allow_negative: bool = True) -> T:
+def number_validator(
+    value: T,
+    precision: int = 2,
+    allow_negative: bool = True,
+    allow_zero: bool = True,
+    cb: Callable[[T], bool] | None = None,
+) -> T:
     """
     Validates that a numeric value.
 
@@ -236,12 +248,20 @@ def number_validator(value: T, precision: int = 2, allow_negative: bool = True) 
     """
     if isinstance(value, (float | int)):
         if not allow_negative and value < 0:
-            raise ValueError("Value cannot be nagetive.")
-        if isinstance(value, float) and len(str(value).split('.')[-1]) > precision:
+            raise ValueError("Value cannot be negative.")
+        if not allow_zero and value == 0:
+            raise ValueError("Value cannot be zero.")
+        if isinstance(value, float) and len(str(value).split(".")[-1]) > precision:
             raise ValueError(f"Value must have at most {precision} decimal places.")
+
+        if cb and not cb(value):
+            raise ValueError("Value does not meet validation criteria.")
     return value
 
-def float_validator(value: Any, precision: int = 2, allow_negative: bool = True ) -> float | None:
+
+def float_validator(
+    value: Any, precision: int = 2, allow_negative: bool = True
+) -> float | None:
     """
     Validates that a value is a float with specified precision.
 
@@ -260,7 +280,7 @@ def float_validator(value: Any, precision: int = 2, allow_negative: bool = True 
             raise ValueError("Value must be non-negative.")
         if isinstance(value, int):
             return round(float(value), precision)
-        if len(str(value).split('.')[-1]) > precision:
+        if len(str(value).split(".")[-1]) > precision:
             raise ValueError(f"Value must have at most {precision} decimal places.")
     return value
 
