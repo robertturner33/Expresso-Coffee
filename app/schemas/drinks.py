@@ -1,20 +1,10 @@
 from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Optional, Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
-
-
-_ALLOWED_UNITS = {"mL", "tbsp", "tsp"}
-
-_ALLOWED_TYPES = {
-    "coffee", "espresso", "latte", "cappuccino", "macchiato", "americano", "mocha",
-    "café au lait", "cafe au lait", "cortado", "affogato", "flat white", "mocha latte",
-    "red eye", "black eye", "long black", "doppio", "breve", "vienna",
-    "iced coffee", "iced latte", "cold brew", "nitro cold brew", "frappé", "frappe",
-    "herbal tea", "black tea", "white tea", "rooibos tea", "matcha tea",
-    "oolong tea", "chai tea", "green tea", "soda",
-}
+from typing import List, Optional, Annotated, Literal, Any
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
+from .base import ModelCreateSchema, ModelReadSchemaWithIDDates
+from ..enums import DrinkTypeEnum
 
 def _two_decimals(value: float) -> float:
     d = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -59,7 +49,7 @@ class DrinkBase(BaseModel):
     @field_validator("type", mode="after")
     @classmethod
     def _validate_type(cls, v: str) -> str:
-        allowed = {t.lower() for t in _ALLOWED_TYPES}
+        allowed = {drink_type.value.lower() for drink_type in DrinkTypeEnum}
         if v not in allowed:
             raise ValueError("type is not allowed for drinks")
         return v
@@ -78,16 +68,26 @@ class DrinkBase(BaseModel):
 
 
 class DrinkCreate(DrinkBase):
-    active: bool | None = None
+    pass
 
 
-
-class DrinkRead(DrinkBase):
-    id: int
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
-
-    model_config = ConfigDict(from_attributes=True)
+class DrinkRead(DrinkBase, ModelReadSchemaWithIDDates):
+    
+    @model_validator(mode='before')
+    @classmethod
+    def _extract_ingredients(cls, data: Any) -> Any:
+        """Convert ingredient_list associations to IngredientEntry format."""
+        if hasattr(data, 'ingredient_list'):
+            # ORM object - extract from relationship
+            ingredients = []
+            for assoc in data.ingredient_list:
+                ingredients.append({
+                    'id': assoc.ingredient_id,
+                    'amount': float(assoc.quantity),
+                    'unit': assoc.unit
+                })
+            data.ingredients = ingredients
+        return data
 
     @computed_field
     @property

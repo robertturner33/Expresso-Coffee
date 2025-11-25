@@ -7,7 +7,7 @@ router = APIRouter(prefix="/drinks", tags=["drinks"])
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=DrinkRead)
 async def create_drink(drink: DrinkCreate):
-    return await drinks_service.create_drink(drink.model_dump())
+    return await drinks_service.create(drink)
 
 
 @router.patch("/{drink_id}/ingredients", status_code=status.HTTP_200_OK, response_model=DrinkRead)
@@ -27,5 +27,5 @@ async def update_drink_ingredients(drink_id: int, payload: DrinkUpdateIngredient
         400: Invalid ingredient IDs
         422: Validation errors in payload
     """
-    return await drinks_service.update_drink_ingredients(drink_id, payload.model_dump())
+    return await drinks_service.update_drink_ingredients(drink_id, payload)
 
