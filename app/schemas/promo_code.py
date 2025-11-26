@@ -12,9 +12,9 @@ from ..validators import (
     regex_validator,
 )
 from ..enums import PromoCodeType
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, PlainSerializer
+from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, PlainSerializer, ModelGetSchema
 from ..utils.date_time import format_date_as_string
-
+from ..exceptions import UnprocessableEntityError
 
 class PromoCreate(ModelCreateSchema):
     name: Annotated[
@@ -76,8 +76,6 @@ class PromoCreate(ModelCreateSchema):
                 )
 
         return self
-
-
 class PromoCodeRead(ModelReadSchemaWithIDDates):
     name: str = Field()
     description: str = Field()
@@ -86,3 +84,17 @@ class PromoCodeRead(ModelReadSchemaWithIDDates):
     start_date: Annotated[date, PlainSerializer(format_date_as_string)] = Field()
     end_date: Annotated[date, PlainSerializer(format_date_as_string)] = Field()
     minimum_purchase_amount: float = Field()
+
+class PromoCodeGetSchema(ModelGetSchema):
+    id: int | None = None
+    name: str | None = None
+
+
+    @model_validator(mode="after")
+    def at_least_one(self):
+        if self.id is None and self.name is None:
+            raise UnprocessableEntityError("Either 'id' or 'name' must be provided as a query paramater")
+        
+        if self.id and self.name:
+            raise UnprocessableEntityError("Only one of 'id' or 'name' can be provided as a query paramater")
+        return self

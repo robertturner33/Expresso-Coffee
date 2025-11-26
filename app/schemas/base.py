@@ -29,3 +29,5 @@ class ModelUpdateSchema(BaseModel):
     model_config = {"extra": "forbid"}
 
 
+class ModelGetSchema(BaseModel):
+    model_config = {"extra": "forbid"}

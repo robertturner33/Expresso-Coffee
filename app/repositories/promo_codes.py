@@ -29,9 +29,7 @@ class PromoCodeRepository:
             await session.refresh(new_promo)
             return new_promo
 
-    async def get(
-        self, name: str | None = None, id: int | None = None
-    ) -> PromoCode | None:
+    async def get(self, id_or_name: str | int) -> PromoCode | None:
         """Retrieve a PromoCode by its name or ID.
 
         This method searches for a promo code in the database using either
@@ -40,10 +38,7 @@ class PromoCodeRepository:
         the method returns None.
 
         Args:
-            name (str | None, optional): The name of the promo code to retrieve.
-                Defaults to None.
-            id (int | None, optional): The ID of the promo code to retrieve.
-                Defaults to None.
+            id_or_name (int | str): The ID or name of the promo code to retrieve.
 
         Returns:
             PromoCode | None: The PromoCode object if found, otherwise None.
@@ -52,14 +47,11 @@ class PromoCodeRepository:
                 - Neither name nor id is provided
         """
         async with database_connector.get_async_session() as session:
-            query = select(PromoCode)
-
-            if name is not None:
-                query = query.where(PromoCode.name == name)
-            elif id is not None:
-                query = query.where(PromoCode.id == id)
+            print(id_or_name)
+            if isinstance(id_or_name, int):
+                query = select(PromoCode).where(PromoCode.id == id_or_name)
             else:
-                return None
+                query = select(PromoCode).where(PromoCode.name == id_or_name)
 
             result = await session.execute(query)
             return result.scalar_one_or_none()
