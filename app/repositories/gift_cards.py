@@ -23,7 +23,9 @@ class GiftCardRepository:
             await session.refresh(new_gift_card)
             return new_gift_card
 
-    async def update(self, id_or_giftcard: int | GiftCard, **update_data: dict) -> GiftCard | None:
+    async def update(
+        self, id_or_giftcard: int | GiftCard, **update_data: dict
+    ) -> GiftCard | None:
         """Update an existing GiftCard record in the database.
         Args:
             id_or_giftcard (int | GiftCard): The ID of the gift card to update
@@ -44,7 +46,7 @@ class GiftCardRepository:
                     return None
             else:
                 gift_card = id_or_giftcard
-            
+
             for key, value in update_data.items():
                 setattr(gift_card, key, value)
             session.add(gift_card)
@@ -52,7 +54,9 @@ class GiftCardRepository:
             await session.refresh(gift_card)
             return gift_card
 
-    async def read(self, code: str | None = None, id: int | None = None) -> GiftCard | None:
+    async def read(
+        self, code: str | None = None, id: int | None = None
+    ) -> GiftCard | None:
         """Retrieve a GiftCard by its code or ID.
 
         This method searches for a gift card in the database using either
@@ -73,16 +77,17 @@ class GiftCardRepository:
                 - Neither code nor id is provided
         """
         async with database_connector.get_async_session() as session:
+            query = select(GiftCard)
+
             if code is not None:
-                result = await session.execute(
-                    select(GiftCard).where(GiftCard.code == code)
-                )
-                return result.scalar_one_or_none()
-            if id is not None:
-                result = await session.execute(
-                    select(GiftCard).where(GiftCard.id == id)
-                )
-                return result.scalar_one_or_none()
-            return None
+                query = query.where(GiftCard.code == code)
+            elif id is not None:
+                query = query.where(GiftCard.id == id)
+            else:
+                return None
+
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
+
 
 gift_card_repository = GiftCardRepository()
