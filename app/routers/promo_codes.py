@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Query
+from fastapi import APIRouter, status
 from ..schemas.promo_code import PromoCreate, PromoCodeRead
 from ..services.promo_codes import promo_code_service
 

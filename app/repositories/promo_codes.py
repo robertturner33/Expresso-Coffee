@@ -28,8 +28,10 @@ class PromoCodeRepository:
             await session.commit()
             await session.refresh(new_promo)
             return new_promo
-    
-    async def get(self, name: str | None = None, id: int | None = None) -> PromoCode | None:
+
+    async def get(
+        self, name: str | None = None, id: int | None = None
+    ) -> PromoCode | None:
         """Retrieve a PromoCode by its name or ID.
 
         This method searches for a promo code in the database using either
@@ -50,17 +52,17 @@ class PromoCodeRepository:
                 - Neither name nor id is provided
         """
         async with database_connector.get_async_session() as session:
+            query = select(PromoCode)
+
             if name is not None:
-                result = await session.execute(
-                    select(PromoCode).where(PromoCode.name == name)
-                )
-                return result.scalar_one_or_none()
-            if id is not None:
-                result = await session.execute(
-                    select(PromoCode).where(PromoCode.id == id)
-                )
-                return result.scalar_one_or_none()
-            return None
+                query = query.where(PromoCode.name == name)
+            elif id is not None:
+                query = query.where(PromoCode.id == id)
+            else:
+                return None
+
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
 
 
 promo_code_repository = PromoCodeRepository()
