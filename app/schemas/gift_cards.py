@@ -1,7 +1,7 @@
 from pydantic import Field, BeforeValidator
 from datetime import date
 from typing import Annotated
-from ..utils.date_time import  format_date_as_string
+from ..utils.date_time import format_date_as_string
 from ..validators import (
     number_validator,
     regex_validator
@@ -44,4 +44,3 @@ class GiftCardRead(ModelReadSchemaWithIDDates):
     initial_balance: float = Field()
     remaining_balance: float = Field()
     active: bool = Field()
-    
