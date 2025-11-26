@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from ..models.purchase import Purchase, PurchaseProduct
 from ..db import database_connector
 
@@ -16,6 +17,13 @@ class PurchaseRepository:
             await session.commit()
             await session.refresh(purchase)
             return purchase
+        
+    async def get_purchase_by_id(self, purchase_id: int) -> Purchase | None:
+        async with database_connector.get_async_session() as session:
+                stmt = select(Purchase).where(Purchase.id == purchase_id)
+                result = await session.execute(stmt)
+                purchase = result.scalar_one_or_none()
+                return purchase
 
 
 purchases_repository = PurchaseRepository()

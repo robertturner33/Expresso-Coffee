@@ -1,6 +1,9 @@
 from __future__ import annotations
 from typing import Annotated
 from pydantic import AfterValidator, Field, computed_field, BeforeValidator, PlainSerializer
+
+from app.models.product import Product
+from app.models.purchase import Purchase
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
 from .products import ProductItemCreateSchema, ProductItemReadSchema, ProductReadBaseSchema
 from .promo_code import PromoCodeRead
@@ -55,3 +58,37 @@ class PurchaseRead(ModelReadSchemaWithIDDates):
             _total = _total - float(gift_card.remaining_balance)
 
         return round(_total, 2)
+
+    @classmethod
+    def from_model(cls, purchase: Purchase) -> "PurchaseRead":
+        products_data: list[PurchaseProductRead] = []
+        products_by_id = {p.id: p for p in purchase.products}
+
+        for link in purchase.product_list:
+            product = products_by_id.get(link.product_id)
+            if product is None:
+                continue
+
+            products_data.append(
+                PurchaseProductRead(
+                    product=ProductReadBaseSchema(
+                        id=product.id,
+                        name=product.name,
+                        purchasing_cost=product.purchasing_cost,
+                        markup_percentage=product.markup_percentage,
+                    ),
+                    quantity=int(link.quantity),
+                )
+            )
+
+        data = {
+            "id": purchase.id,
+            "customer_id": purchase.customer_id,
+            "promo_code": purchase.promo_code,
+            "gift_card": purchase.gift_card,
+            "created_at": purchase.created_at,
+            "updated_at": purchase.updated_at,
+            "products": products_data,
+            "payment_method": purchase.payment_method,
+        }
+        return cls.model_validate(data)

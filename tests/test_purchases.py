@@ -4,6 +4,8 @@ from pytest import fixture, mark
 from .mock_data.vendors import valid_vendors
 from .mock_data.products import valid_products
 from .mock_data.customers import valid_customers
+from .mock_data.gift_cards import valid_gift_cards
+from .mock_data.promo_codes import valid_promo_codes
 from .mock_data import purchases
 
 
@@ -161,6 +163,127 @@ class TestPurchase:
             resp = await async_client.post("/purchases", json=product_payload)
             assert resp.status_code == 400
             assert "errors" in resp.json()
+
+        @staticmethod
+        @fixture(scope="class", autouse=True)
+        async def gift_card_id_fixture(async_client: AsyncClient):
+            resp = await async_client.post("/giftcards", json=valid_gift_cards[0])
+            yield resp.json().get('id')
+        
+        @staticmethod
+        @mark.asyncio
+        async def test_create_purchase_with_existing_gift_card_returns_201(
+            async_client: AsyncClient, 
+            gift_card_id_fixture,
+            product_ids_fixture
+        ):
+            """
+            Simple POST test for /purchases endpoint — no validation checks.
+            """
+            purchase_payload = purchases.valid_purchases[0]
+            optional_fields = {
+                'promo_code_id',
+                'customer_id',
+            }
+            expected_additional_fields = {
+                "id",
+                "created_at",
+                "updated_at",
+                "purchase_total",
+            }
+            
+
+            purchase_payload["products"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1,2,3])
+                }
+            ]
+            purchase_payload["gift_card_id"] = gift_card_id_fixture
+
+
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            resp_data: dict = resp.json()
+            
+            response_data_fields = set(resp_data.keys())
+            
+            assert expected_additional_fields == response_data_fields.difference(
+                purchase_payload.keys(), optional_fields
+            )
+            assert len(payload_products := sorted(purchase_payload.pop('products'), key=lambda x: x["product_id"])) \
+                == len(resp_products := sorted(resp_data['products'], key=lambda x: x["id"]))
+            
+            for idx, resp_product in enumerate(resp_products):
+                assert payload_products[idx]['product_id'] ==  resp_product['id']
+                assert payload_products[idx]['quantity'] ==  resp_product['quantity']
+
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
+
+            for field in purchase_payload.keys():
+                assert purchase_payload.get(field, None) == resp_data.get(field, None)
+
+        @staticmethod
+        @fixture(scope="class", autouse=True)
+        async def promo_code_id_fixture(async_client: AsyncClient):
+            resp = await async_client.post("/promos", json=valid_promo_codes[0])
+            yield resp.json().get('id')
+
+        @staticmethod
+        @mark.asyncio
+        async def test_create_purchase_with_promo_code_returns_201(
+            async_client: AsyncClient, 
+            promo_code_id_fixture,
+            product_ids_fixture
+        ):
+            """
+            Simple POST test for /purchases endpoint — no validation checks.
+            """
+            purchase_payload = purchases.valid_purchases[0]
+            optional_fields = {
+                'gift_card_id',
+                'customer_id',
+            }
+            expected_additional_fields = {
+                "id",
+                "created_at",
+                "updated_at",
+                "purchase_total",
+            }
+            
+
+            purchase_payload["products"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1,2,3])
+                }
+            ]
+            purchase_payload["promo_code_id"] = promo_code_id_fixture
+
+
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            resp_data: dict = resp.json()
+            
+            response_data_fields = set(resp_data.keys())
+            
+            assert expected_additional_fields == response_data_fields.difference(
+                purchase_payload.keys(), optional_fields
+            )
+            assert len(payload_products := sorted(purchase_payload.pop('products'), key=lambda x: x["product_id"])) \
+                == len(resp_products := sorted(resp_data['products'], key=lambda x: x["id"]))
+            
+            for idx, resp_product in enumerate(resp_products):
+                assert payload_products[idx]['product_id'] ==  resp_product['id']
+                assert payload_products[idx]['quantity'] ==  resp_product['quantity']
+
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
+
+            for field in purchase_payload.keys():
+                assert purchase_payload.get(field, None) == resp_data.get(field, None)
+
+
+
 
 
             
