@@ -295,8 +295,6 @@ class TestPurchase:
                 ],
                 "payment_method": "gift_card",
             }
-
-
             create_resp = await async_client.post("/purchases", json=purchase_payload)
             assert create_resp.status_code == HTTPStatus.CREATED, create_resp.text
             created_purchase = create_resp.json()
