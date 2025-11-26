@@ -44,10 +44,3 @@ class GiftCardRead(ModelReadSchemaWithIDDates):
     initial_balance: float = Field()
     remaining_balance: float = Field()
     active: bool = Field()
-    
-class GiftCardRead(ModelReadSchemaWithIDDates):
-    code: str = Field()
-    purchase_date: Annotated[date, PlainSerializer(format_date_as_string)] = Field()
-    initial_balance: float = Field()
-    remaining_balance: float = Field()
-    active: bool = Field()
