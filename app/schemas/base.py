@@ -33,7 +33,3 @@ class ModelUpdateSchema(BaseModel):
     """Base class for Create schemas"""
 
     model_config = {"extra": "forbid"}
-
-
-class ModelGetSchema(BaseModel):
-    model_config = {"extra": "forbid"}
