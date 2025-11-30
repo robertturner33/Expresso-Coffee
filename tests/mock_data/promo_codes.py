@@ -1,6 +1,16 @@
 import uuid
+from datetime import date, timedelta
 
 _test_id = str(uuid.uuid4())[:8].upper()
+
+# Generate future dates relative to today
+_today = date.today()
+_future_start_1 = (_today + timedelta(days=1)).strftime("%m/%d/%Y")
+_future_end_1 = (_today + timedelta(days=15)).strftime("%m/%d/%Y")
+_future_start_2 = (_today + timedelta(days=1)).strftime("%m/%d/%Y")
+_future_end_2 = (_today + timedelta(days=31)).strftime("%m/%d/%Y")
+_future_start_3 = (_today + timedelta(days=5)).strftime("%m/%d/%Y")
+_future_end_3 = (_today + timedelta(days=20)).strftime("%m/%d/%Y")
 
 valid_promo_codes = [
     {
@@ -8,8 +18,8 @@ valid_promo_codes = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": _future_start_1,
+        "end_date": _future_end_1,
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -17,8 +27,8 @@ valid_promo_codes = [
         "description": "Save 20 percent on all items",
         "type": "percent",
         "amount": 20.0,
-        "start_date": "12/01/2025",
-        "end_date": "12/31/2025",
+        "start_date": _future_start_2,
+        "end_date": _future_end_2,
         "minimum_purchase_amount": 50.00,
     },
     {
@@ -26,8 +36,8 @@ valid_promo_codes = [
         "description": "Get $10 off your order",
         "type": "flat",
         "amount": 10.00,
-        "start_date": "11/27/2025",
-        "end_date": "12/15/2025",
+        "start_date": _future_start_3,
+        "end_date": _future_end_3,
         "minimum_purchase_amount": 25.00,
     },
 ]
