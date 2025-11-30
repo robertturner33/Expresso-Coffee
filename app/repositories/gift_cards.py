@@ -54,9 +54,7 @@ class GiftCardRepository:
             await session.refresh(gift_card)
             return gift_card
 
-    async def read(
-        self, code: str | None = None, id: int | None = None
-    ) -> GiftCard | None:
+    async def get(self, code_or_id: int | str) -> GiftCard | None:
         """Retrieve a GiftCard by its code or ID.
 
         This method searches for a gift card in the database using either
@@ -78,13 +76,10 @@ class GiftCardRepository:
         """
         async with database_connector.get_async_session() as session:
             query = select(GiftCard)
-
-            if code is not None:
-                query = query.where(GiftCard.code == code)
-            elif id is not None:
-                query = query.where(GiftCard.id == id)
+            if isinstance(code_or_id, int):
+                query = query.where(GiftCard.id == code_or_id)
             else:
-                return None
+                query = query.where(GiftCard.code == code_or_id)
 
             result = await session.execute(query)
             return result.scalar_one_or_none()

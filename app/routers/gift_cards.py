@@ -1,7 +1,4 @@
-from fastapi import APIRouter, status, Body, HTTPException
-from pydantic import ValidationError
-from ..schemas.gift_cards import GiftCardCreate, GiftCardRead
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Query
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..services.gift_cards import gift_card_service
 
@@ -23,18 +20,29 @@ async def create(gift_card: GiftCardCreate):
     """
     return await gift_card_service.create(gift_card)
 
-
-@gift_card_router.get("/{identifier}", response_model=GiftCardRead)
-async def read(identifier: str):
-    """Retrieve a gift card by ID or code.
+@gift_card_router.get("/{id}", response_model=GiftCardRead)
+async def get_by_id(id: int):
+    """Retrieve a gift card by ID.
 
     Args:
-        identifier (str): The ID (numeric) or code of the gift card to retrieve.
+        id (int): The ID of the gift card to retrieve.
 
     Returns:
         GiftCardRead: The gift card.
     """
-    return await gift_card_service.read_identifier(identifier)
+    return await gift_card_service.get(id)
+
+@gift_card_router.get("/", response_model=GiftCardRead)
+async def get_by_code(code: str = Query(...)):
+    """Retrieve a gift card by code.
+
+    Args:
+        code (str): The code of the gift card to retrieve.
+
+    Returns:
+        GiftCardRead: The gift card.
+    """
+    return await gift_card_service.get(code)
 
 
 @gift_card_router.patch(
@@ -52,5 +60,3 @@ async def update(id: int, gift_card: GiftCardUpdate):
         GiftCardRead: The updated gift card.
     """
     return await gift_card_service.update(id, gift_card)
-
-

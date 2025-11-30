@@ -123,43 +123,44 @@ class TestGiftCard:
 
     class TestRead:
         @staticmethod
-        @mark.asyncio
-        async def test_read_gift_card_by_id_returns_200_and_gift_card(async_client):
-            # Create a gift card for this test
-            payload = gift_cards.valid_gift_cards[0]
-            create_resp = await async_client.post("/giftcards", json=payload)
-            created_gift_card = create_resp.json()
-
-            gift_card_id = created_gift_card["id"]
-            resp = await async_client.get(f"/giftcards/{gift_card_id}")
-            resp_data: dict = resp.json()
-
-            assert resp.status_code == 200
-            assert resp_data["id"] == gift_card_id
-            assert resp_data["code"] == created_gift_card["code"]
-            assert resp_data["initial_balance"] == created_gift_card["initial_balance"]
-            assert (
-                resp_data["remaining_balance"] == created_gift_card["remaining_balance"]
-            )
-            assert resp_data["active"] == created_gift_card["active"]
+        @fixture(scope="class")
+        async def gift_card_fixture(async_client):
+            gift_card_payload = gift_cards.valid_gift_cards[0]
+            resp = await async_client.post("/giftcards", json=gift_card_payload)
+            yield resp.json()
 
         @staticmethod
         @mark.asyncio
-        async def test_read_gift_card_by_code_returns_200_and_gift_card(async_client):
-            # Create a different gift card for this test
-            payload = gift_cards.valid_gift_cards[1]
-            create_resp = await async_client.post("/giftcards", json=payload)
-            created_gift_card = create_resp.json()
-
-            gift_card_code = created_gift_card["code"]
-            resp = await async_client.get(f"/giftcards/{gift_card_code}")
-            resp_data: dict = resp.json()
-
+        async def test_get_gift_card_by_id_returns_200_and_gift_card(
+            async_client, gift_card_fixture
+        ):
+            """Test retrieving a gift card by numeric ID using /{id} path parameter."""
+            resp = await async_client.get(f"/giftcards/{gift_card_fixture['id']}")
             assert resp.status_code == 200
-            assert resp_data["id"] == created_gift_card["id"]
-            assert resp_data["code"] == gift_card_code
-            assert resp_data["initial_balance"] == created_gift_card["initial_balance"]
-            assert (
-                resp_data["remaining_balance"] == created_gift_card["remaining_balance"]
+            assert resp.json() == gift_card_fixture
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_by_code_returns_200_and_gift_card(
+            async_client, gift_card_fixture
+        ):
+            """Test retrieving a gift card by code using ?code= query parameter."""
+            resp = await async_client.get(
+                f"/giftcards/?code={gift_card_fixture['code']}"
             )
-            assert resp_data["active"] == created_gift_card["active"]
+            assert resp.status_code == 200
+            assert resp.json() == gift_card_fixture
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_not_found_by_id_returns_404(async_client):
+            """Test that requesting a non-existent gift card ID returns 404."""
+            resp = await async_client.get("/giftcards/999999")
+            assert resp.status_code == 404
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_not_found_by_code_returns_404(async_client):
+            """Test that requesting a non-existent gift card code returns 404."""
+            resp = await async_client.get("/giftcards/?code=NONEXISTENT-CODE-1234")
+            assert resp.status_code == 404
