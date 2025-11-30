@@ -74,12 +74,6 @@ class GiftCardUpdate(ModelUpdateSchema):
         ),
     ] = Field(default=None)
 
-
-class GiftCardGet(ModelGetSchema):
-    code: str | None
-    id: int | None
-
-
 class GiftCardRead(ModelReadSchemaWithIDDates):
     code: str = Field()
     purchase_date: Annotated[date, PlainSerializer(format_date_as_string)] = Field()
