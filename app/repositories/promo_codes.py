@@ -1,5 +1,6 @@
 from ..models.promo_code import PromoCode
 from ..db import database_connector
+from sqlalchemy import select
 
 
 class PromoCodeRepository:
@@ -27,6 +28,33 @@ class PromoCodeRepository:
             await session.commit()
             await session.refresh(new_promo)
             return new_promo
+
+    async def get(self, id_or_name: str | int) -> PromoCode | None:
+        """Retrieve a PromoCode by its name or ID.
+
+        This method searches for a promo code in the database using either
+        the name or id parameter. Only one parameter should be provided at a time.
+        If both are provided, name takes precedence. If neither is provided,
+        the method returns None.
+
+        Args:
+            id_or_name (int | str): The ID or name of the promo code to retrieve.
+
+        Returns:
+            PromoCode | None: The PromoCode object if found, otherwise None.
+                Returns None if:
+                - No matching record is found in the database
+                - Neither name nor id is provided
+        """
+        async with database_connector.get_async_session() as session:
+            print(id_or_name)
+            if isinstance(id_or_name, int):
+                query = select(PromoCode).where(PromoCode.id == id_or_name)
+            else:
+                query = select(PromoCode).where(PromoCode.name == id_or_name)
+
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
 
 
 promo_code_repository = PromoCodeRepository()

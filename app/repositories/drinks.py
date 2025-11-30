@@ -1,69 +1,41 @@
-from __future__ import annotations
-from datetime import datetime
-from zoneinfo import ZoneInfo
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.db import database_connector
-from app.models.drink import Drink
-from app.models.ingredient import Ingredient
-from app.exceptions import BadRequest
-from app.schemas.drinks import DrinkCreate
+from ..db import database_connector
+from ..models.drink import Drink
+from ..models.drink import DrinkIngredient
 
-
-CENTRAL = ZoneInfo("America/Chicago")
 
 
 class DrinksRepository:
     """Repository for Drink CRUD operations."""
 
-    async def create_drink(self, payload: DrinkCreate) -> Drink:
+    _instance: 'DrinksRepository | None' = None
+    
+    def __new__(cls) -> "DrinksRepository":
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    async def create(cls, **payload) -> Drink:
         """
         Create a new Drink record.
-        - Verifies all ingredient IDs exist.
-        - Applies timestamps (Central Time).
-        - Commits and returns the new Drink.
+        - Lets the database set timestamps automatically via server_default.
+        - Commits and returns the new Drink with ingredients populated.
         """
         async with database_connector.get_async_session() as session:
-            await self._verify_ingredient_ids(session, payload)
-
-            now_central = datetime.now(CENTRAL)
-
-            drink = Drink(
-                name=payload.name,
-                active=payload.active,
-                description=payload.description,
-                type=payload.type,
-                production_cost=payload.production_cost,
-                mark_up_percentage=payload.mark_up_percentage,
-                created_at=now_central,
-                updated_at=now_central,
-            )
-            if payload.ingredients:
-                drink.ingredients = [
-                    {"id": ing.id, "amount": ing.amount, "unit": ing.unit}
-                    for ing in payload.ingredients
-                ]
-
+            ingredient_list: list = payload.pop('ingredients')
+            drink = Drink(**payload)
             session.add(drink)
+            await session.flush()  
+            for drink_ing in ingredient_list:
+                _drink_ing = DrinkIngredient(
+                    ingredient_id=drink_ing['id'], 
+                    drink_id=drink.id, 
+                    quantity = drink_ing['quantity']
+                )
+                session.add(_drink_ing)
+
             await session.commit()
             await session.refresh(drink)
             return drink
 
-    async def _verify_ingredient_ids(
-        self, session: AsyncSession, payload: DrinkCreate
-    ) -> None:
-        """Ensure all ingredient IDs exist, otherwise raise BadRequest."""
-        if not payload.ingredients:
-            return
-
-        ids = [ing.id for ing in payload.ingredients]
-        result = await session.execute(
-            select(Ingredient.id).where(Ingredient.id.in_(ids))
-        )
-        existing = {row[0] for row in result.all()}
-        missing = set(ids) - existing
-        if missing:
-            raise BadRequest(f"Invalid ingredient IDs: {sorted(missing)}")
-
-
-drinks_repository = DrinksRepository()

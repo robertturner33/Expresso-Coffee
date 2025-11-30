@@ -1,24 +1,23 @@
 from __future__ import annotations
-from app.exceptions import BadRequest
-from app.schemas.drinks import DrinkCreate, DrinkRead
-from app.repositories.drinks import drinks_repository
+from ..repositories.drinks import DrinksRepository
+from .ingredients import IngredientService, IngredientReadSchema
+from ..schemas.drinks import DrinkCreateSchema, DrinkReadSchema
 
 
 class DrinksService:
-    """
-    Service layer for Drink use cases.
-    - Validates the incoming payload using DrinkCreate.
-    - Delegates DB logic to DrinksRepository.
-    - Returns DrinkRead for API responses.
-    """
-
-    @staticmethod
-    async def create_drink(payload: dict) -> DrinkRead:
-        dto = DrinkCreate.model_validate(payload)
-        if dto.active is None:
-            raise BadRequest("active field is required")
-        drink_obj = await drinks_repository.create_drink(dto)
-        return DrinkRead.model_validate(drink_obj, from_attributes=True)
-
-
-drinks_service = DrinksService()
+    """Service layer for Drink use cases."""
+    _instance: 'DrinksService | None' = None
+    
+    def __new__(cls) -> "DrinksService":
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+    
+    @classmethod
+    async def create(cls, create_data: DrinkCreateSchema) -> DrinkReadSchema:
+        """Create a new drink."""
+        drink = await DrinksRepository.create(**create_data.model_dump())
+        ingredients = [IngredientReadSchema.model_validate(i) for i in drink.ingredients]
+        ingredient_item_list = IngredientService.normalize_items(create_data.ingredients, ingredients)
+        return DrinkReadSchema.model_validate({**drink.__dict__, "ingredients": ingredient_item_list})
