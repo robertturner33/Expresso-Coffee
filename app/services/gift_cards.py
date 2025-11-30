@@ -1,8 +1,7 @@
 from datetime import date
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
-from ..exceptions import NotFoundError
-from ..exceptions import NotFoundError
+from ..exceptions import NotFoundError, UnprocessableEntityError
 
 
 class GiftCardService:
@@ -43,22 +42,26 @@ class GiftCardService:
             gift_card = await gift_card_repository.update(gift_card)
         return GiftCardRead.model_validate(gift_card)
 
-    async def get(self, code_or_id: str | int) -> GiftCardRead:
+    async def get(self, code_or_id: int | str | None) -> GiftCardRead:
         """Retrieve a gift card by its code or ID.
 
         Args:
-            code (str | None): The code of the gift card to retrieve.
-            id (int | None): The ID of the gift card to retrieve.
+            code_or_id (int | str | None): The code or ID of the gift card to retrieve.
+
         Returns:
             GiftCardRead: The retrieved gift card as a Pydantic model.
 
         Raises:
-            HTTPException: 404 if gift card not found.
+            UnprocessableEntityError: If code_or_id is None.
+            NotFoundError: If gift card not found.
         """
+        if code_or_id is None:
+            raise UnprocessableEntityError("A code or id must be entered")
+
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:
             raise NotFoundError(f"Gift card with identifier {code_or_id} not found")
-        return GiftCardRead.model_validate(gift_card)
 
+        return GiftCardRead.model_validate(gift_card)
 
 gift_card_service = GiftCardService()

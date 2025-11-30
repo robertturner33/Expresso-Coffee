@@ -33,11 +33,11 @@ async def get_by_id(id: int):
     return await gift_card_service.get(id)
 
 @gift_card_router.get("/", response_model=GiftCardRead)
-async def get_by_code(code: str = Query(...)):
+async def get_by_code(code: str | None = Query(None)):
     """Retrieve a gift card by code.
 
     Args:
-        code (str): The code of the gift card to retrieve.
+        code (str | None): The code of the gift card to retrieve.
 
     Returns:
         GiftCardRead: The gift card.

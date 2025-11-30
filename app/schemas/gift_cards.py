@@ -8,7 +8,6 @@ from .base import (
     ModelReadSchemaWithIDDates,
     ModelUpdateSchema,
     PlainSerializer,
-    ModelGetSchema,
 )
 
 
@@ -73,6 +72,7 @@ class GiftCardUpdate(ModelUpdateSchema):
             )
         ),
     ] = Field(default=None)
+
 
 class GiftCardRead(ModelReadSchemaWithIDDates):
     code: str = Field()
