@@ -73,7 +73,8 @@ class PromoCodeService:
             PromoCodeRead: The retrieved promo code as a Pydantic model.
 
         Raises:
-            UnprocessableEntityError: If neither or both parameters provided.
+            UnprocessableEntityError: If neither or both parameters provided,
+                or if name is numeric-only.
             NotFoundError: If promo code not found.
         """
         if params.id is None and params.name is None:
@@ -85,6 +86,12 @@ class PromoCodeService:
             raise UnprocessableEntityError(
                 "Only one of 'id' or 'name' can be provided as a query parameter"
             )
+
+        if params.name is not None:
+            if params.name.isdigit():
+                raise UnprocessableEntityError(
+                    "Name cannot be numeric-only. Use 'id' parameter for numeric lookups"
+                )
 
         id_or_name: str | int = params.id if params.id is not None else params.name  # type: ignore
         return await self.get(id_or_name)
