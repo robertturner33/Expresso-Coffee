@@ -22,7 +22,6 @@ class PromoCodeService:
             IntegrityError) to allow higher layers to convert them into
             HTTP responses.
         """
-        # Validate business rules: dates and amount based on type
         if create_data.end_date <= create_data.start_date:
             raise ValueError("end_date must be after start_date")
 
