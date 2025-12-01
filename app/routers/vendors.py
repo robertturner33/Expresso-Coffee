@@ -27,3 +27,9 @@ async def update_vendor_name(id: int, payload: dict = Body()):
     """Patch endpoint to update only the vendor's company_name."""
     company_name = payload.get("company_name")
     return await vendor_service.update_vendor_name(id, company_name)
+
+
+@router.get("/{company_name}", response_model=VendorRead)
+async def get_vendor_by_name(company_name: str):
+    """Get a vendor by company name."""
+    return await vendor_service.get_vendor_by_name(company_name)
