@@ -38,8 +38,10 @@ class GiftCardService:
         )
         if not gift_card:
             raise NotFoundError(f"Gift card with ID {id}")
-        if gift_card.remaining_balance <= 0:
+        if gift_card.remaining_balance == 0:
             gift_card.active = False
+        else:
+            gift_card.active = True
             gift_card = await gift_card_repository.update(gift_card)
         return GiftCardRead.model_validate(gift_card)
 
@@ -62,7 +64,9 @@ class GiftCardService:
             if not re.fullmatch(
                 pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$", string=code_or_id
             ):
-                raise UnprocessableEntityError("Gift card code format should be XXXX-XXXX-XXXX-XXXX")
+                raise UnprocessableEntityError(
+                    "Gift card code format should be XXXX-XXXX-XXXX-XXXX"
+                )
 
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:
