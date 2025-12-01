@@ -1,7 +1,8 @@
 from datetime import date
+
+from ..exceptions import NotFoundError
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
-from ..exceptions import NotFoundError
 
 
 class GiftCardService:

@@ -1,18 +1,47 @@
-from sqlalchemy import Integer, Float, String, DateTime, JSON, func
-from sqlalchemy.orm import Mapped, mapped_column
-from .base import BaseORMModel
+from __future__ import annotations
+from sqlalchemy import ForeignKey, Integer, String, CheckConstraint, Float
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from .base import BaseORMModel, SecondaryORMTable
+from typing import TYPE_CHECKING
+from ..enums import PurchasePaymentTypeEnum
 
+if TYPE_CHECKING:
+    from .customer import Customer
+    from .promo_code import PromoCode
+    from .gift_card import GiftCard
+    from .product import Product
 
 class Purchase(BaseORMModel):
     __tablename__ = "purchases"
 
-    # id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    customer_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    promo_code_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    purchase_date: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    purchase_total: Mapped[float] = mapped_column(Float, nullable=False)
-    products: Mapped[list] = mapped_column(JSON, nullable=False)
-    payment_method: Mapped[str] = mapped_column(String(30), nullable=False)
+    customer_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("customers.id"), nullable=True)
+    promo_code_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("promo_codes.id"), nullable=True)
+    gift_card_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("giftcards.id"), nullable=True)
+    payment_method: Mapped[PurchasePaymentTypeEnum] = mapped_column(String(30), nullable=False)
+    
+    promo_code: Mapped["PromoCode | None"] = relationship(foreign_keys=[promo_code_id], lazy="immediate" )
+    customer: Mapped["Customer | None"] = relationship(foreign_keys=[customer_id], lazy="immediate")
+    gift_card: Mapped["GiftCard | None"] = relationship(foreign_keys=[gift_card_id], lazy="immediate")
+    product_list: Mapped[list["PurchaseProduct"]] = relationship(
+        "PurchaseProduct",
+        cascade="all, delete-orphan",
+        lazy="immediate"
+        )
+    products: Mapped[list["Product"]] = relationship(secondary="purchase_products", lazy="immediate", viewonly=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            payment_method.in_([e.value for e in PurchasePaymentTypeEnum]),
+            name="check_product_type_valid",
+        ),
+    )
+
+class PurchaseProduct(SecondaryORMTable):
+    __tablename__ = "purchase_products"
+
+    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"), primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    quantity: Mapped[float] = mapped_column(Float(), nullable=False)
 
 
-__all__ = ['Purchase']
+__all__ = ["Purchase", "PurchaseProduct"]

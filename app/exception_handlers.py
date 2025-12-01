@@ -4,7 +4,7 @@ from fastapi import Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from .exceptions import DBError
+from .exceptions import NotFoundError, DBError
 from .exceptions import RequestError
 
 
@@ -81,21 +81,25 @@ async def orm_exception_handler(request: Request, exc: DBError) -> Response:
     """
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": str(exc)},
+        content={"errors": [str(exc)]},
     )
+
+async def not_found_handler(request: Request, exc: NotFoundError) -> Response:
+    return JSONResponse(status_code=404, content={"errors":[str(exc.message)]})
+    
 
 
 async def request_error_handler(request: Request, exc: RequestError) -> Response:
     """Handle NotFound exceptions."""
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": exc.message},
+        content={"errors": [exc.message]},
     )
-
 
 exception_handlers = {
     RequestValidationError: request_validation_exception_handler,
     ValidationError: field_validation_exception_handler,
     DBError: orm_exception_handler,
+    NotFoundError: not_found_handler,
     RequestError: request_error_handler,
 }

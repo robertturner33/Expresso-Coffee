@@ -2,7 +2,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import BeforeValidator, Field
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates
 from .products import ProductItemReadSchema
-from ..validators import name_validator, email_validator, number_validator, phone_number_validator
+from ..validators import name_validator, email_validator, phone_number_validator
 
 
 class CustomerCreateSchema(ModelCreateSchema):
