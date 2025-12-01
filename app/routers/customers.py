@@ -3,7 +3,7 @@ from ..schemas.customers import (
     CustomerCreateSchema,
     CustomerReadSchema,
     CustomerUpdateSchema,
-    CustomerDirectUpdateSchema,
+    CustomerPatchSchema
 )
 from ..schemas.products import ProductItemCreateSchema, ProductItemReadSchema
 from ..services.customers import CustomerService
@@ -20,13 +20,6 @@ async def add_to_cart(id: int, payload: ProductItemCreateSchema) -> list[Product
     return await CustomerService.add_to_cart(id, payload)
 
 @router.patch("/{id}", response_model=CustomerReadSchema)
-async def update(id: int, payload: dict) -> CustomerReadSchema:
-    if "updates" in payload and isinstance(payload.get("updates"), list):
-        update_obj = {item.get("field"): item.get("value") for item in payload["updates"]}
-    else:
-        update_obj = {
-            k: v
-            for k, v in payload.items()
-            if k in {"first_name", "last_name", "email", "phone_number"} and v is not None
-        }
-    return await CustomerService.update(id, update_obj)
+async def update(id: int, payload: CustomerPatchSchema) -> CustomerReadSchema:
+ 
+    return await CustomerService.update(id, payload)
