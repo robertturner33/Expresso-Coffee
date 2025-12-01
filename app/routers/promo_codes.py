@@ -20,7 +20,7 @@ async def create(promo: PromoCreate):
     return await promo_code_service.create_promo(promo)
 
 
-@promo_code_router.get("/", response_model=PromoCodeRead)
+@promo_code_router.get("/", response_model=PromoCodeRead, status_code=status.HTTP_200_OK)
 async def get(params: PromoCodeGetSchema = Depends()):
     """Retrieve a promo code by ID or name.
 
@@ -33,7 +33,7 @@ async def get(params: PromoCodeGetSchema = Depends()):
     return await promo_code_service.get_with_params(params)
 
 
-@promo_code_router.get("/{id}")
+@promo_code_router.get("/{id}", response_model=PromoCodeRead, status_code=status.HTTP_200_OK)
 async def get_by_id(id: int):
     """Retrieve a promo code by ID.
     Args:

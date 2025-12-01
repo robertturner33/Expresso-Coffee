@@ -39,27 +39,21 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
 
-    async def get(self, id_or_name: str | int | None) -> PromoCodeRead:
-        """Retrieve a promo code by its name or ID.
+    async def get(self, id: int) -> PromoCodeRead:
+        """Retrieve a promo code by its ID.
 
         Args:
-            id_or_name: The ID or name of the promo code to retrieve.
+            id: The ID of the promo code to retrieve.
 
         Returns:
             PromoCodeRead: The retrieved promo code as a Pydantic model.
 
         Raises:
-            UnprocessableEntityError: If id_or_name is None.
             NotFoundError: If promo code not found.
         """
-        if id_or_name is None:
-            raise UnprocessableEntityError("Either 'id' or 'name' must be provided")
-
-        promo_code = await promo_code_repository.get(id_or_name)
+        promo_code = await promo_code_repository.get(id)
         if promo_code is None:
-            raise NotFoundError(
-                f"Promo code with {'id' if isinstance(id_or_name, int) else 'name'} '{id_or_name}'"
-            )
+            raise NotFoundError(f"Promo code with id '{id}'")
         return PromoCodeRead.model_validate(promo_code)
 
     async def get_with_params(self, params: PromoCodeGetSchema) -> PromoCodeRead:
@@ -93,7 +87,13 @@ class PromoCodeService:
                 )
 
         id_or_name: str | int = params.id if params.id is not None else params.name  # type: ignore
-        return await self.get(id_or_name)
+        
+        promo_code = await promo_code_repository.get(id_or_name)
+        if promo_code is None:
+            raise NotFoundError(
+                f"Promo code with {'id' if isinstance(id_or_name, int) else 'name'} '{id_or_name}'"
+            )
+        return PromoCodeRead.model_validate(promo_code)
 
 
 promo_code_service = PromoCodeService()
