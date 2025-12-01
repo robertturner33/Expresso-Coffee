@@ -3,7 +3,7 @@ from ..schemas.vendors import VendorCreate, VendorRead, VendorUpdate
 from ..services.vendors import vendor_service
 
 
-router = APIRouter(prefix="/vendors", tags=["vendors"])
+router = APIRouter(prefix="/vendors", tags=["Vendors"])
 
 
 @router.post("", response_model=VendorRead, status_code=status.HTTP_201_CREATED)

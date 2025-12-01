@@ -3,7 +3,7 @@ from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema
 from ..schemas.products import ProductItemCreateSchema, ProductItemReadSchema
 from ..services.customers import CustomerService
 
-router = APIRouter(prefix="/customers", tags=["customers"])
+router = APIRouter(prefix="/customers", tags=["Customers"])
 
 @router.post("", response_model=CustomerReadSchema, status_code=201)
 async def create(payload: CustomerCreateSchema) -> CustomerReadSchema:
