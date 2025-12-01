@@ -41,4 +41,4 @@ async def get_by_id(id: int):
     Returns:
         PromoCodeRead: The promo code.
     """
-    return await promo_code_service.get(id)
+    return await promo_code_service.get_by_id(id)

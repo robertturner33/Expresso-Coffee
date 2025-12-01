@@ -39,7 +39,7 @@ class PromoCodeService:
         promo_code = await promo_code_repository.create(**create_data.model_dump())
         return PromoCodeRead.model_validate(promo_code)
 
-    async def get(self, id: int) -> PromoCodeRead:
+    async def get_by_id(self, id: int) -> PromoCodeRead:
         """Retrieve a promo code by its ID.
 
         Args:
