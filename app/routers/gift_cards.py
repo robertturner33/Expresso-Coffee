@@ -3,7 +3,7 @@ from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..services.gift_cards import gift_card_service
 
 
-gift_card_router = APIRouter(prefix="/giftcards", tags=["giftcards"])
+gift_card_router = APIRouter(prefix="/giftcards", tags=["Gift Cards"])
 
 
 @gift_card_router.post(
