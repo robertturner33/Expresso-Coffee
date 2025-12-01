@@ -2,7 +2,7 @@ from fastapi import APIRouter, status, Depends
 from ..schemas.promo_code import PromoCreate, PromoCodeRead, PromoCodeGetSchema
 from ..services.promo_codes import promo_code_service
 
-promo_code_router = APIRouter(prefix="/promos", tags=["promos"])
+promo_code_router = APIRouter(prefix="/promos", tags=["Promos"])
 
 
 @promo_code_router.post("", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED )

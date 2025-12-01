@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from ..schemas.products import ProductCreateSchema, ProductReadSchema
 from ..services.products import products_service
 
-router = APIRouter(prefix="/products", tags=["products"])
+router = APIRouter(prefix="/products", tags=["Products"])
 
 
 @router.post("", response_model=ProductReadSchema, status_code=201)

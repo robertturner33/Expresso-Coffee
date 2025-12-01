@@ -120,3 +120,56 @@ class TestGiftCard:
             assert resp.status_code == 200
             assert resp_data.get("remaining_balance", None) == 0.00
             assert resp_data.get("active", None) is False
+
+    class TestRead:
+        @staticmethod
+        @fixture(scope="class")
+        async def gift_card_fixture(async_client):
+            gift_card_payload = gift_cards.valid_gift_cards[0]
+            resp = await async_client.post("/giftcards", json=gift_card_payload)
+            yield resp.json()
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_by_id_returns_200_and_gift_card(
+            async_client, gift_card_fixture
+        ):
+            """Test retrieving a gift card by numeric ID using /{id} path parameter."""
+            resp = await async_client.get(f"/giftcards/{gift_card_fixture['id']}")
+            assert resp.status_code == 200
+            assert resp.json() == gift_card_fixture
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_by_code_returns_200_and_gift_card(
+            async_client, gift_card_fixture
+        ):
+            """Test retrieving a gift card by code using ?code= query parameter."""
+            resp = await async_client.get(
+                f"/giftcards/?code={gift_card_fixture['code']}"
+            )
+            assert resp.status_code == 200
+            assert resp.json() == gift_card_fixture
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_not_found_by_id_returns_404(async_client):
+            """Test that requesting a non-existent gift card ID returns 404."""
+            resp = await async_client.get("/giftcards/999999")
+            assert resp.status_code == 404
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_not_found_by_code_returns_404(async_client):
+            """Test that requesting a non-existent gift card code returns 404."""
+            resp = await async_client.get("/giftcards/?code=NONE-XIST-ENTC-ODE1")
+            assert resp.status_code == 404
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_gift_card_without_code_returns_400(async_client):
+            """Test that requesting /giftcards/ without code parameter returns 422."""
+            resp = await async_client.get("/giftcards/")
+            assert resp.status_code == 400
+            resp_data = resp.json()
+            assert "errors" in resp_data
