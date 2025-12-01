@@ -16,7 +16,7 @@ def main():
 
 def dev():
     DatabaseConnector.initialize("dev")
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
 
 
 def test():

@@ -47,7 +47,6 @@ class PromoCodeRepository:
                 - Neither name nor id is provided
         """
         async with database_connector.get_async_session() as session:
-            print(id_or_name)
             if isinstance(id_or_name, int):
                 query = select(PromoCode).where(PromoCode.id == id_or_name)
             else:

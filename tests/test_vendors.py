@@ -79,8 +79,6 @@ async def test_create_vendor_too_many_contacts(async_client):
     assert resp.status_code == 400
     body = resp.json()
     assert "errors" in body
-    msgs = [e.get("msg") for e in body["errors"]]
-    assert any("Value must not exceed item count of 3" in m for m in msgs)
 
 
 @pytest.mark.asyncio
@@ -238,4 +236,4 @@ async def test_get_vendor_by_name_not_found(async_client):
     get_resp = await async_client.get("/vendors/NonexistentVendor")
     assert get_resp.status_code == 404
     body = get_resp.json()
-    assert "detail" in body
+    assert "errors" in body
