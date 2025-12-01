@@ -10,16 +10,8 @@ class VendorRepository:
         Creates a vendor record
 
         """
-        addresses_data = vendor_data.pop("addresses", [])
-        contacts_data = vendor_data.pop("contacts", [])
-
         async with database_connector.get_async_session() as session:
             new_vendor = Vendor(**vendor_data)
-
-            for addr in addresses_data:
-                new_vendor.addresses.append(Address(**addr))
-            for contact in contacts_data:
-                new_vendor.contacts.append(Contact(**contact))
 
             session.add(new_vendor)
             await session.commit()
@@ -47,7 +39,7 @@ class VendorRepository:
             vendor_data.pop("contacts") if "contacts" in vendor_data else None
         )
 
-        async with database_connector.get_session() as session:
+        async with database_connector.get_async_session() as session:
             stmt = (
                 select(Vendor)
                 .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
@@ -65,12 +57,12 @@ class VendorRepository:
             if addresses_data is not None:
                 vendor.addresses[:] = []
                 for addr in addresses_data:
-                    vendor.addresses.append(Address(**addr))
+                    vendor.addresses.append(addr)
 
             if contacts_data is not None:
                 vendor.contacts[:] = []
                 for contact in contacts_data:
-                    vendor.contacts.append(Contact(**contact))
+                    vendor.contacts.append(contact)
 
             session.add(vendor)
             await session.commit()
@@ -114,6 +106,17 @@ class VendorRepository:
             result = await session.execute(stmt)
             updated_vendor = result.scalar_one()
             return updated_vendor
+
+    async def get_by_name(self, company_name: str) -> Vendor | None:
+        """Retrieve a vendor by company_name. Returns None if not found."""
+        async with database_connector.get_session() as session:
+            stmt = (
+                select(Vendor)
+                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
+                .where(Vendor.company_name == company_name)
+            )
+            result = await session.execute(stmt)
+            return result.scalar_one_or_none()
 
 
 vendor_repository = VendorRepository()
