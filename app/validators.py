@@ -1,6 +1,5 @@
 from collections.abc import Callable
 from datetime import datetime, date
-import re
 from re import fullmatch, compile, match
 from typing import Any, TypeVar
 
