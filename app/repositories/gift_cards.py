@@ -58,21 +58,17 @@ class GiftCardRepository:
         """Retrieve a GiftCard by its code or ID.
 
         This method searches for a gift card in the database using either
-        the code or id parameter. Only one parameter should be provided at a time.
-        If both are provided, code takes precedence. If neither is provided,
-        the method returns None.
+        the code (string) or id (integer) parameter. The method uses type
+        checking to determine which field to query.
 
         Args:
-            code (str | None, optional): The unique code of the gift card to retrieve.
-                Defaults to None.
-            id (int | None, optional): The ID of the gift card to retrieve.
-                Defaults to None.
+            code_or_id (int | str): The code or ID of the gift card to retrieve.
+                If int: queries by GiftCard.id
+                If str: queries by GiftCard.code
 
         Returns:
             GiftCard | None: The GiftCard object if found, otherwise None.
-                Returns None if:
-                - No matching record is found in the database
-                - Neither code nor id is provided
+                Returns None if no matching record is found in the database.
         """
         async with database_connector.get_async_session() as session:
             query = select(GiftCard)
