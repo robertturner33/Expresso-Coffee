@@ -3,7 +3,6 @@ from datetime import date, timedelta
 
 _test_id = str(uuid.uuid4())[:8].upper()
 
-# Generate future dates relative to today
 _today = date.today()
 _future_start_1 = (_today + timedelta(days=1)).strftime("%m/%d/%Y")
 _future_end_1 = (_today + timedelta(days=15)).strftime("%m/%d/%Y")
