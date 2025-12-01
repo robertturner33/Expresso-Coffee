@@ -55,6 +55,10 @@ class PurchaseRead(ModelReadSchemaWithIDDates):
                 return 0
 
         if gift_card := self.gift_card:
-            _total = _total - float(gift_card.remaining_balance)
+            amount_used = min(_total, float(gift_card.remaining_balance))
+    
+        _total -= amount_used
+        if _total < 0:
+            _total = 0.0
 
         return round(_total, 2)

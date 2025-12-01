@@ -106,9 +106,6 @@ class TestPurchase:
         async def test_create_purchase_with_existing_customer_returns_201(
             async_client: AsyncClient, customer_id_fixture, product_ids_fixture
         ):
-            """
-            Simple POST test for /purchases endpoint — no validation checks.
-            """
             purchase_payload = purchases.valid_purchases[0].copy()
             optional_fields = {
                 "promo_code_id",
@@ -154,13 +151,29 @@ class TestPurchase:
 
             for field in purchase_payload.keys():
                 assert purchase_payload.get(field, None) == resp_data.get(field, None)
+        
+        @staticmethod
+        @mark.asyncio
+        async def test_get_nonexistent_customer_returns_500(async_client: AsyncClient, product_ids_fixture):
+            purchase_payload = purchases.valid_purchases[0].copy()
+            purchase_payload["products"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1, 2, 3]),
+                }
+            ]
+            purchase_payload["customer_id"] = 99999
+
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            assert resp.status_code == 500
+            assert "errors" in resp.json()
 
         # arrange, act, assert
         @staticmethod
         @mark.asyncio
         @mark.parametrize("purchase_payload", purchases.purchases_invalid_fields)
         async def test_create_purchase_invalid_field_returns_400_and_errors(
-            async_client: AsyncClient, purchase_payload, product_ids_fixture
+            async_client: AsyncClient, purchase_payload
         ):
             resp = await async_client.post("/purchases", json=purchase_payload)
             assert resp.status_code == 400
@@ -170,7 +183,7 @@ class TestPurchase:
         @mark.asyncio
         @mark.parametrize("purchase_payload", purchases.purchases_missing_fields)
         async def test_create_purchase_missing_field_returns_400_and_errors(
-            async_client: AsyncClient, purchase_payload, product_ids_fixture
+            async_client: AsyncClient, purchase_payload
         ):
             resp = await async_client.post("/purchases", json=purchase_payload)
             assert resp.status_code == 400
@@ -242,6 +255,22 @@ class TestPurchase:
 
             for field in purchase_payload.keys():
                 assert purchase_payload.get(field, None) == resp_data.get(field, None)
+        
+        @staticmethod
+        @mark.asyncio
+        async def test_get_nonexistent_gift_card_id_returns_500(async_client: AsyncClient, product_ids_fixture):
+            purchase_payload = purchases.valid_purchases[0].copy()
+            purchase_payload["products"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1, 2, 3]),
+                }
+            ]
+            purchase_payload["gift_card_id"] = 99999
+
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            assert resp.status_code == 500
+            assert "errors" in resp.json()
 
         @staticmethod
         @mark.asyncio
@@ -296,6 +325,22 @@ class TestPurchase:
 
             for field in purchase_payload.keys():
                 assert purchase_payload.get(field, None) == resp_data.get(field, None)
+
+        @staticmethod
+        @mark.asyncio
+        async def test_get_nonexistent_promo_code_id_returns_500(async_client: AsyncClient, product_ids_fixture):
+            purchase_payload = purchases.valid_purchases[0].copy()
+            purchase_payload["products"] = [
+                {
+                    "product_id": choice(product_ids_fixture),
+                    "quantity": choice([1, 2, 3]),
+                }
+            ]
+            purchase_payload["promo_code_id"] = 99999
+
+            resp = await async_client.post("/purchases", json=purchase_payload)
+            assert resp.status_code == 500
+            assert "errors" in resp.json()
 
     class TestGet:
         
