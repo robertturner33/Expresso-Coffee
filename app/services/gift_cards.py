@@ -2,6 +2,7 @@ from datetime import date
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..exceptions import NotFoundError, UnprocessableEntityError
+import re
 
 
 class GiftCardService:
@@ -57,7 +58,10 @@ class GiftCardService:
         """
         if code_or_id is None:
             raise UnprocessableEntityError("A code or id must be entered")
-
+        if isinstance(code_or_id, str):
+           if not re.fullmatch(pattern=r"[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}", string=code_or_id):
+                raise UnprocessableEntityError("Gift card code format is invalid")
+           
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:
             raise NotFoundError(f"Gift card with identifier {code_or_id} not found")

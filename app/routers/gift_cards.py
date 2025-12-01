@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Query
+from fastapi import APIRouter, status
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
 from ..services.gift_cards import gift_card_service
 
@@ -33,7 +33,7 @@ async def get_by_id(id: int):
     return await gift_card_service.get(id)
 
 @gift_card_router.get("/", response_model=GiftCardRead)
-async def get_by_code(code: str | None = Query(None)):
+async def get_by_code(code: str):
     """Retrieve a gift card by code.
 
     Args:

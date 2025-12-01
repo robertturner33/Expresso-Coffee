@@ -162,19 +162,14 @@ class TestGiftCard:
         @mark.asyncio
         async def test_get_gift_card_not_found_by_code_returns_404(async_client):
             """Test that requesting a non-existent gift card code returns 404."""
-            resp = await async_client.get("/giftcards/?code=NONEXISTENT-CODE-1234")
+            resp = await async_client.get("/giftcards/?code=NONE-XIST-ENTC-ODE1")
             assert resp.status_code == 404
 
         @staticmethod
         @mark.asyncio
-        async def test_get_gift_card_without_code_returns_422(async_client):
+        async def test_get_gift_card_without_code_returns_400(async_client):
             """Test that requesting /giftcards/ without code parameter returns 422."""
             resp = await async_client.get("/giftcards/")
-            assert resp.status_code == 422
+            assert resp.status_code == 400
             resp_data = resp.json()
-            # Check if response is either a string or has a detail field
-            if isinstance(resp_data, str):
-                assert "code or id must be entered" in resp_data.lower()
-            else:
-                assert "detail" in resp_data
-                assert "code or id must be entered" in resp_data["detail"].lower()
+            assert "errors" in resp_data
