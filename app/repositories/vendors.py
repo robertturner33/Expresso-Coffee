@@ -10,16 +10,8 @@ class VendorRepository:
         Creates a vendor record
 
         """
-        addresses_data = vendor_data.pop("addresses", [])
-        contacts_data = vendor_data.pop("contacts", [])
-
         async with database_connector.get_async_session() as session:
             new_vendor = Vendor(**vendor_data)
-
-            for addr in addresses_data:
-                new_vendor.addresses.append(Address(**addr))
-            for contact in contacts_data:
-                new_vendor.contacts.append(Contact(**contact))
 
             session.add(new_vendor)
             await session.commit()
@@ -65,12 +57,12 @@ class VendorRepository:
             if addresses_data is not None:
                 vendor.addresses[:] = []
                 for addr in addresses_data:
-                    vendor.addresses.append(Address(**addr))
+                    vendor.addresses.append(addr)
 
             if contacts_data is not None:
                 vendor.contacts[:] = []
                 for contact in contacts_data:
-                    vendor.contacts.append(Contact(**contact))
+                    vendor.contacts.append(contact)
 
             session.add(vendor)
             await session.commit()
