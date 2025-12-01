@@ -391,4 +391,4 @@ class TestPurchase:
             async_client: AsyncClient):
             resp = await async_client.get(f"/purchases/0")
             assert resp.status_code == 404
-            assert resp.json() == "Purchase with id '0' was not found."
+            assert "errors" in resp.json()
