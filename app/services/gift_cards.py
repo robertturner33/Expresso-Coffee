@@ -62,7 +62,7 @@ class GiftCardService:
             if not re.fullmatch(
                 pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$", string=code_or_id
             ):
-                raise UnprocessableEntityError("Gift card code format is invalid")
+                raise UnprocessableEntityError("Gift card code format should be XXXX-XXXX-XXXX-XXXX")
 
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:
