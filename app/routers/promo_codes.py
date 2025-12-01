@@ -5,7 +5,9 @@ from ..services.promo_codes import promo_code_service
 promo_code_router = APIRouter(prefix="/promos", tags=["Promos"])
 
 
-@promo_code_router.post("", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED )
+@promo_code_router.post(
+    "", response_model=PromoCodeRead, status_code=status.HTTP_201_CREATED
+)
 async def create(promo: PromoCreate):
     """Create a new promo code.
 
@@ -18,17 +20,24 @@ async def create(promo: PromoCreate):
     return await promo_code_service.create_promo(promo)
 
 
-@promo_code_router.get("/", response_model=PromoCodeRead)
+@promo_code_router.get("/", response_model=PromoCodeRead, status_code=status.HTTP_200_OK)
 async def get(params: PromoCodeGetSchema = Depends()):
     """Retrieve a promo code by ID or name.
 
     Args:
-        identifier (str): The ID (numeric) or name of the promo code to retrieve.
+        params (PromoCodeGetSchema): Query parameters containing either id or name.
 
     Returns:
         PromoCodeRead: The promo code.
     """
-    _params = params.model_dump() 
-    print(_params)
+    return await promo_code_service.get(params.get_param())
 
-    return await promo_code_service.get(_params['id'] or _params["name"])
+@promo_code_router.get("/{id}", response_model=PromoCodeRead, status_code=200)
+async def get_by_id(id: int):
+    """Retrieve a promo code by ID.
+    Args:
+        id (int): The ID of the promo code to retrieve.
+    Returns:
+        PromoCodeRead: The promo code.
+    """
+    return await promo_code_service.get(id)

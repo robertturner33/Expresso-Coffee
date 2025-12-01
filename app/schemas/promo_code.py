@@ -1,18 +1,22 @@
-
 from pydantic import (
     BeforeValidator,
     Field,
-    model_validator,
+    model_validator
 )
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Self
 from ..validators import (
     date_time_validator,
-    float_validator,
+    number_validator,
     regex_validator,
 )
 from ..enums import PromoCodeType
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, PlainSerializer, ModelGetSchema
+from .base import (
+    ModelCreateSchema,
+    ModelReadSchemaWithIDDates,
+    PlainSerializer,
+    ModelGetSchema,
+)
 from ..utils.date_time import format_date_as_string
 from ..exceptions import UnprocessableEntityError
 
@@ -33,8 +37,8 @@ class PromoCreate(ModelCreateSchema):
     amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(
-                x, precision=2, allow_negative=False, none_zero=False
+            lambda x: number_validator(
+                x, precision=2, allow_negative=False, allow_zero=False
             )
         ),
     ] = Field()
@@ -49,33 +53,13 @@ class PromoCreate(ModelCreateSchema):
     minimum_purchase_amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(
-                x, precision=2, allow_negative=False, none_zero=False
+            lambda x: number_validator(
+                x, precision=2, allow_negative=False, allow_zero=False
             )
         ),
     ] = Field()
 
-    @model_validator(mode="after")
-    def validate_business_rules(self) -> "PromoCreate":
-        """Validate business rules: dates and amount based on type.
 
-        Returns the validated instance or raises ValueError when validation fails.
-        """
-        if self.end_date <= self.start_date:
-            raise ValueError("end_date must be after start_date")
-
-        if self.type == PromoCodeType.PERCENT:
-            if not float(self.amount).is_integer():
-                raise ValueError(
-                    "Amount must be a whole number when type is 'percent'."
-                )
-        elif self.type == PromoCodeType.FLAT:
-            if round(self.amount, 2) != self.amount:
-                raise ValueError(
-                    "Amount only supports two decimal precision when type is 'flat'."
-                )
-
-        return self
 class PromoCodeRead(ModelReadSchemaWithIDDates):
     name: str = Field()
     description: str = Field()
@@ -85,16 +69,36 @@ class PromoCodeRead(ModelReadSchemaWithIDDates):
     end_date: Annotated[date, PlainSerializer(format_date_as_string)] = Field()
     minimum_purchase_amount: float = Field()
 
-class PromoCodeGetSchema(ModelGetSchema):
-    id: int | None = None
-    name: str | None = None
 
+class PromoCodeGetSchema(ModelGetSchema):
+    id: Annotated[int, BeforeValidator(lambda v: number_validator(v, allow_negative=False, allow_zero=False))] | None = None
+    name: Annotated[
+        str | None,
+        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Za-z][A-Za-z0-9]*$")),
+    ] = None
 
     @model_validator(mode="after")
-    def at_least_one(self):
-        if self.id is None and self.name is None:
-            raise UnprocessableEntityError("Either 'id' or 'name' must be provided as a query paramater")
+    def check_param(self) -> Self:
+        """Ensure at least one of `id` or `name` is provided.
+
+        If both are provided, `name` takes precedence.
+
+        Raises:
+            ValueError: if neither `id` nor `name` is provided.
+        """
+        if not self.id and not self.name:
+            raise UnprocessableEntityError("Either 'id' or 'name' must be provided.")
         
-        if self.id and self.name:
-            raise UnprocessableEntityError("Only one of 'id' or 'name' can be provided as a query paramater")
+        if self.name and self.id:
+            raise UnprocessableEntityError("Provide only one of 'id' or 'name'; 'name' takes precedence.")
         return self
+
+    def get_param(self) -> int | str:
+        """Return the appropriate parameter for promo code retrieval.
+
+        If both `id` and `name` are provided, `name` takes precedence.
+
+        Returns:
+            int | str: The `name` if provided, else the `id`.
+        """
+        return self.name or self.id #type: ignore
