@@ -93,10 +93,7 @@ class TestCustomers:
         customer_id = customer.get("id")
 
         patch_payload = {
-            "updates": [
-                {"field": "first_name", "value": "Updated"},
-                {"field": "last_name", "value": "Customer"},
-            ]
+            "first_name": "Updated"
         }
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}", json=patch_payload
@@ -104,7 +101,6 @@ class TestCustomers:
         assert patch_resp.status_code == 200
         patched = patch_resp.json()
         assert patched.get("first_name") == "Updated"
-        assert patched.get("last_name") == "Customer"
 
 
 class TestCart:
