@@ -79,7 +79,8 @@ async def test_create_vendor_too_many_contacts(async_client):
     assert resp.status_code == 400
     body = resp.json()
     assert "errors" in body
-    
+    msgs = [e.get("msg") for e in body["errors"]]
+    assert any("Value must not exceed item count of 3" in m for m in msgs)
 
 
 @pytest.mark.asyncio
@@ -198,3 +199,43 @@ async def test_update_vendor_name(async_client):
     assert patched["company_name"] == patch_payload["company_name"]
     assert patched["addresses"][0]["street"] == create_payload["addresses"][0]["street"]
     assert patched["contacts"][0]["name"] == create_payload["contacts"][0]["name"]
+
+
+@pytest.mark.asyncio
+async def test_get_vendor_by_name(async_client):
+    create_payload = {
+        "company_name": "Tech Solutions Inc",
+        "addresses": [
+            {
+                "street": "500 Tech Ave",
+                "city": "San Francisco",
+                "state": "CA",
+                "zip": "94105",
+            }
+        ],
+        "contacts": [
+            {
+                "name": "Jane Smith",
+                "email": "jane@tech.com",
+                "title": "Director",
+                "phone_number": "4155551234",
+            }
+        ],
+    }
+    create_resp = await async_client.post("/vendors", json=create_payload)
+    assert create_resp.status_code == 201
+
+    get_resp = await async_client.get(f"/vendors/{create_payload['company_name']}")
+    assert get_resp.status_code == 200
+    vendor = get_resp.json()
+    assert vendor["company_name"] == create_payload["company_name"]
+    assert vendor["addresses"][0]["street"] == create_payload["addresses"][0]["street"]
+    assert vendor["contacts"][0]["name"] == create_payload["contacts"][0]["name"]
+
+
+@pytest.mark.asyncio
+async def test_get_vendor_by_name_not_found(async_client):
+    get_resp = await async_client.get("/vendors/NonexistentVendor")
+    assert get_resp.status_code == 404
+    body = get_resp.json()
+    assert "detail" in body

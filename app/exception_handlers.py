@@ -81,7 +81,7 @@ async def orm_exception_handler(request: Request, exc: DBError) -> Response:
     """
     return JSONResponse(
         status_code=exc.status_code,
-        content=str(exc),
+        content={"detail": str(exc)},
     )
 
 
@@ -94,8 +94,9 @@ async def request_error_handler(request: Request, exc: RequestError) -> Response
     """Handle NotFound exceptions."""
     return JSONResponse(
         status_code=exc.status_code,
-        content=exc.message,
+        content={"detail": exc.message},
     )
+
 
 exception_handlers = {
     RequestValidationError: request_validation_exception_handler,
