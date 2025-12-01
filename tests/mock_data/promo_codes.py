@@ -3,13 +3,9 @@ from datetime import date, timedelta
 
 _test_id = str(uuid.uuid4())[:8].upper()
 
-_today = date.today()
-_future_start_1 = (_today + timedelta(days=1)).strftime("%m/%d/%Y")
-_future_end_1 = (_today + timedelta(days=15)).strftime("%m/%d/%Y")
-_future_start_2 = (_today + timedelta(days=1)).strftime("%m/%d/%Y")
-_future_end_2 = (_today + timedelta(days=31)).strftime("%m/%d/%Y")
-_future_start_3 = (_today + timedelta(days=5)).strftime("%m/%d/%Y")
-_future_end_3 = (_today + timedelta(days=20)).strftime("%m/%d/%Y")
+start_date_func = lambda : (date.today() + timedelta(1)).strftime("%m/%d/%Y")
+end_date_func = lambda : (date.today() + timedelta(30)).strftime("%m/%d/%Y")
+past_date_func = lambda : (date.today() - timedelta(30)).strftime("%m/%d/%Y")
 
 valid_promo_codes = [
     {
@@ -17,8 +13,8 @@ valid_promo_codes = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": _future_start_1,
-        "end_date": _future_end_1,
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -26,8 +22,8 @@ valid_promo_codes = [
         "description": "Save 20 percent on all items",
         "type": "percent",
         "amount": 20.0,
-        "start_date": _future_start_2,
-        "end_date": _future_end_2,
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 50.00,
     },
     {
@@ -35,8 +31,8 @@ valid_promo_codes = [
         "description": "Get $10 off your order",
         "type": "flat",
         "amount": 10.00,
-        "start_date": _future_start_3,
-        "end_date": _future_end_3,
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 25.00,
     },
 ]
@@ -47,8 +43,8 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -56,8 +52,8 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special that has a very long description exceeding the allowed length of seventy five characters!",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -65,8 +61,8 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 0.05,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -74,8 +70,8 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 0.00,
     },
     {
@@ -83,8 +79,8 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": -10.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
@@ -92,30 +88,27 @@ promo_codes_invalid_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/28/2025",
-        "end_date": "11/26/2025",
+        "start_date": past_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
-]
-
-promo_codes_for_get_tests = [
     {
-        "name": "GETTEST001UNIQUE",
-        "description": "Unique promo for GET by name test",
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
         "type": "percent",
-        "amount": 15.0,
-        "start_date": "11/26/2025",
-        "end_date": "12/01/2025",
-        "minimum_purchase_amount": 50.00,
+        "amount": 50.0,
+        "start_date": start_date_func(),
+        "end_date": past_date_func(),
+        "minimum_purchase_amount": 100.00,
     },
     {
-        "name": "GETTEST002UNIQUE",
-        "description": "Unique promo for GET by ID test",
-        "type": "flat",
-        "amount": 5.00,
-        "start_date": "11/27/2025",
-        "end_date": "12/05/2025",
-        "minimum_purchase_amount": 30.00,
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
+        "type": "percent",
+        "amount": 50.0,
+        "start_date": end_date_func(),
+        "end_date": start_date_func(),
+        "minimum_purchase_amount": 100.00,
     },
 ]
 
@@ -124,24 +117,56 @@ promo_codes_missing_fields = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
         "name": "BLACKFRIDAY50",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
     },
     {
         "name": "BLACKFRIDAY50",
         "description": "50 percent off site wide special",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
         "minimum_purchase_amount": 100.00,
+    },
+    {
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
+        "type": "percent",
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
+        "minimum_purchase_amount": 100.00,
+    },
+    {
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
+        "type": "percent",
+        "amount": 50.0,
+        "end_date": end_date_func(),
+        "minimum_purchase_amount": 100.00,
+    },
+    {
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
+        "type": "percent",
+        "amount": 50.0,
+        "start_date": start_date_func(),
+        "minimum_purchase_amount": 100.00,
+    },
+    {
+        "name": "BLACKFRIDAY50",
+        "description": "50 percent off site wide special",
+        "type": "percent",
+        "amount": 50.0,
+        "start_date": start_date_func(),
+        "end_date": end_date_func(),
     },
 ]

@@ -1,12 +1,13 @@
 from pydantic import (
     BeforeValidator,
     Field,
+    model_validator
 )
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Self
 from ..validators import (
     date_time_validator,
-    float_validator,
+    number_validator,
     regex_validator,
 )
 from ..enums import PromoCodeType
@@ -17,7 +18,7 @@ from .base import (
     ModelGetSchema,
 )
 from ..utils.date_time import format_date_as_string
-
+from ..exceptions import UnprocessableEntityError
 
 class PromoCreate(ModelCreateSchema):
     name: Annotated[
@@ -36,8 +37,8 @@ class PromoCreate(ModelCreateSchema):
     amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(
-                x, precision=2, allow_negative=False, none_zero=False
+            lambda x: number_validator(
+                x, precision=2, allow_negative=False, allow_zero=False
             )
         ),
     ] = Field()
@@ -52,8 +53,8 @@ class PromoCreate(ModelCreateSchema):
     minimum_purchase_amount: Annotated[
         float,
         BeforeValidator(
-            lambda x: float_validator(
-                x, precision=2, allow_negative=False, none_zero=False
+            lambda x: number_validator(
+                x, precision=2, allow_negative=False, allow_zero=False
             )
         ),
     ] = Field()
@@ -70,5 +71,34 @@ class PromoCodeRead(ModelReadSchemaWithIDDates):
 
 
 class PromoCodeGetSchema(ModelGetSchema):
-    id: int | None = None
-    name: str | None = None
+    id: Annotated[int, BeforeValidator(lambda v: number_validator(v, allow_negative=False, allow_zero=False))] | None = None
+    name: Annotated[
+        str | None,
+        BeforeValidator(lambda v: regex_validator(v, pattern=r"^[A-Za-z][A-Za-z0-9]*$")),
+    ] = None
+
+    @model_validator(mode="after")
+    def check_param(self) -> Self:
+        """Ensure at least one of `id` or `name` is provided.
+
+        If both are provided, `name` takes precedence.
+
+        Raises:
+            ValueError: if neither `id` nor `name` is provided.
+        """
+        if not self.id and not self.name:
+            raise UnprocessableEntityError("Either 'id' or 'name' must be provided.")
+        
+        if self.name and self.id:
+            raise UnprocessableEntityError("Provide only one of 'id' or 'name'; 'name' takes precedence.")
+        return self
+
+    def get_param(self) -> int | str:
+        """Return the appropriate parameter for promo code retrieval.
+
+        If both `id` and `name` are provided, `name` takes precedence.
+
+        Returns:
+            int | str: The `name` if provided, else the `id`.
+        """
+        return self.name or self.id #type: ignore
