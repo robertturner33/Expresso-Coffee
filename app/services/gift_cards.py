@@ -1,7 +1,10 @@
 from datetime import date
+
+from ..exceptions import NotFoundError
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
-from ..exceptions import NotFoundError
+from ..exceptions import NotFoundError, UnprocessableEntityError
+import re
 
 
 class GiftCardService:
@@ -37,9 +40,40 @@ class GiftCardService:
         )
         if not gift_card:
             raise NotFoundError(f"Gift card with ID {id}")
-        if gift_card.remaining_balance <= 0:
+        if gift_card.remaining_balance == 0:
             gift_card.active = False
+        else:
+            gift_card.active = True
             gift_card = await gift_card_repository.update(gift_card)
+        return GiftCardRead.model_validate(gift_card)
+
+    async def get(self, code_or_id: int | str) -> GiftCardRead:
+        """Retrieve a gift card by its code or ID.
+
+        Args:
+            code_or_id (int | str): The code or ID of the gift card to retrieve.
+                If string: must match format XXXX-XXXX-XXXX-XXXX (alphanumeric).
+                If int: the database ID of the gift card.
+
+        Returns:
+            GiftCardRead: The retrieved gift card as a Pydantic model.
+
+        Raises:
+            UnprocessableEntityError: If code format is invalid (for string codes).
+            NotFoundError: If gift card not found.
+        """
+        if isinstance(code_or_id, str):
+            if not re.fullmatch(
+                pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$", string=code_or_id
+            ):
+                raise UnprocessableEntityError(
+                    "Gift card code format should be XXXX-XXXX-XXXX-XXXX"
+                )
+
+        gift_card = await gift_card_repository.get(code_or_id)
+        if gift_card is None:
+            raise NotFoundError(f"Gift card with identifier {code_or_id} not found")
+
         return GiftCardRead.model_validate(gift_card)
 
 

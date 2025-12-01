@@ -127,13 +127,12 @@ def length_validator(value: T , min_len: int | None = None, max_len: int | None 
                 if isinstance(value, str):
                     msg = "Value does not meet minimum required length of"
                 else:
-                    msg = "Value must contain at least one item."
+                    return  f"Value must contain at least {limit} item{'s' if limit > 1 else ''}."
             else:
                 if isinstance(value, str):
                     msg = "Value must not exceed maximum allowed length of"
                 else:
-                    msg = "Value must not exceed item count of"
-            return f"{msg} {limit}"
+                    return f"Value must not exceed {limit} item{'s' if limit > 1 else ''}"
 
         if min_len is not None and _length < min_len:
             raise ValueError(custom_message(min_len, "min"))

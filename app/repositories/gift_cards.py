@@ -23,7 +23,9 @@ class GiftCardRepository:
             await session.refresh(new_gift_card)
             return new_gift_card
 
-    async def update(self, id_or_giftcard: int | GiftCard, **update_data: dict) -> GiftCard | None:
+    async def update(
+        self, id_or_giftcard: int | GiftCard, **update_data: dict
+    ) -> GiftCard | None:
         """Update an existing GiftCard record in the database.
         Args:
             id_or_giftcard (int | GiftCard): The ID of the gift card to update
@@ -44,13 +46,39 @@ class GiftCardRepository:
                     return None
             else:
                 gift_card = id_or_giftcard
-            
+
             for key, value in update_data.items():
                 setattr(gift_card, key, value)
             session.add(gift_card)
             await session.commit()
             await session.refresh(gift_card)
             return gift_card
+
+    async def get(self, code_or_id: int | str) -> GiftCard | None:
+        """Retrieve a GiftCard by its code or ID.
+
+        This method searches for a gift card in the database using either
+        the code (string) or id (integer) parameter. The method uses type
+        checking to determine which field to query.
+
+        Args:
+            code_or_id (int | str): The code or ID of the gift card to retrieve.
+                If int: queries by GiftCard.id
+                If str: queries by GiftCard.code
+
+        Returns:
+            GiftCard | None: The GiftCard object if found, otherwise None.
+                Returns None if no matching record is found in the database.
+        """
+        async with database_connector.get_async_session() as session:
+            query = select(GiftCard)
+            if isinstance(code_or_id, int):
+                query = query.where(GiftCard.id == code_or_id)
+            else:
+                query = query.where(GiftCard.code == code_or_id)
+
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
 
 
 gift_card_repository = GiftCardRepository()
