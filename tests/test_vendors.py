@@ -207,7 +207,7 @@ async def test_get_vendor_by_name(async_client):
         "company_name": "Some Bread Company",
         "addresses": [
             {
-                "street": "500 Donut Ave",
+                "street": "500 Tech Ave",
                 "city": "San Francisco",
                 "state": "CA",
                 "zip": "94105",
@@ -217,6 +217,7 @@ async def test_get_vendor_by_name(async_client):
             {
                 "name": "Jane Smith",
                 "email": "jane@mail.com",
+                "email": "jane@tech.com",
                 "title": "Director",
                 "phone_number": "4155551234",
             }
