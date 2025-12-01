@@ -285,24 +285,10 @@ class TestPurchase:
         
         @staticmethod
         @mark.asyncio
-        async def test_get_purchase_by_id_returns_200(async_client):
-            purchase_payload = {
-                "customer_id": 1,
-                "promo_code_id": None,
-                "gift_card_id": 1,
-                "products": [
-                    {"product_id": 1, "quantity": 2},
-                ],
-                "payment_method": "gift_card",
-            }
-            create_resp = await async_client.post("/purchases", json=purchase_payload)
-            assert create_resp.status_code == HTTPStatus.CREATED, create_resp.text
-            created_purchase = create_resp.json()
-            purchase_id = created_purchase["id"]
-            resp = await async_client.get(f"/purchases/{purchase_id}")
-            assert resp.status_code == HTTPStatus.OK, resp.text
-            body = resp.json()
-            assert body == created_purchase
+        async def test_get_purchase_by_id_returns_200(async_client: AsyncClient,purchase_fixture):
+            resp = await async_client.get(f"/purchases/{purchase_fixture['id']}")
+            assert resp.status_code == 200, resp.text
+            assert resp.json() == purchase_fixture
 
 
 
