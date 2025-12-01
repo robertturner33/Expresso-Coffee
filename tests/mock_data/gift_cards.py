@@ -1,6 +1,3 @@
-from app.utils.date_time import date, format_date_as_string
-
-
 valid_gift_cards = [
     {
         "code": "GIFT-2023-ABCD-1234",
