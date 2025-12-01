@@ -34,6 +34,10 @@ class ModelUpdateSchema(BaseModel):
 
     model_config = {"extra": "forbid"}
 
+    def model_dump(self, *args, **kwargs) -> dict:
+        """Override model_dump to exclude unset fields by default."""
+        return super().model_dump(*args,  **kwargs, exclude_unset=True, exclude_none=True)
+
 
 class ModelGetSchema(BaseModel):
     model_config = {"extra": "forbid"}

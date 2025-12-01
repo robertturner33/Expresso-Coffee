@@ -1,5 +1,5 @@
 from ..repositories.customers import CustomersRepository, Cart
-from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema
+from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema, CustomerUpdateSchema
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
 from ..exceptions import NotFoundError
 
@@ -36,10 +36,10 @@ class CustomerService:
         return cls._normalize_cart_items(cart)
 
     @classmethod
-    async def update(cls, customer_id: int, update_obj: dict) -> CustomerReadSchema:
-        customer = await CustomersRepository().update_customer(customer_id, **update_obj)
+    async def update(cls, customer_id: int, update_obj: CustomerUpdateSchema) -> CustomerReadSchema:
+        customer = await CustomersRepository().update(customer_id, **update_obj.model_dump())
         if not customer:
-            raise NotFoundError("Customer")
+            raise NotFoundError(f"Customer with id {customer_id}")
         cart = cls._normalize_cart_items(customer.cart)
         return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
 

@@ -1,6 +1,6 @@
 from ..models.customer import Customer, Cart, CartProduct
 from ..db import DatabaseConnector
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 
 class CustomersRepository:
@@ -29,32 +29,24 @@ class CustomersRepository:
             await session.refresh(cart)
             return customer
 
-    async def get_customer_by_id(self, customer_id: int) -> Customer | None:
+    async def get_by_id(self, customer_id: int) -> Customer | None:
         async with DatabaseConnector.get_async_session() as session:
             stmt = select(Customer).where(Customer.id == customer_id)
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()
             return customer
-
-    async def list_customers(self) -> list[Customer]:
+        
+    async def update(self, customer_id: int, **update_data) -> Customer | None:
         async with DatabaseConnector.get_async_session() as session:
-            stmt = select(Customer)
+            stmt = (
+                update(Customer)
+                .where(Customer.id == customer_id)
+                .values(**update_data)
+                .returning(Customer)
+            )
             result = await session.execute(stmt)
-            return [row[0] for row in result.fetchall()]
-
-    async def update_customer(self, customer_id: int, **update_data) -> Customer | None:
-        async with DatabaseConnector.get_async_session() as session:
-            stmt = select(Customer).where(Customer.id == customer_id)
-            result = await session.execute(stmt)
-            customer = result.scalar_one_or_none()
-            if not customer:
-                return None
-            for key, value in update_data.items():
-                setattr(customer, key, value)
             await session.commit()
-            await session.refresh(customer)
-            return customer
-
+            return result.scalar_one_or_none()
 
     @classmethod
     async def add_to_cart(

@@ -36,7 +36,7 @@ class GiftCardService:
                 fields such as `id`, `created_at`, and `updated_at`).
         """
         gift_card = await gift_card_repository.update(
-            id, **update_data.model_dump(exclude_none=True)
+            id, **update_data.model_dump()
         )
         if not gift_card:
             raise NotFoundError(f"Gift card with ID {id}")

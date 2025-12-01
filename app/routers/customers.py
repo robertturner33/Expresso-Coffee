@@ -1,5 +1,10 @@
 from fastapi import APIRouter
-from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema
+from ..schemas.customers import (
+    CustomerCreateSchema,
+    CustomerReadSchema,
+    CustomerUpdateSchema,
+    CustomerPatchSchema
+)
 from ..schemas.products import ProductItemCreateSchema, ProductItemReadSchema
 from ..services.customers import CustomerService
 
@@ -13,3 +18,8 @@ async def create(payload: CustomerCreateSchema) -> CustomerReadSchema:
 @router.patch("/{id}/cart", response_model=list[ProductItemReadSchema], status_code=201)
 async def add_to_cart(id: int, payload: ProductItemCreateSchema) -> list[ProductItemReadSchema]:
     return await CustomerService.add_to_cart(id, payload)
+
+@router.patch("/{id}", response_model=CustomerReadSchema)
+async def update(id: int, payload: CustomerPatchSchema) -> CustomerReadSchema:
+ 
+    return await CustomerService.update(id, payload)
