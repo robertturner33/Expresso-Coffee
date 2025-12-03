@@ -1,0 +1,792 @@
+{
+	"info": {
+		"_postman_id": "75f19017-359b-4add-bddd-70f5d8aa924c",
+		"name": "Sprint 3",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48950225",
+		"_collection_link": "https://rturner-e9fbb0a5-5547926.postman.co/workspace/rturner-e9fbb0a5's-Workspace~de21ef7d-293a-4cba-85ba-fc32731addd9/collection/48950225-75f19017-359b-4add-bddd-70f5d8aa924c?action=share&source=collection_link&creator=48950225"
+	},
+	"item": [
+		{
+			"name": "ingredients",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Vanilla Beans\",\r\n  \"purchasing_cost\": 1.25,\r\n  \"unit_amount\": 5.0,\r\n  \"unit_of_measure\": \"g\"\r\n}\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/ingredients",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"ingredients"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ingredients 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Black Coffee\",\r\n  \"active\": true,\r\n  \"purchasing_cost\": 1.25,\r\n  \"unit_amount\": 100.0,\r\n  \"unit_of_measure\": \"L\"\r\n}\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/ingredients",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"ingredients"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "drinks",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Latte\",\r\n  \"description\": \"A sweet and creamy latte\",\r\n  \"type\": \"latte\",\r\n  \"production_cost\": 3.50,\r\n  \"mark_up_percentage\": 50,\r\n  \"ingredients\": [\r\n    {\"id\": 1, \"quantity\": 2}\r\n  ]\r\n}\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/drinks",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"drinks"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "drinks 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Latte\",\r\n  \"description\": \"A sweet and creamy latte\",\r\n  \"type\": \"latte\",\r\n  \"production_cost\": 3.50,\r\n  \"ingredients\": [\r\n    {\"id\": 1, \"quantity\": 2}\r\n  ]\r\n}\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/drinks",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"drinks"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "customer",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"first_name\": \"Alice\",\r\n        \"last_name\": \"Johnson\",\r\n        \"email\": \"alice@example.com\",\r\n        \"phone_number\": \"1234567890\"\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/customers",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"customers"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "customer 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"active\": true,\r\n        \"firstname\": \"Alice\",\r\n        \"lastname\": \"Johnson\",\r\n        \"email\": \"alice@example.com\"\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/customers",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"customers"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "customer patch",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "products",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"name\": \"Iced Coffee\",\r\n        \"type\": \"drink\",\r\n        \"purchasing_cost\": 0.75,\r\n        \"vendor_id\": 1,\r\n        \"allergen_list\": [],\r\n        \"markup_percentage\": 200.0\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/products",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "products 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"name\": \"Iced Coffee\",\r\n        \"type\": \"drink\",\r\n        \"purchasing_cost\": 0.75,\r\n        \"vendor_id\": 1,\r\n        \"allergen_list\": []\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/products",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "vendor",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"company_name\": \"NextGen Logistics\",\r\n        \"addresses\": [{\r\n            \"street\": \"980 Distribution Pkwy\",\r\n            \"city\": \"Cincinnati\",\r\n            \"state\": \"OH\",\r\n            \"zip\": \"45202\"\r\n        }],\r\n        \"contacts\": [\r\n            {\r\n                \"name\": \"Ava Patel\",\r\n                \"phone_number\": \"513-555-6610\",\r\n                \"email\": \"ava.patel@nextgenlogistics.com\",\r\n                \"title\": \"Vendor Relations Coordinator\"\r\n            },\r\n            {\r\n                \"name\": \"Maria Rodriguez\",\r\n                \"phone_number\": \"624.555.2390\",\r\n                \"email\": \"maria.rodriguez@myfarmtools.com\",\r\n                \"title\": \"Sales Representative\"\r\n            }\r\n        ]\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/vendors",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"vendors"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "vendor 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"company_name\": \"NextGen Logistics\",\r\n        \"addresses\": [{\r\n            \"street\": \"980 Distribution Pkwy\",\r\n            \"city\": \"Cincinnati\",\r\n            \"state\": \"OH\"\r\n        }],\r\n        \"contacts\": [\r\n            {\r\n                \"name\": \"Ava Patel\",\r\n                \"phone_number\": \"513-555-6610\",\r\n                \"email\": \"ava.patel@nextgenlogistics.com\",\r\n                \"title\": \"Vendor Relations Coordinator\"\r\n            },\r\n            {\r\n                \"name\": \"Maria Rodriguez\",\r\n                \"phone_number\": \"624.555.2390\",\r\n                \"email\": \"maria.rodriguez@myfarmtools.com\",\r\n                \"title\": \"Sales Representative\"\r\n            }\r\n        ]\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/vendors",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"vendors"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "vendor update",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"addresses\": [{\r\n    \"street\": \"First Street\",\r\n    \"city\": \"Pontiac\", \r\n    \"state\": \"IL\", \r\n    \"zip\": \"12345\" \r\n  }\r\n]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/vendors/1",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"vendors",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "vendor name",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n \"company_name\": \"Happy Muffin\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/vendors/1/name",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"vendors",
+						"1",
+						"name"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "vendor get name",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n \"company_name\": \"Happy Muffin\"\r\n}"
+				},
+				"url": {
+					"raw": "localhost:8000/vendors/Happy%20Muffin",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"vendors",
+						"Happy%20Muffin"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "promo",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"name\": \"BLACKFRIDAY50\",\r\n        \"description\": \"50 percent off site wide special\",\r\n        \"type\": \"percent\",\r\n        \"amount\": 50.0,\r\n        \"start_date\": \"12/1/2025\",\r\n        \"end_date\": \"1/28/2026\",\r\n        \"minimum_purchase_amount\": 100.00\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/promos",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"promos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "promo 400",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"description\": \"50 percent off site wide special\",\r\n        \"type\": \"percent\",\r\n        \"amount\": 50.0,\r\n        \"start_date\": \"11/26/2025\",\r\n        \"end_date\": \"11/28/2025\",\r\n        \"minimum_purchase_amount\": 100.00\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/promos",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"promos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "promo by name",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"description\": \"50 percent off site wide special\",\r\n        \"type\": \"percent\",\r\n        \"amount\": 50.0,\r\n        \"start_date\": \"11/26/2025\",\r\n        \"end_date\": \"11/28/2025\",\r\n        \"minimum_purchase_amount\": 100.00\r\n    }"
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/promos/?name=BLACKFRIDAY50",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"promos",
+						""
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "BLACKFRIDAY50"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "promo by id",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://127.0.0.1:8000/promos/1",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "8000",
+					"path": [
+						"promos",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "gift card",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"code\": \"GIFT-2023-ABCD-1234\",\r\n        \"initial_balance\": 50.00,\r\n        \"remaining_balance\": 50.00\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/giftcards",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"giftcards"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "gift card 404",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"code\": \"GIFT-2023-ABCD-1234\",\r\n        \"initial_balance\": 50.00\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/giftcard",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"giftcard"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update gift card",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"remaining_balance\": 150.00\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/giftcards/1",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"giftcards",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "gift card by id",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"remaining_balance\": 150.00\r\n    }"
+				},
+				"url": {
+					"raw": "localhost:8000/giftcards/1",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"giftcards",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "cart",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"product_id\": 1, \"quantity\": 1\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/customers/1/cart",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"customers",
+						"1",
+						"cart"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "purchase",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"promo_code_id\": 1,\r\n        \"products\": [\r\n            { \"product_id\": 1, \"quantity\": 2 }\r\n        ],\r\n        \"payment_method\": \"cash\"\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/purchases",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"purchases"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "purchase 400",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"products\": [\r\n            { \"product_id\": 1, \"quantity\": 2 }\r\n        ]\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8000/purchases",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"purchases"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "purchase by id",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"promo_code_id\": 1,\r\n        \"products\": [\r\n            { \"product_id\": 1, \"quantity\": 2 }\r\n        ],\r\n        \"payment_method\": \"cash\"\r\n    }"
+				},
+				"url": {
+					"raw": "localhost:8000/purchases/1",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"purchases",
+						"1"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

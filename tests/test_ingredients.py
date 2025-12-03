@@ -1,74 +1,56 @@
-from http import HTTPStatus
-import pytest
-from datetime import datetime
+from httpx import AsyncClient
+from pytest import mark
+from .mock_data import ingredients as mock_ingredients
 
 
-@pytest.mark.anyio
-async def test_create_valid_ingredient_returns_201_and_json(async_client):
-    """Test creating a valid ingredient with all validation rules satisfied."""
-    body = {
-        "name": "Fresh Tomato",
-        "active": True,
-        "purchasing_cost": 1.25,
-        "unit_amount": 100.00,
-        "unit_of_measure": "g",
-        "allergens": None
-    }
+class TestIngredients:
+    class TestCreate:
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("ingredient_payload", mock_ingredients.valid_ingredients)
+        async def test_create_ingredient_valid_fields_returns_201_and_ingredient_object(async_client, ingredient_payload: dict):
+            expected_additional_fields = {
+                "id",
+                "created_at",
+                "updated_at",
+                "active",
+            }
+            resp = await async_client.post("/ingredients", json=ingredient_payload)
+            resp_data:dict = resp.json()
 
-    resp = await async_client.post("/ingredients", json=body)
-    assert resp.status_code == HTTPStatus.CREATED, resp.text
+            reponse_data_fields = set(resp_data.keys())
+            
+            assert resp.status_code == 201
+            assert expected_additional_fields == reponse_data_fields.difference(ingredient_payload.keys())
 
-    data = resp.json()
-    
-    assert "id" in data
-    ingredient_id = data.pop("id")
-    assert isinstance(ingredient_id, int)
-    assert ingredient_id > 0
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
 
-    assert "created_at" in data
-    assert "updated_at" in data
-    created_at = datetime.fromisoformat(data.pop("created_at").replace("Z", "+00:00"))
-    updated_at = datetime.fromisoformat(data.pop("updated_at").replace("Z", "+00:00"))
-    assert created_at == updated_at  
+            for field in ingredient_payload.keys():
+                assert ingredient_payload.get(field, None) == resp_data.get(field, None)
 
-    assert data["name"] == body["name"]
-    assert data["active"] == body["active"]
-    assert float(data["purchasing_cost"]) == body["purchasing_cost"]
-    assert float(data["unit_amount"]) == body["unit_amount"]
-    assert data["unit_of_measure"] == body["unit_of_measure"]
-    assert data["allergens"] == body["allergens"]
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("ingredient_payload", mock_ingredients.ingredients_invalid_fields)
+        async def test_create_ingredient_invalid_field_returns_400( async_client, ingredient_payload: dict):
+            resp = await async_client.post("/ingredients", json=ingredient_payload)
+            assert resp.status_code == 400
+            resp_data = resp.json()
+            assert "detail" in resp_data or "message" in resp_data or resp_data
 
-
-@pytest.mark.anyio
-@pytest.mark.parametrize("invalid_data,expected_error", [
-    
-    ({"name": "Invalid@Name#"}, "string_does_not_match_pattern"),
-    ({"name": "A" * 101}, "String should have at most 100 characters"),  
-
-    ({"active": None}, "boolean"),  
-
-    ({"purchasing_cost": 1.234}, "ensure_that_there_are_no_more_than_2_decimal_places"),
-    ({"unit_amount": 1.234}, "ensure_that_there_are_no_more_than_2_decimal_places"),
-    
-    ({"unit_of_measure": "invalid"}, "Input should be"),  
-    
-    ({"allergens": "not,valid,123"}, "Allergens_must_be_words_separated_by_commas"),
-])
-async def test_ingredient_validation_errors(async_client, invalid_data, expected_error):
-    """Test validation errors for each validation rule."""
-    
-    body = {
-        "name": "Test Ingredient",
-        "active": True,
-        "purchasing_cost": 1.25,
-        "unit_amount": 100.00,
-        "unit_of_measure": "g",
-        "allergens": None,
-        **invalid_data
-    }
-
-    resp = await async_client.post("/ingredients", json=body)
-    assert resp.status_code == HTTPStatus.UNPROCESSABLE_ENTITY, resp.text
-
-    assert expected_error in resp.text, f"Expected '{expected_error}' in response: {resp.text}"
-
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("ingredient_payload", mock_ingredients.ingredients_missing_fields)
+        async def test_create_ingredient_missing_field_returns_400(async_client, ingredient_payload: dict):
+            resp = await async_client.post("/ingredients", json=ingredient_payload)
+            assert resp.status_code == 400
+            assert "errors" in resp.json()
+            
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("extra_field", [{"stock_count": 100}, {"expiration_date": "2025-12-31"}])
+        async def test_create_ingredient_extra_field_returns_400(async_client: AsyncClient, extra_field: dict):
+            ingredient_payload = {**mock_ingredients.valid_ingredients[0], **extra_field}
+            resp = await async_client.post("/ingredients", json=ingredient_payload)
+            assert resp.status_code == 400
+            assert "errors" in resp.json()

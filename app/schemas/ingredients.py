@@ -1,88 +1,42 @@
-from typing import Optional, Literal
-from datetime import datetime
-from decimal import Decimal
-from pydantic import Field, field_validator
-from app.schemas.base import ModelCreateSchema, ModelReadSchemaWithID
-import re
+from typing import Annotated
 
-VALID_UNITS = Literal["g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"]
-
-
-class IngredientBase(ModelCreateSchema):
-    name: str = Field(
-        ...,
-        min_length=1,
-        max_length=100,
-        description="Maximum 100 alphanumeric characters, spaces, and apostrophes"
-    )
-    active: bool = Field(..., description="Required boolean flag")
-    purchasing_cost: Decimal = Field(
-        ...,
-        gt=0,
-        description="Price with two decimal precision"
-    )
-    unit_amount: Decimal = Field(
-        ...,
-        gt=0,
-        description="Amount with two decimal precision"
-    )
-    unit_of_measure: VALID_UNITS = Field(
-        ...,
-        description="One of: g (gram), lbs (pounds), c (cup), oz (dry ounce), fl_oz (fluid oz), L (liter), pt (pint), qt (quart)"
-    )
+from pydantic import Field, BeforeValidator
+from ..schemas.base import ModelCreateSchema, ModelReadSchemaWithDates, ModelReadSchemaWithID
+from ..enums import IngredientUnitEnum
+from ..validators import name_validator, number_validator
     
-    @field_validator('unit_of_measure')
-    @classmethod
-    def validate_unit(cls, v: str):
-        allowed = {"g", "lbs", "c", "oz", "fl_oz", "L", "pt", "qt"}
-        if v not in allowed:
-            raise ValueError("Input_should_be_'g',_'lbs',_'c',_'oz',_'fl_oz',_'L',_'pt'_or_'qt'")
-        return v
-    allergens: Optional[str] = Field(
-        None,
-        description="Comma-separated list of allergen words"
-    )
+class IngredientReadBase(ModelReadSchemaWithID):
+    name: str = Field()
+    purchasing_cost: float = Field()
+    unit_amount: float = Field()
+    unit_of_measure: IngredientUnitEnum =  Field()
+    allergens: list[str] = Field(default=[])
 
-    @field_validator('purchasing_cost', 'unit_amount')
-    @classmethod
-    def validate_two_decimal_places(cls, v: Decimal):
-        try:
-            exp_raw = int(v.as_tuple().exponent)
-            exp = -exp_raw if exp_raw < 0 else 0
-        except Exception:
-            raise ValueError('ensure_that_there_are_no_more_than_2_decimal_places')
-        if exp > 2:
-            raise ValueError('ensure_that_there_are_no_more_than_2_decimal_places')
-        return v
-
-    @field_validator('name')
-    @classmethod
-    def validate_name(cls, v: str):
-        if len(v) > 100:
-            raise ValueError('String_should_have_at_most_100_characters')
-        if not re.match(r"^[a-zA-Z0-9\s']+$", v):
-            raise ValueError('string_does_not_match_pattern')
-        return v
-
-    @field_validator('allergens')
-    @classmethod
-    def validate_allergens(cls, v):
-        if v is None:
-            return v
-        parts = [p.strip() for p in v.split(',')]
-        if not all(p.replace(' ', '').isalpha() for p in parts if p):
-            raise ValueError("Allergens_must_be_words_separated_by_commas")
-        return v
+class IngredientCreate(ModelCreateSchema):
+    name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=100))] = Field()
+    purchasing_cost: Annotated[float, BeforeValidator(lambda v: number_validator(v, precision=2, allow_negative=False))] = Field()
+    unit_amount: Annotated[float, BeforeValidator(lambda v: number_validator(v, precision=2, allow_negative=False))] = Field()
+    unit_of_measure: IngredientUnitEnum =  Field()
+    allergens: list[str] = Field(default=[])
 
 
 
-class IngredientCreate(IngredientBase):
-    """Schema for creating a new ingredient."""
-    pass
+class IngredientReadSchema(IngredientReadBase, ModelReadSchemaWithDates ):
+    name: str = Field()
+    purchasing_cost: float = Field()
+    unit_amount: float = Field()
+    unit_of_measure: IngredientUnitEnum =  Field()
+    allergens: list[str] = Field(default=[])
+    active: bool = Field()
 
 
+class IngredientItemCreateSchema(ModelCreateSchema):
+    id: Annotated[int, BeforeValidator(lambda v: number_validator(v, allow_negative=False))] 
+    quantity: Annotated[int, BeforeValidator(lambda v: number_validator(v, allow_negative=False))] 
 
-class IngredientRead(IngredientBase, ModelReadSchemaWithID):
-    """Schema for reading an existing ingredient."""
-    created_at: datetime
-    updated_at: datetime
+
+class IngredientItemReadSchema(IngredientReadBase):
+    quantity: Annotated[float, BeforeValidator(lambda v: number_validator(v, allow_negative=False, precision=2))] 
+
+    def get_sale_price(self):
+        return self.purchasing_cost * self.quantity
