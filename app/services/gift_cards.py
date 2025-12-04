@@ -72,7 +72,7 @@ class GiftCardService:
 
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:
-            raise NotFoundError(f"Gift card with identifier {code_or_id} not found")
+            raise NotFoundError(f"Gift card with identifier '{code_or_id}'")
 
         return GiftCardRead.model_validate(gift_card)
 
