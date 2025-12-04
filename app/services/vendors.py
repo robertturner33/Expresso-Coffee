@@ -94,7 +94,7 @@ class VendorService:
     async def get_vendor_by_name(self, company_name: str):
         vendor = await vendor_repository.get_by_name(company_name)
         if vendor is None:
-            raise NotFoundError(f"Vendor with name '{company_name}' not found")
+            raise NotFoundError(f"Vendor with name '{company_name}'")
         return VendorRead.model_validate(vendor)
 
 

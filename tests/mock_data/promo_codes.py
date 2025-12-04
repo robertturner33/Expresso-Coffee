@@ -8,8 +8,8 @@ valid_promo_codes = [
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
-        "start_date": "11/26/2025",
-        "end_date": "11/28/2025",
+        "start_date": "12/01/2025",
+        "end_date": "12/28/2025",
         "minimum_purchase_amount": 100.00,
     },
     {
