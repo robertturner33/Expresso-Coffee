@@ -35,13 +35,12 @@ class GiftCardService:
             GiftCardRead: The updated gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
         """
-        gift_card = await gift_card_repository.update(
-            id, **update_data.model_dump()
-        )
+        gift_card = await gift_card_repository.update(id, **update_data.model_dump())
         if not gift_card:
             raise NotFoundError(f"Gift card with ID {id}")
         if gift_card.remaining_balance == 0:
             gift_card.active = False
+            gift_card = await gift_card_repository.update(gift_card)
         else:
             gift_card.active = True
             gift_card = await gift_card_repository.update(gift_card)
