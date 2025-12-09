@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Body
+from fastapi import APIRouter, status
 from ..schemas.vendors import VendorCreate, VendorRead, VendorUpdate
 from ..services.vendors import vendor_service
 

@@ -1,5 +1,4 @@
 from sqlalchemy import select, update
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from ..models.vendor import Vendor, Address, Contact
 from ..db import database_connector
 
