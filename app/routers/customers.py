@@ -31,6 +31,7 @@ async def update(id: int, payload: CustomerPatchSchema) -> CustomerReadSchema:
 
 @router.patch("/{id}/name", response_model=CustomerReadSchema)
 async def update_customer_name(id: int, payload: dict = Body()):
-    """Patch endpoint to update only the customer's name."""
-    customer_name = payload.get("customer_name")
-    return await CustomerService.update_customer_name(id, customer_name)
+    """Patch endpoint to update the customer's first and/or last name."""
+    first_name = payload.get("first_name")
+    last_name = payload.get("last_name")
+    return await CustomerService.update_customer_name(id, first_name, last_name)

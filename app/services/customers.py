@@ -1,7 +1,13 @@
 from ..repositories.customers import CustomersRepository, Cart
-from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema, CustomerUpdateSchema
+from ..schemas.customers import (
+    CustomerCreateSchema,
+    CustomerReadSchema,
+    CustomerUpdateSchema,
+)
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
-from ..exceptions import NotFoundError
+from ..exceptions import BadRequestError, UnprocessableEntityError, NotFoundError
+from ..validators import name_validator
+from sqlalchemy.exc import IntegrityError
 
 
 class CustomerService:
@@ -36,8 +42,12 @@ class CustomerService:
         return cls._normalize_cart_items(cart)
 
     @classmethod
-    async def update(cls, customer_id: int, update_obj: CustomerUpdateSchema) -> CustomerReadSchema:
-        customer = await CustomersRepository().update(customer_id, **update_obj.model_dump())
+    async def update(
+        cls, customer_id: int, update_obj: CustomerUpdateSchema
+    ) -> CustomerReadSchema:
+        customer = await CustomersRepository().update(
+            customer_id, **update_obj.model_dump()
+        )
         if not customer:
             raise NotFoundError(f"Customer with id {customer_id}")
         cart = cls._normalize_cart_items(customer.cart)
@@ -61,3 +71,48 @@ class CustomerService:
 
         return _cart
 
+    @classmethod
+    async def update_customer_name(
+        cls,
+        customer_id: int,
+        first_name: str | None = None,
+        last_name: str | None = None,
+    ) -> CustomerReadSchema:
+        """Patch/update the customer's first and/or last name.
+
+        At least one of first_name or last_name must be provided.
+        Validates the names, calls the repository to update them,
+        and returns the validated CustomerReadSchema including normalized cart.
+        """
+        if first_name is None and last_name is None:
+            raise BadRequestError(
+                message="At least one of 'first_name' or 'last_name' is required"
+            )
+
+        validated_first_name = None
+        validated_last_name = None
+
+        if first_name is not None:
+            try:
+                validated_first_name = name_validator(first_name, max_len=50)
+            except Exception as e:
+                raise UnprocessableEntityError(str(e))
+
+        if last_name is not None:
+            try:
+                validated_last_name = name_validator(last_name, max_len=50)
+            except Exception as e:
+                raise UnprocessableEntityError(str(e))
+
+        try:
+            customer = await CustomersRepository().update_name(
+                customer_id, validated_first_name, validated_last_name
+            )
+        except IntegrityError as e:
+            raise UnprocessableEntityError(str(e))
+
+        if not customer:
+            raise NotFoundError(f"Customer with id {customer_id}")
+
+        cart = cls._normalize_cart_items(customer.cart)
+        return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
