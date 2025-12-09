@@ -7,23 +7,21 @@ router = APIRouter(prefix="/vendors", tags=["Vendors"])
 
 
 @router.post("", response_model=VendorRead, status_code=status.HTTP_201_CREATED)
-async def create_vendor(payload: dict = Body()):
+async def create_vendor(payload: VendorCreate):
     """Create endpoint crates a vendor record."""
-    vendor_data = VendorCreate.model_validate(payload)
-    return await vendor_service.create_vendor(vendor_data)
+    return await vendor_service.create_vendor(payload)
 
 
 @router.patch("/{id}", response_model=VendorRead)
-async def update_vendor(id: int, payload: dict = Body()):
+async def update_vendor(id: int, payload: VendorUpdate):
     """PATCH endpoint for partial updates to a vendor. Clients may send
     only the fields they want to change (company_name, addresses, contacts).
     """
-    vendor_data = VendorUpdate.model_validate(payload)
-    return await vendor_service.update_vendor(id, vendor_data)
+    return await vendor_service.update_vendor(id, payload)
 
 
 @router.patch("/{id}/name", response_model=VendorRead)
-async def update_vendor_name(id: int, payload: dict = Body()):
+async def update_vendor_name(id: int, payload: dict ):
     """Patch endpoint to update only the vendor's company_name."""
     company_name = payload.get("company_name")
     return await vendor_service.update_vendor_name(id, company_name)

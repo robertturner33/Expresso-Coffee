@@ -101,6 +101,33 @@ valid_vendors = [
     },
 ]
 
+update_payloads = [
+    [
+        {
+            "company_name": "NextGen Logistics Updated",
+        },
+        {
+            "addresses": [
+                {
+                    "street": "985 New Distribution Pkwy",
+                    "city": "Cincinnati",
+                    "state": "OH",
+                    "zip": "45202",
+                }
+            ],
+        },
+        {
+            "contacts": [
+                {
+                    "name": "Ava Patel-Smith",
+                    "phone_number": "513-555-6622",
+                    "email": "ava@jj.com",
+                    "title": "Senior Vendor Relations Coordinator",
+                }
+            ],
+        },
+    ]
+]
 
 vendors_invalid_fields = [
     {

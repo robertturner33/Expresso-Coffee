@@ -1,5 +1,5 @@
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from ..models.vendor import Vendor, Address, Contact
 from ..db import database_connector
 
@@ -11,20 +11,23 @@ class VendorRepository:
 
         """
         async with database_connector.get_async_session() as session:
-            new_vendor = Vendor(**vendor_data)
+            addresses_data = vendor_data.pop("addresses", [])
+            contacts_data = vendor_data.pop("contacts", [])
 
-            session.add(new_vendor)
+            vendor = Vendor(**vendor_data)
+            session.add(vendor)
+            await session.flush()
+
+            for addr in addresses_data:
+                address = Address(**addr, vendor_id=vendor.id)
+                session.add(address)
+
+            for contact in contacts_data:
+                contact_instance = Contact(**contact, vendor_id=vendor.id)
+                session.add(contact_instance)
             await session.commit()
-            await session.refresh(new_vendor)
-            stmt = (
-                select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
-                .where(Vendor.id == new_vendor.id)
-            )
-
-            result = await session.execute(stmt)
-            vendor_with_relationships = result.scalar_one()
-            return vendor_with_relationships
+            await session.refresh(vendor)
+            return vendor
 
     async def update(self, vendor_id: int, **vendor_data) -> Vendor | None:
         """Update any vendor field.
@@ -32,57 +35,39 @@ class VendorRepository:
         Returns the updated Vendor (with relationships loaded) or None if
         no vendor with the provided id exists.
         """
-        addresses_data = (
-            vendor_data.pop("addresses") if "addresses" in vendor_data else None
-        )
-        contacts_data = (
-            vendor_data.pop("contacts") if "contacts" in vendor_data else None
-        )
 
         async with database_connector.get_async_session() as session:
-            stmt = (
-                select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
-                .where(Vendor.id == vendor_id)
-            )
-
-            result = await session.execute(stmt)
-            vendor = result.scalar_one_or_none()
-
+            vendor = (
+                await session.execute(
+                    select(Vendor).where(Vendor.id == vendor_id)
+                )
+            ).scalar_one_or_none()
             if vendor is None:
-                return None
-            if "company_name" in vendor_data:
-                vendor.company_name = vendor_data["company_name"]
+                return
+            addresses_datas = vendor_data.pop("addresses", [])
+            contacts_data = vendor_data.pop("contacts", [])
+            for address_data in addresses_datas:
+                address = Address(**address_data, vendor_id=vendor_id)
+                session.add(address)
 
-            if addresses_data is not None:
-                vendor.addresses[:] = []
-                for addr in addresses_data:
-                    vendor.addresses.append(addr)
-
-            if contacts_data is not None:
-                vendor.contacts[:] = []
-                for contact in contacts_data:
-                    vendor.contacts.append(contact)
-
-            session.add(vendor)
+            for contact_data in contacts_data:
+                case_contact = Contact(**contact_data, vendor_id=vendor_id)
+                session.add(case_contact)
+            res = await session.execute(
+                update(Vendor)
+                .where(Vendor.id == vendor_id)
+                .values(**vendor_data)
+                .returning(Vendor)
+            )
             await session.commit()
             await session.refresh(vendor)
-
-            stmt = (
-                select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
-                .where(Vendor.id == vendor.id)
-            )
-            result = await session.execute(stmt)
-            updated_vendor = result.scalar_one()
-            return updated_vendor
+            return res.scalar_one()
 
     async def update_name(self, vendor_id: int, company_name: str) -> Vendor | None:
         """Update only the vendor's company_name without modifying any other fields."""
         async with database_connector.get_session() as session:
             stmt = (
                 select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
                 .where(Vendor.id == vendor_id)
             )
 
@@ -100,7 +85,6 @@ class VendorRepository:
 
             stmt = (
                 select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
                 .where(Vendor.id == vendor.id)
             )
             result = await session.execute(stmt)
@@ -112,7 +96,6 @@ class VendorRepository:
         async with database_connector.get_session() as session:
             stmt = (
                 select(Vendor)
-                .options(selectinload(Vendor.addresses), selectinload(Vendor.contacts))
                 .where(Vendor.company_name == company_name)
             )
             result = await session.execute(stmt)
