@@ -103,6 +103,67 @@ class TestCustomers:
         patched = patch_resp.json()
         assert patched.get("first_name") == "Updated"
 
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_lifetime_spent_increase_returns_200(
+        async_client: AsyncClient,
+    ):
+        """Test that updating lifetime_spent to a higher value succeeds."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+        current_lifetime_spent = customer.get("lifetime_spent", 0.0)
+
+        patch_payload = {"lifetime_spent": current_lifetime_spent + 50.00}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}", json=patch_payload
+        )
+
+        assert patch_resp.status_code == 200
+        patched = patch_resp.json()
+        assert patched.get("lifetime_spent") == current_lifetime_spent + 50.00
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_lifetime_spent_decrease_returns_400(
+        async_client: AsyncClient,
+    ):
+        """Test that updating lifetime_spent to a lower value fails with 400."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        initial_update = {"lifetime_spent": 100.00}
+        await async_client.patch(f"/customers/{customer_id}", json=initial_update)
+
+        patch_payload = {"lifetime_spent": 50.00}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}", json=patch_payload
+        )
+
+        assert patch_resp.status_code == 400
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_lifetime_spent_same_value_returns_400(
+        async_client: AsyncClient,
+    ):
+        """Test that updating lifetime_spent to the same value fails with 400."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        initial_update = {"lifetime_spent": 75.00}
+        await async_client.patch(f"/customers/{customer_id}", json=initial_update)
+
+        patch_payload = {"lifetime_spent": 75.00}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}", json=patch_payload
+        )
+
+        assert patch_resp.status_code == 400
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data
+
 
 class TestCart:
     @fixture(scope="function", autouse=True)
