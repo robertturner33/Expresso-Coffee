@@ -61,13 +61,13 @@ class GiftCardService:
             UnprocessableEntityError: If code format is invalid (for string codes).
             NotFoundError: If gift card not found.
         """
-        if isinstance(code_or_id, str):
-            if not re.fullmatch(
-                pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$", string=code_or_id
-            ):
-                raise UnprocessableEntityError(
-                    "Gift card code format should be XXXX-XXXX-XXXX-XXXX"
-                )
+        # if isinstance(code_or_id, str):
+        #     if not re.fullmatch(
+        #         pattern=r"^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3}$", string=code_or_id
+        #     ):
+        #         raise UnprocessableEntityError(
+        #             "Gift card code format should be XXXX-XXXX-XXXX-XXXX"
+        #         )
 
         gift_card = await gift_card_repository.get(code_or_id)
         if gift_card is None:

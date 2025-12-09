@@ -167,9 +167,9 @@ class TestGiftCard:
 
         @staticmethod
         @mark.asyncio
-        async def test_get_gift_card_without_code_returns_400(async_client):
+        async def test_get_gift_card_without_code_returns_422(async_client):
             """Test that requesting /giftcards/ without code parameter returns 422."""
             resp = await async_client.get("/giftcards/")
-            assert resp.status_code == 400
+            assert resp.status_code == 422
             resp_data = resp.json()
             assert "errors" in resp_data

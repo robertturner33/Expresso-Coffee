@@ -1,5 +1,5 @@
-from fastapi import APIRouter, status
-from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
+from fastapi import APIRouter, status, Depends
+from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate,GiftCardGetSchema
 from ..services.gift_cards import gift_card_service
 
 
@@ -37,17 +37,18 @@ async def get_by_id(id: int):
 
 
 @gift_card_router.get("/", response_model=GiftCardRead, status_code=status.HTTP_200_OK)
-async def get_by_code(code: str):
+async def get(params: GiftCardGetSchema= Depends()):
     """Retrieve a gift card by code.
 
     Args:
-        code (str): The code of the gift card to retrieve.
-            Must be in format XXXX-XXXX-XXXX-XXXX.
+        params (GiftCardGetSchema): The parameters to retrieve the gift card.
+            If `id` is provided, it will be used to retrieve the gift card.
+            If `code` is provided, it must be in format XXXX-XXXX-XXXX-XXXX.
 
     Returns:
         GiftCardRead: The gift card.
     """
-    return await gift_card_service.get(code)
+    return await gift_card_service.get(params.get_param())
 
 
 @gift_card_router.patch(
