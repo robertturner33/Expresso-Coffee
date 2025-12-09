@@ -1,6 +1,8 @@
 from ..models.customer import Customer, Cart, CartProduct
 from ..db import DatabaseConnector
 from sqlalchemy import select, update
+from sqlalchemy.orm import selectinload
+from ..db import database_connector
 
 
 class CustomersRepository:
@@ -86,10 +88,10 @@ class CustomersRepository:
             await session.refresh(cart)
             return cart
 
-        async def update_name(
-            self, customer_id: int, customer_name: str
-        ) -> Customer | None:
-            """Update only the customer's company_name without modifying any other fields."""
+    async def update_name(
+        self, customer_id: int, customer_name: str
+    ) -> Customer | None:
+        """Update only the customer's name without modifying any other fields."""
 
         async with database_connector.get_session() as session:
             stmt = (
@@ -106,11 +108,12 @@ class CustomersRepository:
             if customer is None:
                 return None
 
-            customer.company_name = customer_name
+            customer.customer_name = customer_name
 
             session.add(customer)
             await session.commit()
             await session.refresh(customer)
+
             stmt = (
                 select(Customer)
                 .options(
