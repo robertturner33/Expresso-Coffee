@@ -25,5 +25,7 @@ class PurchaseRepository:
             result = await session.execute(query)
             return result.scalar_one_or_none()
 
+    async def get_all_by_gift_card_code(self, code:str):
+        ...
 
 purchases_repository = PurchaseRepository()
