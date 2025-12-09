@@ -1,7 +1,11 @@
 from ..repositories.customers import CustomersRepository, Cart
-from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema, CustomerUpdateSchema
+from ..schemas.customers import (
+    CustomerCreateSchema,
+    CustomerReadSchema,
+    CustomerUpdateSchema,
+)
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
-from ..exceptions import NotFoundError
+from ..exceptions import NotFoundError, BadRequestError
 
 
 class CustomerService:
@@ -36,10 +40,23 @@ class CustomerService:
         return cls._normalize_cart_items(cart)
 
     @classmethod
-    async def update(cls, customer_id: int, update_obj: CustomerUpdateSchema) -> CustomerReadSchema:
-        customer = await CustomersRepository().update(customer_id, **update_obj.model_dump())
-        if not customer:
+    async def update(
+        cls, customer_id: int, update_obj: CustomerUpdateSchema
+    ) -> CustomerReadSchema:
+        current_customer = await CustomersRepository().get_by_id(customer_id)
+        if not current_customer:
             raise NotFoundError(f"Customer with id {customer_id}")
+
+        if update_obj.lifetime_spent is not None:
+            if current_customer.lifetime_spent >= update_obj.lifetime_spent:
+                raise BadRequestError(
+                    f"Lifetime spent must be greater than current value ({current_customer.lifetime_spent}). "
+                    f"Attempted to set it to {update_obj.lifetime_spent}."
+                )
+
+        customer = await CustomersRepository().update(
+            customer_id, **update_obj.model_dump()
+        )
         cart = cls._normalize_cart_items(customer.cart)
         return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
 
