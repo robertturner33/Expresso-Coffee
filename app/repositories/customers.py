@@ -2,7 +2,6 @@ from ..models.customer import Customer, Cart, CartProduct
 from ..db import DatabaseConnector
 from sqlalchemy import select, update
 from sqlalchemy.orm import selectinload
-from ..db import database_connector
 
 
 class CustomersRepository:
@@ -89,18 +88,11 @@ class CustomersRepository:
             return cart
 
     async def update_name(
-        self, customer_id: int, customer_name: str
+        self, customer_id: int, first_name: str | None = None, last_name: str | None = None
     ) -> Customer | None:
-        """Update only the customer's name without modifying any other fields."""
-
-        async with database_connector.get_session() as session:
-            stmt = (
-                select(Customer)
-                .options(
-                    selectinload(Customer.addresses), selectinload(Customer.contacts)
-                )
-                .where(Customer.id == customer_id)
-            )
+        """Update the customer's first and/or last name without modifying other fields."""
+        async with DatabaseConnector.get_async_session() as session:
+            stmt = select(Customer).where(Customer.id == customer_id)
 
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()
@@ -108,19 +100,13 @@ class CustomersRepository:
             if customer is None:
                 return None
 
-            customer.customer_name = customer_name
+            if first_name is not None:
+                customer.first_name = first_name
+            if last_name is not None:
+                customer.last_name = last_name
 
             session.add(customer)
             await session.commit()
             await session.refresh(customer)
 
-            stmt = (
-                select(Customer)
-                .options(
-                    selectinload(Customer.addresses), selectinload(Customer.contacts)
-                )
-                .where(Customer.id == customer.id)
-            )
-            result = await session.execute(stmt)
-            updated_customer = result.scalar_one()
-            return updated_customer
+            return customer
