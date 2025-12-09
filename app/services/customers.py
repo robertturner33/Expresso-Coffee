@@ -43,6 +43,21 @@ class CustomerService:
     async def update(
         cls, customer_id: int, update_obj: CustomerUpdateSchema
     ) -> CustomerReadSchema:
+        """Update customer information with business rule validation.
+    
+    Args:
+        customer_id (int): The ID of the customer to update.
+        update_obj (CustomerUpdateSchema): Fields to update.
+    
+    Returns:
+        CustomerReadSchema: Updated customer data.
+    
+    Raises:
+        NotFoundError: If customer with given ID doesn't exist.
+        BadRequestError: If lifetime_spent is decreased or unchanged.
+    
+    Business Rules:
+        - lifetime_spent can only increase, never decrease or stay the same. """
         current_customer = await CustomersRepository().get_by_id(customer_id)
         if not current_customer:
             raise NotFoundError(f"Customer with id {customer_id}")

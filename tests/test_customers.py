@@ -9,6 +9,10 @@ from .mock_data.vendors import valid_vendors
 
 class TestCustomers:
 
+    INITIAL_LIFETIME_SPENT = 100.00
+    DECREASED_VALUE = 50.00
+    INCREASED_VALUE = 150.00
+
     @staticmethod
     async def _create_unique_customer(async_client: AsyncClient) -> dict:
         unique_suffix = str(random.randint(100000, 999999))
@@ -109,14 +113,18 @@ class TestCustomers:
         customer_id = customer.get("id")
         current_lifetime_spent = customer.get("lifetime_spent", 0.0)
 
-        patch_payload = {"lifetime_spent": current_lifetime_spent + 50.00}
+        patch_payload = {
+            "lifetime_spent": current_lifetime_spent + TestCustomers.INCREASED_VALUE
+        }
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}", json=patch_payload
         )
-
-        assert patch_resp.status_code == 200
         patched = patch_resp.json()
-        assert patched.get("lifetime_spent") == current_lifetime_spent + 50.00
+        expected_value = current_lifetime_spent + TestCustomers.INCREASED_VALUE
+        assert patch_resp.status_code == 200
+        assert patched.get("lifetime_spent") == expected_value
+        assert patched.get("first_name") == customer.get("first_name")
+        assert patched.get("email") == customer.get("email")
 
     @staticmethod
     @mark.asyncio
@@ -127,10 +135,10 @@ class TestCustomers:
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
 
-        initial_update = {"lifetime_spent": 100.00}
+        initial_update = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
         await async_client.patch(f"/customers/{customer_id}", json=initial_update)
 
-        patch_payload = {"lifetime_spent": 50.00}
+        patch_payload = {"lifetime_spent": TestCustomers.DECREASED_VALUE}
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}", json=patch_payload
         )
@@ -148,10 +156,10 @@ class TestCustomers:
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
 
-        initial_update = {"lifetime_spent": 75.00}
+        initial_update = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
         await async_client.patch(f"/customers/{customer_id}", json=initial_update)
 
-        patch_payload = {"lifetime_spent": 75.00}
+        patch_payload = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}", json=patch_payload
         )
