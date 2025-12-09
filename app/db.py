@@ -286,7 +286,7 @@ class DatabaseConnector:
                 try:
                     yield session
                 except SQLAlchemyError as e:
-                    raise ORMError(str(e))
+                    raise ORMError(str(e._message))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
 

@@ -15,11 +15,10 @@ async def create(payload: CustomerCreateSchema) -> CustomerReadSchema:
     return await CustomerService.create(payload)
 
 
-@router.patch("/{id}/cart", response_model=list[ProductItemReadSchema], status_code=201)
+@router.patch("/{id}/cart", response_model=list[ProductItemReadSchema], status_code=200)
 async def add_to_cart(id: int, payload: ProductItemCreateSchema) -> list[ProductItemReadSchema]:
     return await CustomerService.add_to_cart(id, payload)
 
-@router.patch("/{id}", response_model=CustomerReadSchema)
+@router.patch("/{id}", response_model=CustomerReadSchema, status_code=200)
 async def update(id: int, payload: CustomerPatchSchema) -> CustomerReadSchema:
- 
     return await CustomerService.update(id, payload)
