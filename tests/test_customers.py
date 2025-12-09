@@ -105,25 +105,124 @@ class TestCustomers:
 
     @staticmethod
     @mark.asyncio
-    async def test_update_customer_lifetime_spent_returns_200(
+    async def test_update_customer_name_both_fields_returns_200(
         async_client: AsyncClient,
     ):
-        """Test that updating lifetime_spent succeeds."""
+        """Test updating both first_name and last_name."""
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
-        current_lifetime_spent = customer.get("lifetime_spent", 0.0)
 
-        new_lifetime_spent = current_lifetime_spent + TestCustomers.INCREASED_VALUE
-        patch_payload = {"lifetime_spent": new_lifetime_spent}
+        patch_payload = {"first_name": "John", "last_name": "Doe"}
         patch_resp = await async_client.patch(
-            f"/customers/{customer_id}", json=patch_payload
+            f"/customers/{customer_id}/name", json=patch_payload
         )
-
         assert patch_resp.status_code == 200
         patched = patch_resp.json()
-        assert patched.get("lifetime_spent") == new_lifetime_spent
-        assert patched.get("first_name") == customer.get("first_name")
-        assert patched.get("email") == customer.get("email")
+        assert patched.get("first_name") == "John"
+        assert patched.get("last_name") == "Doe"
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_first_name_only_returns_200(
+        async_client: AsyncClient,
+    ):
+        """Test updating only first_name."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+        original_last_name = customer.get("last_name")
+
+        patch_payload = {"first_name": "Jane"}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 200
+        patched = patch_resp.json()
+        assert patched.get("first_name") == "Jane"
+        assert patched.get("last_name") == original_last_name
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_last_name_only_returns_200(
+        async_client: AsyncClient,
+    ):
+        """Test updating only last_name."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+        original_first_name = customer.get("first_name")
+
+        patch_payload = {"last_name": "Smith"}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 200
+        patched = patch_resp.json()
+        assert patched.get("first_name") == original_first_name
+        assert patched.get("last_name") == "Smith"
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_no_fields_returns_400(
+        async_client: AsyncClient,
+    ):
+        """Test that providing neither first_name nor last_name returns 400."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 400
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_invalid_first_name_returns_422(
+        async_client: AsyncClient,
+    ):
+        """Test that invalid first_name returns 422."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {"first_name": "123"}  # Invalid: must start with letter
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 422
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_invalid_last_name_returns_422(
+        async_client: AsyncClient,
+    ):
+        """Test that invalid last_name returns 422."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {"last_name": "@invalid"}  # Invalid: special character
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 422
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_name_nonexistent_customer_returns_404(
+        async_client: AsyncClient,
+    ):
+        """Test that updating a nonexistent customer returns 404."""
+        patch_payload = {"first_name": "John"}
+        patch_resp = await async_client.patch(
+            "/customers/99999/name", json=patch_payload
+        )
+        assert patch_resp.status_code == 404
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
 
 
 class TestCart:
