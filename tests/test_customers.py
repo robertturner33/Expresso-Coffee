@@ -181,7 +181,7 @@ class TestCustomers:
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
 
-        patch_payload = {"first_name": "123"}  # Invalid: must start with letter
+        patch_payload = {"first_name": "123"}  
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}/name", json=patch_payload
         )
@@ -198,7 +198,7 @@ class TestCustomers:
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
 
-        patch_payload = {"last_name": "@invalid"}  # Invalid: special character
+        patch_payload = {"last_name": "@invalid"}  
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}/name", json=patch_payload
         )
@@ -274,7 +274,6 @@ class TestCustomers:
     async def test_update_customer_email_duplicate_returns_422(
         async_client: AsyncClient,
     ):
-        # create two customers
         c1 = await TestCustomers._create_unique_customer(async_client)
         c2 = await TestCustomers._create_unique_customer(async_client)
 
@@ -282,7 +281,9 @@ class TestCustomers:
         c2_id = c2.get("id")
 
         patch_payload = {"email": c1_email}
-        patch_resp = await async_client.patch(f"/customers/{c2_id}/email", json=patch_payload)
+        patch_resp = await async_client.patch(
+            f"/customers/{c2_id}/email", json=patch_payload
+        )
         assert patch_resp.status_code == 422
         resp_data = patch_resp.json()
         assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
