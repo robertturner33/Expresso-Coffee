@@ -86,27 +86,3 @@ class CustomersRepository:
             await session.commit()
             await session.refresh(cart)
             return cart
-
-    async def update_name(
-        self, customer_id: int, first_name: str | None = None, last_name: str | None = None
-    ) -> Customer | None:
-        """Update the customer's first and/or last name without modifying other fields."""
-        async with DatabaseConnector.get_async_session() as session:
-            stmt = select(Customer).where(Customer.id == customer_id)
-
-            result = await session.execute(stmt)
-            customer = result.scalar_one_or_none()
-
-            if customer is None:
-                return None
-
-            if first_name is not None:
-                customer.first_name = first_name
-            if last_name is not None:
-                customer.last_name = last_name
-
-            session.add(customer)
-            await session.commit()
-            await session.refresh(customer)
-
-            return customer
