@@ -2,7 +2,6 @@ from fastapi import APIRouter, Body
 from ..schemas.customers import (
     CustomerCreateSchema,
     CustomerReadSchema,
-    CustomerUpdateSchema,
     CustomerPatchSchema,
 )
 from ..schemas.products import ProductItemCreateSchema, ProductItemReadSchema
