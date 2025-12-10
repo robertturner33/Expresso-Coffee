@@ -54,6 +54,4 @@ class CustomerPatchSchema(CustomerUpdateSchema):
             raise UnprocessableEntityError(
                 "At least one field must be provided for update."
             )
-        # if entries_len > 1:
-        #     raise UnprocessableEntityError("Only one field can be updated at a time.")
         return values
