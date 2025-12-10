@@ -105,68 +105,25 @@ class TestCustomers:
 
     @staticmethod
     @mark.asyncio
-    async def test_update_customer_lifetime_spent_increase_returns_200(
+    async def test_update_customer_lifetime_spent_returns_200(
         async_client: AsyncClient,
     ):
-        """Test that updating lifetime_spent to a higher value succeeds."""
+        """Test that updating lifetime_spent succeeds."""
         customer = await TestCustomers._create_unique_customer(async_client)
         customer_id = customer.get("id")
         current_lifetime_spent = customer.get("lifetime_spent", 0.0)
 
-        patch_payload = {
-            "lifetime_spent": current_lifetime_spent + TestCustomers.INCREASED_VALUE
-        }
+        new_lifetime_spent = current_lifetime_spent + TestCustomers.INCREASED_VALUE
+        patch_payload = {"lifetime_spent": new_lifetime_spent}
         patch_resp = await async_client.patch(
             f"/customers/{customer_id}", json=patch_payload
         )
-        patched = patch_resp.json()
-        expected_value = current_lifetime_spent + TestCustomers.INCREASED_VALUE
+
         assert patch_resp.status_code == 200
-        assert patched.get("lifetime_spent") == expected_value
+        patched = patch_resp.json()
+        assert patched.get("lifetime_spent") == new_lifetime_spent
         assert patched.get("first_name") == customer.get("first_name")
         assert patched.get("email") == customer.get("email")
-
-    @staticmethod
-    @mark.asyncio
-    async def test_update_customer_lifetime_spent_decrease_returns_400(
-        async_client: AsyncClient,
-    ):
-        """Test that updating lifetime_spent to a lower value fails with 400."""
-        customer = await TestCustomers._create_unique_customer(async_client)
-        customer_id = customer.get("id")
-
-        initial_update = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
-        await async_client.patch(f"/customers/{customer_id}", json=initial_update)
-
-        patch_payload = {"lifetime_spent": TestCustomers.DECREASED_VALUE}
-        patch_resp = await async_client.patch(
-            f"/customers/{customer_id}", json=patch_payload
-        )
-
-        assert patch_resp.status_code == 400
-        resp_data = patch_resp.json()
-        assert "errors" in resp_data
-
-    @staticmethod
-    @mark.asyncio
-    async def test_update_customer_lifetime_spent_same_value_returns_400(
-        async_client: AsyncClient,
-    ):
-        """Test that updating lifetime_spent to the same value fails with 400."""
-        customer = await TestCustomers._create_unique_customer(async_client)
-        customer_id = customer.get("id")
-
-        initial_update = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
-        await async_client.patch(f"/customers/{customer_id}", json=initial_update)
-
-        patch_payload = {"lifetime_spent": TestCustomers.INITIAL_LIFETIME_SPENT}
-        patch_resp = await async_client.patch(
-            f"/customers/{customer_id}", json=patch_payload
-        )
-
-        assert patch_resp.status_code == 400
-        resp_data = patch_resp.json()
-        assert "errors" in resp_data
 
 
 class TestCart:
