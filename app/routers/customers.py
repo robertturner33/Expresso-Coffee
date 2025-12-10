@@ -35,3 +35,10 @@ async def update_customer_name(id: int, payload: dict = Body()):
     first_name = payload.get("first_name")
     last_name = payload.get("last_name")
     return await CustomerService.update_customer_name(id, first_name, last_name)
+
+
+@router.patch("/{id}/email", response_model=CustomerReadSchema)
+async def update_customer_email(id: int, payload: dict = Body()):
+    """Patch endpoint to update the customer's email."""
+    email = payload.get("email")
+    return await CustomerService.update_customer_email(id, email)
