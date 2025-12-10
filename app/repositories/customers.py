@@ -1,7 +1,6 @@
 from ..models.customer import Customer, Cart, CartProduct
 from ..db import DatabaseConnector
 from sqlalchemy import select, update
-from sqlalchemy.orm import selectinload
 
 
 class CustomersRepository:

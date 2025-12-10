@@ -5,10 +5,8 @@ from ..schemas.customers import (
     CustomerUpdateSchema,
 )
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
-from ..exceptions import BadRequestError, UnprocessableEntityError, NotFoundError
+from ..exceptions import NotFoundError
 from ..validators import name_validator, email_validator
-from sqlalchemy.exc import IntegrityError
-from psycopg import errors as pg_errors
 
 
 class CustomerService:
