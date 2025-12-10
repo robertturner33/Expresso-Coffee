@@ -43,35 +43,24 @@ class CustomerService:
     async def update(
         cls, customer_id: int, update_obj: CustomerUpdateSchema
     ) -> CustomerReadSchema:
-        """Update customer information with business rule validation.
+        """Update customer information.
     
-    Args:
-        customer_id (int): The ID of the customer to update.
-        update_obj (CustomerUpdateSchema): Fields to update.
+        Args:
+            customer_id (int): The ID of the customer to update.
+            update_obj (CustomerUpdateSchema): Fields to update.
     
-    Returns:
-        CustomerReadSchema: Updated customer data.
+        Returns:
+            CustomerReadSchema: Updated customer data.
     
-    Raises:
-        NotFoundError: If customer with given ID doesn't exist.
-        BadRequestError: If lifetime_spent is decreased or unchanged.
-    
-    Business Rules:
-        - lifetime_spent can only increase, never decrease or stay the same. """
-        current_customer = await CustomersRepository().get_by_id(customer_id)
-        if not current_customer:
-            raise NotFoundError(f"Customer with id {customer_id}")
-
-        # if update_obj.lifetime_spent is not None:
-        #     if current_customer.lifetime_spent >= update_obj.lifetime_spent:
-        #         raise BadRequestError(
-        #             f"Lifetime spent must be greater than current value ({current_customer.lifetime_spent}). "
-        #             f"Attempted to set it to {update_obj.lifetime_spent}."
-        #         )
-
+        Raises:
+            NotFoundError: If customer with given ID doesn't exist.
+        """
         customer = await CustomersRepository().update(
             customer_id, **update_obj.model_dump()
         )
+        if not customer:
+            raise NotFoundError(f"Customer with id {customer_id}")
+        
         cart = cls._normalize_cart_items(customer.cart)
         return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
 
