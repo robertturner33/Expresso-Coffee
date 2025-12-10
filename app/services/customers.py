@@ -127,3 +127,39 @@ class CustomerService:
 
         cart = cls._normalize_cart_items(customer.cart)
         return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
+
+    @classmethod
+    async def update_customer_email(
+        cls, customer_id: int, email: str | None
+    ) -> CustomerReadSchema:
+        """Patch/update the customer's email.
+
+        Validates the email, calls the repository to update the email,
+        and returns the validated CustomerReadSchema including normalized cart.
+        """
+        if email is None:
+            raise BadRequestError(message="'email' is required")
+
+        try:
+            validated_email = email_validator(email)
+        except Exception as e:
+            raise UnprocessableEntityError(str(e))
+
+        try:
+            customer = await CustomersRepository().update(
+                customer_id, email=validated_email
+            )
+        except (IntegrityError, pg_errors.UniqueViolation) as e:
+            raise UnprocessableEntityError(str(e))
+        except Exception as e:
+            msg = str(e)
+            lower = msg.lower()
+            if any(k in lower for k in ("unique", "duplicate", "already exists", "uniqueconstraint")):
+                raise UnprocessableEntityError(msg)
+            raise
+
+        if not customer:
+            raise NotFoundError(f"Customer with id {customer_id}")
+
+        cart = cls._normalize_cart_items(customer.cart)
+        return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})

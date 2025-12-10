@@ -224,6 +224,73 @@ class TestCustomers:
         resp_data = patch_resp.json()
         assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
 
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_email_valid_returns_200(
+        async_client: AsyncClient,
+    ):
+        """Test updating email successfully."""
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {"email": f"changed{random.randint(1000,9999)}@example.com"}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/email", json=patch_payload
+        )
+        assert patch_resp.status_code == 200
+        patched = patch_resp.json()
+        assert patched.get("email") == patch_payload["email"]
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_email_no_email_returns_400(
+        async_client: AsyncClient,
+    ):
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/email", json=patch_payload
+        )
+        assert patch_resp.status_code == 400
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_email_invalid_returns_422(
+        async_client: AsyncClient,
+    ):
+        customer = await TestCustomers._create_unique_customer(async_client)
+        customer_id = customer.get("id")
+
+        patch_payload = {"email": "not-an-email"}
+        patch_resp = await async_client.patch(
+            f"/customers/{customer_id}/email", json=patch_payload
+        )
+        assert patch_resp.status_code == 422
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
+    @staticmethod
+    @mark.asyncio
+    async def test_update_customer_email_duplicate_returns_422(
+        async_client: AsyncClient,
+    ):
+        # create two customers
+        c1 = await TestCustomers._create_unique_customer(async_client)
+        c2 = await TestCustomers._create_unique_customer(async_client)
+
+        c1_email = c1.get("email")
+        c2_id = c2.get("id")
+
+        patch_payload = {"email": c1_email}
+        patch_resp = await async_client.patch(f"/customers/{c2_id}/email", json=patch_payload)
+        assert patch_resp.status_code == 422
+        resp_data = patch_resp.json()
+        assert "errors" in resp_data or "message" in resp_data or "detail" in resp_data
+
 
 class TestCart:
     @fixture(scope="function", autouse=True)
