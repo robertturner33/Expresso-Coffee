@@ -5,7 +5,7 @@ from ..schemas.customers import (
     CustomerUpdateSchema,
 )
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
-from ..exceptions import NotFoundError, BadRequestError
+from ..exceptions import NotFoundError
 
 
 class CustomerService:
