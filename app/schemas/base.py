@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from pydantic import BaseModel, Field, PlainSerializer, model_validator
 from ..utils.date_time import format_date_as_string
-
+from ..exceptions import UnprocessableEntityError
 
 class ModelCreateSchema(BaseModel):
     """Base class for Create schemas"""
@@ -40,10 +40,13 @@ class ModelUpdateSchema(BaseModel):
         return super().model_dump(*args, **kwargs)
     
     @model_validator(mode="before")
-    def check_not_empty(cls, values):
-        if not values:
-            raise ValueError("At least one field must be provided for update.")
+    def at_least_one_field_provided(cls, values: dict) -> dict:
+        if not any(value is not None for value in values.values()):
+            raise UnprocessableEntityError(
+                "At least one field must be provided for update."
+            )
         return values
+    
 
 
 class ModelGetSchema(BaseModel):

@@ -48,15 +48,6 @@ class CustomerUpdateSchema(ModelUpdateSchema):
         ),
     ] = None
 
-    @model_validator(mode="before")
-    def at_least_one_field_provided(cls, values: dict) -> dict:
-        if not any(value is not None for value in values.values()):
-            raise UnprocessableEntityError(
-                "At least one field must be provided for update."
-            )
-        return values
-
-
 class CustomerPatchSchema(CustomerUpdateSchema):
     @model_validator(mode="before")
     def vaidate_entries(cls, values: dict) -> dict:
@@ -65,6 +56,4 @@ class CustomerPatchSchema(CustomerUpdateSchema):
             raise UnprocessableEntityError(
                 "At least one field must be provided for update."
             )
-        if entries_len > 1:
-            raise UnprocessableEntityError("Only one field can be updated at a time.")
         return values
