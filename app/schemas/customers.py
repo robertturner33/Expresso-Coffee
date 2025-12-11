@@ -1,5 +1,5 @@
 from typing import Annotated
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import BeforeValidator, Field
 from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
 from .products import ProductItemReadSchema
 from ..validators import (
@@ -8,7 +8,6 @@ from ..validators import (
     phone_number_validator,
     number_validator,
 )
-from ..exceptions import UnprocessableEntityError
 
 
 class CustomerCreateSchema(ModelCreateSchema):
@@ -47,13 +46,3 @@ class CustomerUpdateSchema(ModelUpdateSchema):
             lambda v: number_validator(v, allow_negative=False, precision=2)
         ),
     ] = None
-
-class CustomerPatchSchema(CustomerUpdateSchema):
-    @model_validator(mode="before")
-    def vaidate_entries(cls, values: dict) -> dict:
-        entries_len = len([value for value in values.values() if value is not None])
-        if entries_len == 0:
-            raise UnprocessableEntityError(
-                "At least one field must be provided for update."
-            )
-        return values

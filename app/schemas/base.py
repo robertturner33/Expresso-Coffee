@@ -41,6 +41,20 @@ class ModelUpdateSchema(BaseModel):
     
     @model_validator(mode="before")
     def at_least_one_field_provided(cls, values: dict) -> dict:
+        """Ensure at least one field is provided for update operations.
+
+        Validates that the request contains at least one non-None field value
+        before processing the update.
+
+        Args:
+            values: Dictionary of field values from the request.
+
+        Returns:
+            The validated dictionary of values.
+
+        Raises:
+            UnprocessableEntityError: If no fields are provided for update.
+        """
         if not any(value is not None for value in values.values()):
             raise UnprocessableEntityError(
                 "At least one field must be provided for update."
