@@ -1,6 +1,6 @@
 from ..repositories.promo_codes import promo_code_repository
 from ..schemas.promo_code import PromoCreate, PromoCodeRead, PromoCodeGetSchema
-from ..exceptions import NotFoundError, UnprocessableEntityError,BadRequestError
+from ..exceptions import NotFoundError, BadRequestError
 from ..enums import PromoCodeType
 
 
@@ -22,6 +22,11 @@ class PromoCodeService:
             IntegrityError) to allow higher layers to convert them into
             HTTP responses.
         """
+        existing_promo_name = await promo_code_repository.get(create_data.name)
+        if existing_promo_name is not None:
+            raise BadRequestError(
+                f"Promo code with name '{create_data.name}' already exists."
+            )
         if create_data.end_date <= create_data.start_date:
             raise BadRequestError("end_date must be after start_date")
 
@@ -50,8 +55,8 @@ class PromoCodeService:
 
         Raises:
             NotFoundError: If promo code not found.
-        """ 
-        
+        """
+
         promo_code = await promo_code_repository.get(id_or_name)
         if promo_code is None:
             raise NotFoundError(
