@@ -3,7 +3,7 @@ from datetime import date
 from ..exceptions import NotFoundError
 from ..repositories.gift_cards import gift_card_repository
 from ..schemas.gift_cards import GiftCardCreate, GiftCardRead, GiftCardUpdate
-from ..exceptions import NotFoundError, UnprocessableEntityError
+from ..exceptions import NotFoundError, BadRequestError
 import re
 
 
@@ -18,6 +18,12 @@ class GiftCardService:
             GiftCardRead: The created gift card as a Pydantic model (includes
                 fields such as `id`, `created_at`, and `updated_at`).
         """
+        existing_gift_card = await gift_card_repository.get(create_data.code)
+        if existing_gift_card is not None:
+            raise BadRequestError(
+                f"Gift card with code '{create_data.code}' already exists."
+            )
+
         gift_card_data = create_data.model_dump()
         gift_card_data["purchase_date"] = date.today()
         gift_card = await gift_card_repository.create(**gift_card_data)
