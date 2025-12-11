@@ -6,6 +6,7 @@ from ..schemas.customers import (
 )
 from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
 from ..exceptions import NotFoundError
+from ..validators import name_validator, email_validator
 
 
 class CustomerService:
