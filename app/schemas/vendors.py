@@ -7,7 +7,7 @@ from ..validators import (
     zip_code_validator,
     length_validator,
 )
-from .base import Field, ModelCreateSchema, ModelReadSchema, ModelReadSchemaWithIDDates
+from .base import Field, ModelCreateSchema, ModelReadSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
 
 
 class VendorAddressCreate(ModelCreateSchema):
@@ -69,7 +69,7 @@ class VendorRead(ModelReadSchemaWithIDDates):
     contacts: list[VendorContactRead] = Field()
 
 
-class VendorUpdate(ModelReadSchema):
+class VendorUpdate(ModelUpdateSchema):
     """Schema for partial updates to a Vendor (PATCH semantics).
 
     Fields are optional — only provided values will be applied.
