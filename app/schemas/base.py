@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Annotated
-from pydantic import BaseModel, Field, PlainSerializer
+from pydantic import BaseModel, Field, PlainSerializer, model_validator
 from ..utils.date_time import format_date_as_string
 
 
@@ -36,7 +36,14 @@ class ModelUpdateSchema(BaseModel):
 
     def model_dump(self, *args, **kwargs) -> dict:
         """Override model_dump to exclude unset fields by default."""
-        return super().model_dump(*args,  **kwargs, exclude_unset=True, exclude_none=True)
+        kwargs = {**{"exclude_unset": True, "exclude_none": True}, **kwargs}
+        return super().model_dump(*args, **kwargs)
+    
+    @model_validator(mode="before")
+    def check_not_empty(cls, values):
+        if not values:
+            raise ValueError("At least one field must be provided for update.")
+        return values
 
 
 class ModelGetSchema(BaseModel):
