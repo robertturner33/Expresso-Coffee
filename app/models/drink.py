@@ -1,4 +1,4 @@
-from sqlalchemy import  CheckConstraint, Float, Numeric, String, Boolean, ForeignKey
+from sqlalchemy import  CheckConstraint, Float, ForeignKeyConstraint, Numeric, String, Boolean, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import BaseORMModel, SecondaryORMTable
 from .ingredient import Ingredient
@@ -17,6 +17,7 @@ class Drink(BaseORMModel):
         'DrinkIngredient',
         cascade='all, delete-orphan',
         lazy='immediate',
+        viewonly=True,
     )
 
     ingredients: Mapped[list['Ingredient']] = relationship(
@@ -35,11 +36,20 @@ class Drink(BaseORMModel):
 
 class DrinkIngredient(SecondaryORMTable):
     __tablename__  = 'drink_ingredients'
-    
-    drink_id: Mapped[int] = mapped_column(ForeignKey("drinks.id"), primary_key=True, nullable=False)
-    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"), primary_key=True, nullable=False)
+    id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"), nullable=False, primary_key=True)
+    drink_id: Mapped[int] = mapped_column(ForeignKey("drinks.id"), nullable=False, primary_key=True)
     quantity: Mapped[float] = mapped_column(Float(), nullable=False)
-        
+    
+    __table_args__ = (
+        ForeignKeyConstraint(
+            [id], ['ingredients.id'],
+            name='fk_drink_ingredient_ingredient_id'
+        ),
+        ForeignKeyConstraint(
+            [drink_id], ['drinks.id'],
+            name='fk_drink_ingredient_drink_id'
+        ),
+    )
 __all__ = ['Drink', 'DrinkIngredient']
 
   

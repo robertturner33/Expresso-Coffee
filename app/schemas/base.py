@@ -1,12 +1,12 @@
 from datetime import datetime
 from typing import Annotated
-from pydantic import BaseModel, Field, PlainSerializer, model_validator
-from ..utils.date_time import format_date_as_string
+from pydantic import BaseModel, BeforeValidator, Field, PlainSerializer, model_validator
 
+from ..validators import number_validator
+from ..utils.date_time import format_date_as_string
 
 class ModelCreateSchema(BaseModel):
     """Base class for Create schemas"""
-
     model_config = {"extra": "forbid"}
 
 
@@ -48,3 +48,9 @@ class ModelUpdateSchema(BaseModel):
 
 class ModelGetSchema(BaseModel):
     model_config = {"extra": "forbid"}
+
+
+class ItemQuantitySchema(BaseModel):
+    model_config = {"extra": "ignore", "from_attributes": True}
+    id: Annotated[int, BeforeValidator(lambda x: number_validator(x, allow_negative=False))]
+    quantity: Annotated[int, BeforeValidator(lambda x: number_validator(x, allow_negative=False))]

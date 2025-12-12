@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, String, Boolean, ForeignKey, Float
+from sqlalchemy import ForeignKeyConstraint, Integer, String, Boolean, ForeignKey, Float
 from .base import BaseORMModel, SecondaryORMTable
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
@@ -46,9 +46,17 @@ class Cart(SecondaryORMTable):
 
 class CartProduct(SecondaryORMTable):
     __tablename__ = "cart_products"
-
-    cart_id: Mapped[int] = mapped_column(ForeignKey("carts.id"), primary_key=True)
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False, primary_key=True)
+    cart_id: Mapped[int] = mapped_column(ForeignKey("carts.id"), nullable=False, primary_key=True)
     quantity: Mapped[int] = mapped_column(Integer(), nullable=False)
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['id'], ['products.id'], name='fk_cart_product_product_id'
+        ),
+         ForeignKeyConstraint(
+            ['cart_id'], ['carts.id'], name='fk_cart_product_cart_id'
+        ),
+    )
 
 __all__ = ['Customer', 'Cart', "CartProduct"]

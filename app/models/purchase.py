@@ -1,5 +1,5 @@
 from __future__ import annotations
-from sqlalchemy import ForeignKey, Integer, String, CheckConstraint, Float
+from sqlalchemy import ForeignKey, ForeignKeyConstraint, Integer, String, CheckConstraint, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
@@ -28,14 +28,15 @@ class Purchase(BaseORMModel):
     product_list: Mapped[list["PurchaseProduct"]] = relationship(
         "PurchaseProduct",
         cascade="all, delete-orphan",
-        lazy="immediate"
+        lazy="immediate",
+        viewonly=True,
         )
     drink_list: Mapped[list["PurchaseDrink"]] = relationship(
-    "PurchaseDrink",
-    back_populates="purchase",
-    cascade="all, delete-orphan",
-    lazy="immediate",
-)
+        "PurchaseDrink",
+        cascade="all, delete-orphan",
+        lazy="immediate",
+        viewonly=True,
+    )
     products: Mapped[list["Product"]] = relationship(secondary="purchase_products", lazy="immediate", viewonly=True)
     drinks: Mapped[list["Drink"]] = relationship(secondary="purchase_drinks", lazy="immediate", viewonly=True)
 
@@ -48,27 +49,36 @@ class Purchase(BaseORMModel):
 
 class PurchaseProduct(SecondaryORMTable):
     __tablename__ = "purchase_products"
-
-    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"), primary_key=True)
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False, primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"), nullable=False, primary_key=True)
     quantity: Mapped[float] = mapped_column(Float(), nullable=False)
 
-class PurchaseDrink(BaseORMModel):
-    __tablename__ = "purchase_drinks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            [id],['purchases.id'],
+            name='fk_purchase_product_product_id'
+        ),
+        ForeignKeyConstraint(
+            [purchase_id], ['purchases.id'],
+            name='fk_purchase_product_purchase_id'
+        ),
 
-    purchase_id: Mapped[int] = mapped_column(
-        ForeignKey("purchases.id"), nullable=False
     )
-    drink_id: Mapped[int] = mapped_column(
-        ForeignKey("drinks.id"), nullable=False
-    )
+
+class PurchaseDrink(SecondaryORMTable):
+    __tablename__ = "purchase_drinks"
+    id: Mapped[int] = mapped_column(ForeignKey("drinks.id"), nullable=False, primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"), nullable=False, primary_key=True)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
 
-    purchase: Mapped["Purchase"] = relationship(
-        "Purchase", back_populates="drink_list"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            [id],['drinks.id'],
+            name='fk_purchase_drink_drink_id'
+        ),
+        ForeignKeyConstraint(
+            [purchase_id], ['purchases.id'],
+            name='fk_purchase_drink_purchase_id'
+        ),
     )
-    drink: Mapped["Drink"] = relationship("Drink")
-
-
-
 __all__ = ["Purchase", "PurchaseProduct", "PurchaseDrink"]

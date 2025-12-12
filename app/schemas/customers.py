@@ -1,9 +1,9 @@
 from typing import Annotated
 from pydantic import BeforeValidator, Field, model_validator
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
-from .products import ProductItemReadSchema
-from ..validators import name_validator, email_validator, phone_number_validator
+from .base import ModelCreateSchema, ModelReadSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema, ItemQuantitySchema
+from ..validators import name_validator, email_validator, phone_number_validator, length_validator
 from ..exceptions import UnprocessableEntityError
+
 class CustomerCreateSchema(ModelCreateSchema):
     first_name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=50))] = Field()
     last_name: Annotated[str, BeforeValidator(lambda v: name_validator(v, max_len=50))] = Field()
@@ -16,9 +16,9 @@ class CustomerReadSchema(ModelReadSchemaWithIDDates):
     email: str = Field()
     active: bool = Field()
     lifetime_spent: float = Field()
-    cart: list[ProductItemReadSchema] = Field()
+    cart:  'CustomerCartReadSchema' = Field()
     phone_number: str= Field()
-
+    
 
 class CustomerUpdateSchema(ModelUpdateSchema):
     first_name: Annotated[str | None, BeforeValidator(lambda v: name_validator(v, max_len=50))] = None
@@ -31,13 +31,15 @@ class CustomerUpdateSchema(ModelUpdateSchema):
         if not any(value is not None for value in values.values()):
             raise UnprocessableEntityError("At least one field must be provided for update.")
         return values
+
+class CustomerCartUpdateSchema(ModelUpdateSchema):
+    products: Annotated[
+        list[ItemQuantitySchema] | None,
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+    ] = None
     
-class CustomerPatchSchema(CustomerUpdateSchema):
-    @model_validator(mode="before")
-    def vaidate_entries(cls, values: dict) -> dict:
-        entries_len = len([value for value in values.values() if value is not None])
-        if entries_len == 0:
-            raise UnprocessableEntityError("At least one field must be provided for update.")
-        if entries_len > 1:
-            raise UnprocessableEntityError("Only one field can be updated at a time.")
-        return values
+class CustomerCartReadSchema(ModelReadSchema):
+    products: list[ItemQuantitySchema] = Field(default_factory=list)
+    
+class CustomerPatchSchema(ModelUpdateSchema):
+    ...

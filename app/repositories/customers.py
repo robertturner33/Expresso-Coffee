@@ -1,6 +1,7 @@
 from ..models.customer import Customer, Cart, CartProduct
 from ..db import DatabaseConnector
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 
 class CustomersRepository:
@@ -50,7 +51,7 @@ class CustomersRepository:
 
     @classmethod
     async def add_to_cart(
-        cls, customer_or_cart: int | Customer | Cart, product_id: int, quantity: int = 1
+        cls, customer_or_cart: int | Customer | Cart, products: list[dict] | None = None, drinks: list[dict] | None = None
     ) -> Cart | None:
 
         async with DatabaseConnector.get_async_session() as session:
@@ -69,16 +70,17 @@ class CustomersRepository:
                 if not customer:
                     return
                 cart = customer.cart
-            if existing_item := next(
-                (item for item in cart.product_list if item.product_id == product_id),
-                None,
-            ):
-                existing_item.quantity += quantity
-
-            else:
-                cart_item = CartProduct(cart_id=cart.id, product_id=product_id, quantity=quantity)
-                session.add(cart_item)
-
+            if products and len(products):
+                stmt = (
+                     pg_insert(CartProduct)
+                    .values([p.copy().update({"cart_id": cart.id}) or p for p in products])
+                    )
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=[CartProduct.id, CartProduct.product_id],
+                    set_={"quantity":CartProduct.quantity + stmt.excluded.quantity},
+                )
+                await session.execute(stmt)
+                    
             await session.commit()
             await session.refresh(cart)
             return cart

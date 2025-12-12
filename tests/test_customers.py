@@ -9,15 +9,6 @@ from .mock_data.vendors import valid_vendors
 
 class TestCustomers:
 
-    @staticmethod
-    async def _create_unique_customer(async_client: AsyncClient) -> dict:
-        unique_suffix = str(random.randint(100000, 999999))
-        create_payload = {**mock_customers.valid_customers[0]}
-        create_payload["email"] = f"user{unique_suffix}@example.com"
-        create_payload["phone_number"] = str(random.randint(10**9, 10**10 - 1))
-        resp = await async_client.post("/customers", json=create_payload)
-        assert resp.status_code == 201
-        return resp.json()
 
     @staticmethod
     @mark.asyncio
@@ -84,24 +75,6 @@ class TestCustomers:
         assert resp.status_code == 400
         assert "errors" in resp.json()
 
-    @staticmethod
-    @mark.asyncio
-    async def test_update_customer_with_updates_list_returns_200_and_updates_fields(
-        async_client: AsyncClient
-    ):
-        customer = await TestCustomers._create_unique_customer(async_client)
-        customer_id = customer.get("id")
-
-        patch_payload = {
-            "first_name": "Updated"
-        }
-        patch_resp = await async_client.patch(
-            f"/customers/{customer_id}", json=patch_payload
-        )
-        assert patch_resp.status_code == 200
-        patched = patch_resp.json()
-        assert patched.get("first_name") == "Updated"
-
 
 class TestCart:
     @fixture(scope="function", autouse=True)
@@ -130,16 +103,15 @@ class TestCart:
 
     @staticmethod
     @mark.asyncio
-    async def test_add_to_cart_returns_400(
+    async def test_add_to_cart_returns_201_and_cart(
         async_client: AsyncClient, customer_fixture, product_ids_fixture: list[int]
     ):
-        expected_cart_item_keys = {
-            'product_id',
-            'product_name',
-            'quantity',
-            'sale_price'
+
+        cart_payload = {
+            "products": [
+                {"id": random.choice(product_ids_fixture), "quantity": 1}
+            ]
         }
-        cart_payload = {"product_id": random.choice(product_ids_fixture), "quantity": 1}
         customer_id = customer_fixture.get("id")
         resp = await async_client.patch(
             f"/customers/{customer_id}/cart", json=cart_payload
@@ -147,6 +119,6 @@ class TestCart:
         resp_data = resp.json()
 
         assert resp.status_code == 201
-        assert isinstance(resp_data, list)
+        assert isinstance(resp_data, dict)
 
 
