@@ -36,6 +36,7 @@ class IngredientItemCreateSchema(ModelCreateSchema):
 
 
 class IngredientItemReadSchema(IngredientReadBase):
+    id: int = Field()
     quantity: Annotated[float, BeforeValidator(lambda v: number_validator(v, allow_negative=False, precision=2))] 
 
     def get_sale_price(self):

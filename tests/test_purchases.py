@@ -6,6 +6,8 @@ from .mock_data.products import valid_products
 from .mock_data.customers import valid_customers
 from .mock_data.gift_cards import valid_gift_cards
 from .mock_data.promo_codes import valid_promo_codes
+from .mock_data.ingredients import valid_ingredients
+from .mock_data.drinks import valid_drinks
 from .mock_data import purchases
 
 
@@ -16,6 +18,23 @@ class TestPurchase:
     async def vendor_id_fixture(async_client: AsyncClient):
         resp = await async_client.post("/vendors", json=valid_vendors[0])
         yield resp.json().get("id")
+
+    @staticmethod
+    @fixture(scope="class", autouse=True)
+    async def ingredient_fixture(async_client: AsyncClient):
+        ingredient = valid_ingredients[0].copy()
+        resp = await async_client.post("/ingredients", json=ingredient)
+        yield resp.json()
+
+    @staticmethod
+    @fixture(scope="class", autouse=True)
+    async def drink_fixture(async_client: AsyncClient, ingredient_fixture):
+        drink = valid_drinks[0].copy()
+        drink["ingredients"] = [
+            {"id": ingredient_fixture.get('id'), "quantity": 2}
+        ]
+        resp = await async_client.post("/drinks", json=drink)
+        yield resp.json()
     
     @staticmethod
     @fixture(scope="class", autouse=True)
@@ -44,8 +63,8 @@ class TestPurchase:
         @staticmethod
         @mark.asyncio
         @mark.parametrize("purchase_payload", purchases.valid_purchases)
-        async def test_create_purchase_returns_201(
-            async_client: AsyncClient, purchase_payload, product_ids_fixture
+        async def test_create_purchase_returns_201_and_purchase_obj(
+            async_client: AsyncClient, purchase_payload, product_ids_fixture, drink_fixture
         ):
             """
             Simple POST test for /purchases endpoint — no validation checks.
@@ -65,8 +84,14 @@ class TestPurchase:
 
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
+                }
+            ]
+            purchase_payload["drinks"] = [
+                {
+                    "id": drink_fixture.get("id"),
+                    "quantity": choice([1, 2]),
                 }
             ]
 
@@ -80,15 +105,27 @@ class TestPurchase:
             )
             assert len(
                 payload_products := sorted(
-                    purchase_payload.pop("products"), key=lambda x: x["product_id"]
+                    purchase_payload.pop("products"), key=lambda x: x["id"]
                 )
             ) == len(
                 resp_products := sorted(resp_data["products"], key=lambda x: x["id"])
             )
 
+            assert len(
+                payload_drinks := sorted(
+                    purchase_payload.pop("drinks"), key=lambda x: x["id"]
+                )
+            ) == len(
+                resp_drinks := sorted(resp_data["drinks"], key=lambda x: x["id"])
+            )
+
             for idx, resp_product in enumerate(resp_products):
-                assert payload_products[idx]["product_id"] == resp_product["id"]
+                assert payload_products[idx]["id"] == resp_product["id"]
                 assert payload_products[idx]["quantity"] == resp_product["quantity"]
+
+            for idx, resp_drink in enumerate(resp_drinks):
+                assert payload_drinks[idx]["id"] == resp_drink["id"]
+                assert payload_drinks[idx]["quantity"] == resp_drink["quantity"]
 
             for field in expected_additional_fields:
                 assert resp_data.get(field, None) is not None
@@ -111,6 +148,8 @@ class TestPurchase:
             optional_fields = {
                 "promo_code_id",
                 "gift_card_id",
+                "drinks"
+                
             }
             expected_additional_fields = {
                 "id",
@@ -121,7 +160,7 @@ class TestPurchase:
 
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -137,14 +176,14 @@ class TestPurchase:
             )
             assert len(
                 payload_products := sorted(
-                    purchase_payload.pop("products"), key=lambda x: x["product_id"]
+                    purchase_payload.pop("products"), key=lambda x: x["id"]
                 )
             ) == len(
                 resp_products := sorted(resp_data["products"], key=lambda x: x["id"])
             )
 
             for idx, resp_product in enumerate(resp_products):
-                assert payload_products[idx]["product_id"] == resp_product["id"]
+                assert payload_products[idx]["id"] == resp_product["id"]
                 assert payload_products[idx]["quantity"] == resp_product["quantity"]
 
             for field in expected_additional_fields:
@@ -159,7 +198,7 @@ class TestPurchase:
             purchase_payload = purchases.valid_purchases[0].copy()
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -215,6 +254,7 @@ class TestPurchase:
             optional_fields = {
                 "promo_code_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",
@@ -225,7 +265,7 @@ class TestPurchase:
 
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -241,14 +281,14 @@ class TestPurchase:
             )
             assert len(
                 payload_products := sorted(
-                    purchase_payload.pop("products"), key=lambda x: x["product_id"]
+                    purchase_payload.pop("products"), key=lambda x: x["id"]
                 )
             ) == len(
                 resp_products := sorted(resp_data["products"], key=lambda x: x["id"])
             )
 
             for idx, resp_product in enumerate(resp_products):
-                assert payload_products[idx]["product_id"] == resp_product["id"]
+                assert payload_products[idx]["id"] == resp_product["id"]
                 assert payload_products[idx]["quantity"] == resp_product["quantity"]
 
             for field in expected_additional_fields:
@@ -263,7 +303,7 @@ class TestPurchase:
             purchase_payload = purchases.valid_purchases[0].copy()
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -285,6 +325,7 @@ class TestPurchase:
             optional_fields = {
                 "gift_card_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",
@@ -295,7 +336,7 @@ class TestPurchase:
 
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -311,14 +352,14 @@ class TestPurchase:
             )
             assert len(
                 payload_products := sorted(
-                    purchase_payload.pop("products"), key=lambda x: x["product_id"]
+                    purchase_payload.pop("products"), key=lambda x: x["id"]
                 )
             ) == len(
                 resp_products := sorted(resp_data["products"], key=lambda x: x["id"])
             )
 
             for idx, resp_product in enumerate(resp_products):
-                assert payload_products[idx]["product_id"] == resp_product["id"]
+                assert payload_products[idx]["id"] == resp_product["id"]
                 assert payload_products[idx]["quantity"] == resp_product["quantity"]
 
             for field in expected_additional_fields:
@@ -333,7 +374,7 @@ class TestPurchase:
             purchase_payload = purchases.valid_purchases[0].copy()
             purchase_payload["products"] = [
                 {
-                    "product_id": choice(product_ids_fixture),
+                    "id": choice(product_ids_fixture),
                     "quantity": choice([1, 2, 3]),
                 }
             ]
@@ -352,7 +393,7 @@ class TestPurchase:
             for idx, purchase_payload in enumerate(purchases.valid_purchases):
                 _purchase_payload = purchase_payload.copy()
                 _purchase_payload["products"] = [
-                    {"product_id": product_ids_fixture[0], "quantity": 1}
+                    {"id": product_ids_fixture[0], "quantity": 1}
                 ]
                 if idx % 2 == 0:
                     _purchase_payload["gift_card_id"] = gift_card_fixture["id"]
@@ -370,6 +411,7 @@ class TestPurchase:
                 "promo_code_id",
                 "gift_card_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",

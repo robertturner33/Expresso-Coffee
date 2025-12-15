@@ -29,7 +29,7 @@ class DrinksRepository:
             await session.flush()  
             for drink_ing in ingredient_list:
                 _drink_ing = DrinkIngredient(
-                    ingredient_id=drink_ing['id'], 
+                    id=drink_ing['id'], 
                     drink_id=drink.id, 
                     quantity = drink_ing['quantity']
                 )
