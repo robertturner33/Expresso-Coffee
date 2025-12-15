@@ -33,17 +33,24 @@ class ModelUpdateSchema(BaseModel):
     """Base class for Create schemas"""
 
     model_config = {"extra": "forbid"}
-
-    def model_dump(self, *args, **kwargs) -> dict:
+    def model_dump(self, *args, **kwargs) -> dict[str, Any]:
         """Override model_dump to exclude unset fields by default."""
         kwargs = {**{"exclude_unset": True, "exclude_none": True}, **kwargs}
         return super().model_dump(*args, **kwargs)
+
+class ModelPatchSchema(BaseModel):
+    """Base class for Create schemas"""
+
+    model_config = {"extra": "forbid"}
     
     @model_validator(mode="before")
-    def check_not_empty(cls, values):
-        if not values:
-            raise ValueError("At least one field must be provided for update.")
+    def at_least_one_field_provided(cls, values: dict) -> dict:
+        if not any(value is not None for value in values.values()):
+            raise UnprocessableEntityError(
+                "At least one field must be provided for a patch operation."
+            )
         return values
+    
 
 
 class ModelGetSchema(BaseModel):
