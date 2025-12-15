@@ -44,11 +44,24 @@ class CustomerService:
     async def update(
         cls, customer_id: int, update_obj: CustomerUpdateSchema
     ) -> CustomerReadSchema:
+        """Update customer information.
+    
+        Args:
+            customer_id (int): The ID of the customer to update.
+            update_obj (CustomerUpdateSchema): Fields to update.
+    
+        Returns:
+            CustomerReadSchema: Updated customer data.
+    
+        Raises:
+            NotFoundError: If customer with given ID doesn't exist.
+        """
         customer = await CustomersRepository().update(
             customer_id, **update_obj.model_dump()
         )
         if not customer:
             raise NotFoundError(f"Customer with id {customer_id}")
+        
         cart = cls._normalize_cart_items(customer.cart)
         return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
 

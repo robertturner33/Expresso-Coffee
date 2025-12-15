@@ -9,7 +9,7 @@ class VendorService:
         return VendorRead.model_validate(vendor)
 
     async def update_vendor(self, vendor_id: int, payload: VendorUpdate):
-        vendor = await vendor_repository.update(vendor_id, **payload.model_dump())
+        vendor = await vendor_repository.update(vendor_id, **payload.model_dump()) # type: ignore
         if vendor is None:
             raise NotFoundError("Vendor not found")
         return VendorRead.model_validate(vendor)
