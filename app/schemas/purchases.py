@@ -61,7 +61,29 @@ class PurchaseReadSchema(ModelReadSchemaWithIDDates):
         return round(_total, 2)
     
 class PurchaseUpdateSchema(ModelUpdateSchema):
-    
+    products: Annotated[
+        list[ItemQuantitySchema],
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+        AfterValidator(
+            lambda x: conditional_validator(
+                x,
+                cb=lambda x: not any(e.quantity <= 0 for e in x),
+                msg="Each item must have quantity of at least 1.",
+            )
+        ),
+    ] = Field(default_factory=list)
+
+    drinks: Annotated[
+        list[ItemQuantitySchema],
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+        AfterValidator(
+            lambda x: conditional_validator(
+                x,
+                cb=lambda x: not any(e.quantity <= 0 for e in x),
+                msg="Each item must have quantity of at least 1.",
+            )
+        ),
+    ] = Field(default_factory=list)
     
 
 class PurchaseGetParamsSchema(ModelReadSchema):
