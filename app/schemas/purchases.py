@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Annotated
 from pydantic import AfterValidator, Field, computed_field, BeforeValidator, PlainSerializer
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema
+from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelReadSchema, ModelUpdateSchema
 from .products import ProductItemCreateSchema, ProductItemReadSchema, ProductReadBaseSchema
 from .promo_code import PromoCodeRead
 from .gift_cards import GiftCardRead
@@ -59,6 +59,9 @@ class PurchaseReadSchema(ModelReadSchemaWithIDDates):
             _total = 0.0
 
         return round(_total, 2)
+    
+class PurchaseUpdateSchema(ModelUpdateSchema):
+    
     
 
 class PurchaseGetParamsSchema(ModelReadSchema):
