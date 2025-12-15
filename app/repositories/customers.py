@@ -73,10 +73,10 @@ class CustomersRepository:
             if products and len(products):
                 stmt = (
                      pg_insert(CartProduct)
-                    .values([p.copy().update({"cart_id": cart.id}) or p for p in products])
+                    .values([{**p, "cart_id": cart.id}  for p in products])
                     )
                 stmt = stmt.on_conflict_do_update(
-                    index_elements=[CartProduct.id, CartProduct.product_id],
+                    index_elements=['id', 'cart_id'],
                     set_={"quantity":CartProduct.quantity + stmt.excluded.quantity},
                 )
                 await session.execute(stmt)

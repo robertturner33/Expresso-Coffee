@@ -113,7 +113,7 @@ class TestPurchase:
 
             assert len(
                 payload_drinks := sorted(
-                    purchase_payload.pop("drinks"), key=lambda x: x["drink_id"]
+                    purchase_payload.pop("drinks"), key=lambda x: x["id"]
                 )
             ) == len(
                 resp_drinks := sorted(resp_data["drinks"], key=lambda x: x["id"])
@@ -124,7 +124,7 @@ class TestPurchase:
                 assert payload_products[idx]["quantity"] == resp_product["quantity"]
 
             for idx, resp_drink in enumerate(resp_drinks):
-                assert payload_drinks[idx]["drink_id"] == resp_drink["id"]
+                assert payload_drinks[idx]["id"] == resp_drink["id"]
                 assert payload_drinks[idx]["quantity"] == resp_drink["quantity"]
 
             for field in expected_additional_fields:
@@ -148,6 +148,8 @@ class TestPurchase:
             optional_fields = {
                 "promo_code_id",
                 "gift_card_id",
+                "drinks"
+                
             }
             expected_additional_fields = {
                 "id",
@@ -252,6 +254,7 @@ class TestPurchase:
             optional_fields = {
                 "promo_code_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",
@@ -322,6 +325,7 @@ class TestPurchase:
             optional_fields = {
                 "gift_card_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",
@@ -407,6 +411,7 @@ class TestPurchase:
                 "promo_code_id",
                 "gift_card_id",
                 "customer_id",
+                "drinks"
             }
             expected_additional_fields = {
                 "id",
