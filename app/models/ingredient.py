@@ -7,7 +7,6 @@ from ..enums import IngredientUnitEnum
 class Ingredient(BaseORMModel):
     __tablename__ = "ingredients"
 
-    
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True)
     purchasing_cost: Mapped[float] = mapped_column(Float(), nullable=False)
