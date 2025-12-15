@@ -2,7 +2,7 @@ from fastapi import APIRouter, Body
 from ..schemas.customers import (
     CustomerCreateSchema,
     CustomerReadSchema,
-    CustomerUpdateSchema,
+    CustomerPatchSchema,
 )
 from ..schemas.products import ProductItemCreateSchema, ProductItemReadSchema
 from ..services.customers import CustomerService
@@ -23,6 +23,6 @@ async def add_to_cart(
 
 
 @router.patch("/{id}", response_model=CustomerReadSchema)
-async def update(id: int, payload: CustomerUpdateSchema) -> CustomerReadSchema:
+async def update(id: int, payload: CustomerPatchSchema) -> CustomerReadSchema:
 
     return await CustomerService.update(id, payload)

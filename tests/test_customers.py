@@ -9,10 +9,6 @@ from .mock_data.vendors import valid_vendors
 
 class TestCustomers:
 
-    INITIAL_LIFETIME_SPENT = 100.00
-    DECREASED_VALUE = 50.00
-    INCREASED_VALUE = 150.00
-
     @staticmethod
     async def _create_unique_customer(async_client: AsyncClient) -> dict:
         unique_suffix = str(random.randint(100000, 999999))
@@ -102,28 +98,6 @@ class TestCustomers:
         assert patch_resp.status_code == 200
         patched = patch_resp.json()
         assert patched.get("first_name") == "Updated"
-
-    @staticmethod
-    @mark.asyncio
-    async def test_update_customer_lifetime_spent_returns_200(
-        async_client: AsyncClient,
-    ):
-        """Test that updating lifetime_spent succeeds."""
-        customer = await TestCustomers._create_unique_customer(async_client)
-        customer_id = customer.get("id")
-        current_lifetime_spent = customer.get("lifetime_spent", 0.0)
-
-        new_lifetime_spent = current_lifetime_spent + TestCustomers.INCREASED_VALUE
-        patch_payload = {"lifetime_spent": new_lifetime_spent}
-        patch_resp = await async_client.patch(
-            f"/customers/{customer_id}", json=patch_payload
-        )
-
-        assert patch_resp.status_code == 200
-        patched = patch_resp.json()
-        assert patched.get("lifetime_spent") == new_lifetime_spent
-        assert patched.get("first_name") == customer.get("first_name")
-        assert patched.get("email") == customer.get("email")
 
 
 class TestCart:

@@ -30,16 +30,14 @@ class CustomersRepository:
             await session.refresh(cart)
             return customer
 
-    @classmethod
-    async def get_by_id(cls, customer_id: int) -> Customer | None:
+    async def get_by_id(self, customer_id: int) -> Customer | None:
         async with DatabaseConnector.get_async_session() as session:
             stmt = select(Customer).where(Customer.id == customer_id)
             result = await session.execute(stmt)
             customer = result.scalar_one_or_none()
             return customer
 
-    @classmethod
-    async def update(cls, customer_id: int, **update_data) -> Customer | None:
+    async def update(self, customer_id: int, **update_data) -> Customer | None:
         async with DatabaseConnector.get_async_session() as session:
             stmt = (
                 update(Customer)
