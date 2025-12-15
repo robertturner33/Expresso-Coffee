@@ -1,7 +1,6 @@
 from typing import Annotated
-from pydantic import computed_field, BeforeValidator, Field, BaseModel, model_serializer
+from pydantic import computed_field, BeforeValidator, Field, model_serializer
 
-from app.models import ingredient
 
 from .base import (
     ItemQuantitySchema,
@@ -77,24 +76,24 @@ class DrinkReadSchema(ModelReadSchemaWithIDDates):
         return round(
             pre_sale_cost + (pre_sale_cost * (self.mark_up_percentage / 100)), 2
         )
-    
+
     def model_dump(self, *args, **kwargs) -> dict:
         """Override model_dump to include serialized ingredients."""
         data = super().model_dump(*args, **kwargs)
         return self.serialize_data(data)
-    
+
     @model_serializer(mode="wrap")
     def serialize_drink(self, handler) -> dict:
         return self.serialize_data(handler(self))
-    
+
     def serialize_data(self, data) -> dict:
         ingredient_list = data.pop("ingredient_list", [])
         for idx, ingredient_item in enumerate(ingredient_list):
-            ingredient_item['name'] = self.ingredients[idx].name
-            ingredient_item['purchasing_cost'] = self.ingredients[idx].purchasing_cost
-            ingredient_item['unit_of_measure'] = self.ingredients[idx].unit_of_measure
-            ingredient_item['allergens'] = self.ingredients[idx].allergens
-        data['ingredients'] = ingredient_list
+            ingredient_item["name"] = self.ingredients[idx].name
+            ingredient_item["purchasing_cost"] = self.ingredients[idx].purchasing_cost
+            ingredient_item["unit_of_measure"] = self.ingredients[idx].unit_of_measure
+            ingredient_item["allergens"] = self.ingredients[idx].allergens
+        data["ingredients"] = ingredient_list
         return data
 
 

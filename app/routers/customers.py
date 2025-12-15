@@ -1,5 +1,4 @@
 from fastapi import APIRouter
-from ..schemas.base import ItemQuantitySchema
 from ..schemas.customers import CustomerCreateSchema, CustomerReadSchema, CustomerPatchSchema, CustomerUpdateSchema, CustomerCartReadSchema,  CustomerCartUpdateSchema
 from ..services.customers import CustomerService
 
