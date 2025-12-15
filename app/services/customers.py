@@ -7,6 +7,7 @@ from ..schemas.customers import (
     CustomerCartUpdateSchema,
 )
 from ..exceptions import NotFoundError
+from ..validators import name_validator, email_validator
 
 
 class CustomerService:

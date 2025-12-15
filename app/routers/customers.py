@@ -5,6 +5,7 @@ from ..services.customers import CustomerService
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
+
 @router.post("", response_model=CustomerReadSchema, status_code=201)
 async def create(payload: CustomerCreateSchema) -> CustomerReadSchema:
     return await CustomerService.create(payload)
@@ -13,6 +14,7 @@ async def create(payload: CustomerCreateSchema) -> CustomerReadSchema:
 @router.patch("/{id}/cart", response_model=CustomerCartReadSchema, status_code=201)
 async def add_to_cart(id: int, payload: CustomerCartUpdateSchema) -> CustomerCartReadSchema:
     return await CustomerService.add_to_cart(id, payload)
+
 
 @router.patch("/{id}", response_model=CustomerReadSchema)
 async def update(id: int, payload: CustomerUpdateSchema) -> CustomerReadSchema:
