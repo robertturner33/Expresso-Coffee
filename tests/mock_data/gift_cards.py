@@ -1,16 +1,16 @@
 valid_gift_cards = [
     {
-        "code": "GIFT-2023-ABCD-1234",
+        "code": "TEST-UPDT-ABCD-1234",
         "initial_balance": 50.00,
         "remaining_balance": 50.00,
     },
     {
-        "code": "PROM-2024-WXYZ-5678",
+        "code": "TEST-UPDT-WXYZ-5678",
         "initial_balance": 75.00,
         "remaining_balance": 75.00,
     },
     {
-        "code": "SALE-2025-MNOP-9012",
+        "code": "TEST-UPDT-MNOP-9012",
         "initial_balance": 100.00,
         "remaining_balance": 100.00,
     },
@@ -49,17 +49,34 @@ gift_cards_invalid_fields = [
 ]
 
 gift_cards_missing_fields = [
-
     {
         "initial_balance": 10.00,
         "remaining_balance": 5.00,
     },
     {
-        "code": "ABCD-1234-EFGH-5678",
+        "code": "MISS-FLD1-EFGH-5678",
         "remaining_balance": 5.00,
     },
     {
-        "code": "ABCD-1234-EFGH-5678",
+        "code": "MISS-FLD2-EFGH-5678",
         "initial_balance": 10.00,
     },
 ]
+
+
+def generate_unique_gift_card():
+    """Generate a gift card with a unique random code.
+    
+    Returns:
+        dict: A gift card dictionary with a unique code in format TEST-XXXX-XXXX-1234
+    """
+    import random
+    import string
+    
+    random_suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
+    
+    return {
+        "code": f"TEST-{random_suffix[:4]}-{random_suffix[4:8]}-1234",
+        "initial_balance": 50.00,
+        "remaining_balance": 50.00,
+    }
