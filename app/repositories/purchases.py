@@ -102,7 +102,6 @@ class PurchaseRepository:
         Each drink dict must contain: {"id": <drink_id>, "quantity": <qty>}
         """
         async with database_connector.get_async_session() as session:
-            # remove existing
             await session.execute(
                 delete(PurchaseDrink).where(PurchaseDrink.purchase_id == purchase_id)
             )
@@ -111,7 +110,7 @@ class PurchaseRepository:
                 rows = [
                     {
                         "purchase_id": purchase_id,
-                        "id": d["id"],              # drink id (FK to drinks.id)
+                        "id": d["id"],           
                         "quantity": d["quantity"],
                     }
                     for d in drinks
