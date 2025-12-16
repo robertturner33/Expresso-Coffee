@@ -1,6 +1,5 @@
 from __future__ import annotations
 from typing import Annotated
-from httpx import get
 from pydantic import (
     AfterValidator,
     Field,
@@ -15,6 +14,7 @@ from .base import (
     ModelReadSchemaWithIDDates,
     ModelReadSchema,
     ItemQuantitySchema,
+    ModelUpdateSchema,
 )
 from .drinks import DrinkReadSchema
 from .products import ProductReadSchema
@@ -55,6 +55,37 @@ class PurchaseCreateSchema(ModelCreateSchema):
 
     payment_method: PurchasePaymentTypeEnum = Field()
 
+class PurchaseUpdateSchema(ModelUpdateSchema):
+    customer_id: int | None = Field(default=None)
+    promo_code_id: int | None = Field(default=None)
+    gift_card_id: int | None = Field(default=None)
+
+    products: Annotated[
+        list[ItemQuantitySchema],
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+        AfterValidator(
+            lambda x: conditional_validator(
+                x,
+                cb=lambda x: not any(e.quantity <= 0 for e in x),
+                msg="Each item must have quantity of at least 1.",
+            )
+        ),
+    ] = Field(default_factory=list)
+
+    drinks: Annotated[
+        list[ItemQuantitySchema],
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+        AfterValidator(
+            lambda x: conditional_validator(
+                x,
+                cb=lambda x: not any(e.quantity <= 0 for e in x),
+                msg="Each item must have quantity of at least 1.",
+            )
+        ),
+    ] = Field(default_factory=list)
+
+    payment_method: PurchasePaymentTypeEnum = Field()
+    
 
 class PurchaseReadSchema(ModelReadSchemaWithIDDates):
     customer_id: int | None = Field(default=None)
@@ -107,32 +138,6 @@ class PurchaseReadSchema(ModelReadSchemaWithIDDates):
     def serialize_purchase(self, handler) -> dict:
         return self.serialize_data(handler(self))
     
-class PurchaseUpdateSchema(ModelUpdateSchema):
-    products: Annotated[
-        list[ItemQuantitySchema],
-        BeforeValidator(lambda x: length_validator(x, min_len=1)),
-        AfterValidator(
-            lambda x: conditional_validator(
-                x,
-                cb=lambda x: not any(e.quantity <= 0 for e in x),
-                msg="Each item must have quantity of at least 1.",
-            )
-        ),
-    ] = Field(default_factory=list)
-
-    drinks: Annotated[
-        list[ItemQuantitySchema],
-        BeforeValidator(lambda x: length_validator(x, min_len=1)),
-        AfterValidator(
-            lambda x: conditional_validator(
-                x,
-                cb=lambda x: not any(e.quantity <= 0 for e in x),
-                msg="Each item must have quantity of at least 1.",
-            )
-        ),
-    ] = Field(default_factory=list)
-    
-
     def serialize_data(self, data: dict) -> dict:
         product_list = data.pop("product_list", [])
         drink_list = data.pop("drink_list", [])
@@ -147,3 +152,5 @@ class PurchaseUpdateSchema(ModelUpdateSchema):
         return data
 class PurchaseGetParamsSchema(ModelReadSchema):
     gift_card_code: str | None = Field(default=None)
+
+
