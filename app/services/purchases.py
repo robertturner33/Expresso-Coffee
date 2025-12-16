@@ -4,6 +4,7 @@ from ..schemas.purchases import (
     PurchaseCreateSchema,
     PurchaseReadSchema,
     PurchaseGetParamsSchema,
+    PurchaseUpdateSchema,
 )
 
 class PurchaseService:
@@ -46,3 +47,29 @@ class PurchaseService:
             for purchase in 
             await PurchaseRepository.bulk_get(**_params)
         ]
+    
+    @classmethod
+    async def update(
+        cls, purchase_id: int, update_obj: PurchaseUpdateSchema
+    ) -> PurchaseReadSchema:
+    
+        dump = update_obj.model_dump(exclude_unset=True, exclude_none=True)
+
+        products = dump.pop("products", None)  
+        drinks = dump.pop("drinks", None)
+
+        
+        purchase = await PurchaseRepository().update(purchase_id, **dump)
+        if not purchase:
+            raise NotFoundError(f"Purchase with id {purchase_id}")
+
+        
+        if products is not None:
+            await PurchaseRepository.replace_products(purchase_id, products)
+
+        if drinks is not None:
+            await PurchaseRepository.replace_drinks(purchase_id, drinks)
+            
+        purchase = await PurchaseRepository().get(purchase_id)
+        return PurchaseReadSchema.model_validate(purchase)
+

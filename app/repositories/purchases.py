@@ -1,8 +1,9 @@
 from typing import Sequence
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from ..models.purchase import Purchase, PurchaseDrink, PurchaseProduct
 from ..models.gift_card import GiftCard
 from ..db import database_connector
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 
 class PurchaseRepository:
@@ -23,8 +24,6 @@ class PurchaseRepository:
             purchase = Purchase(**data)
             session.add(purchase)
             await session.flush()
-            print(purchase.__dict__)
-
 
             for product in products_data:
                 product_obj = PurchaseProduct(
@@ -71,3 +70,66 @@ class PurchaseRepository:
                 )
             res = await session.execute(base_query)
             return res.scalars().all()
+
+    @classmethod
+    async def replace_products(cls, purchase_id: int, products: list[dict]) -> None:
+        """
+        Replace all purchase_products rows for a purchase with the provided list.
+        Each product dict must contain: {"id": <product_id>, "quantity": <qty>}
+        """
+        async with database_connector.get_async_session() as session:
+            await session.execute(
+                delete(PurchaseProduct).where(PurchaseProduct.purchase_id == purchase_id)
+            )
+
+            if products:
+                rows = [
+                    {
+                        "purchase_id": purchase_id,
+                        "id": p["id"],               
+                        "quantity": p["quantity"],
+                    }
+                    for p in products
+                ]
+                await session.execute(pg_insert(PurchaseProduct).values(rows))
+
+            await session.commit() 
+
+    @classmethod
+    async def replace_drinks(cls, purchase_id: int, drinks: list[dict]) -> None:
+        """
+        Replace all purchase_drinks rows for a purchase with the provided list.
+        Each drink dict must contain: {"id": <drink_id>, "quantity": <qty>}
+        """
+        async with database_connector.get_async_session() as session:
+            await session.execute(
+                delete(PurchaseDrink).where(PurchaseDrink.purchase_id == purchase_id)
+            )
+
+            if drinks:
+                rows = [
+                    {
+                        "purchase_id": purchase_id,
+                        "id": d["id"],           
+                        "quantity": d["quantity"],
+                    }
+                    for d in drinks
+                ]
+                await session.execute(pg_insert(PurchaseDrink).values(rows))
+
+            await session.commit()
+       
+    @classmethod
+    async def update(cls, purchase_id: int, **update_data) -> Purchase | None:
+        async with database_connector.get_async_session() as session:
+            stmt = (
+                update(Purchase)
+                .where(Purchase.id == purchase_id)
+                .values(**update_data)
+                .returning(Purchase)
+            )
+            result = await session.execute(stmt)
+            await session.commit()
+            return result.scalar_one_or_none()
+        
+    

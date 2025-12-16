@@ -3,6 +3,7 @@ from ..schemas.purchases import (
     PurchaseCreateSchema,
     PurchaseReadSchema,
     PurchaseGetParamsSchema,
+    PurchaseUpdateSchema,
 )
 from ..services.purchases import PurchaseService
 
@@ -26,3 +27,8 @@ async def bulk_get(
     params: PurchaseGetParamsSchema = Depends(),
 ) -> list[PurchaseReadSchema]:
     return await PurchaseService.bulk_get(params)
+
+
+@router.patch("/{id}", response_model=PurchaseReadSchema)
+async def update(id: int, payload: PurchaseUpdateSchema) -> PurchaseReadSchema:
+    return await PurchaseService.update(id, payload)
