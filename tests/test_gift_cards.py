@@ -77,8 +77,12 @@ class TestGiftCard:
     class TestUpdate:
         @fixture(scope="function")
         async def created_gift_card(self, async_client):
-            payload = gift_cards.valid_gift_cards[0]
+            payload = gift_cards.generate_unique_gift_card()
+            
             resp = await async_client.post("/giftcards", json=payload)
+            assert (
+                resp.status_code == 201
+            ), f"Failed to create gift card: {resp.status_code} - {resp.json()}"
             return resp.json()
 
         @staticmethod
