@@ -1,8 +1,20 @@
 from typing import Annotated
-from pydantic import BeforeValidator, Field, model_validator
-from .base import ModelCreateSchema, ModelReadSchemaWithIDDates, ModelUpdateSchema
-from .products import ProductItemReadSchema
-from ..validators import name_validator, email_validator, phone_number_validator
+from pydantic import BeforeValidator, Field, model_serializer, model_validator
+
+from app.schemas.products import ProductReadSchema
+from .base import (
+    ModelCreateSchema,
+    ModelReadSchema,
+    ModelReadSchemaWithIDDates,
+    ModelUpdateSchema,
+    ItemQuantitySchema,
+)
+from ..validators import (
+    name_validator,
+    email_validator,
+    phone_number_validator,
+    length_validator,
+)
 from ..exceptions import UnprocessableEntityError
 
 
@@ -23,7 +35,7 @@ class CustomerReadSchema(ModelReadSchemaWithIDDates):
     email: str = Field()
     active: bool = Field()
     lifetime_spent: float = Field()
-    cart: list[ProductItemReadSchema] = Field()
+    cart: "CustomerCartReadSchema" = Field()
     phone_number: str = Field()
 
 
@@ -46,12 +58,32 @@ class CustomerUpdateSchema(ModelUpdateSchema):
         return values
 
 
-class CustomerPatchSchema(CustomerUpdateSchema):
-    @model_validator(mode="before")
-    def vaidate_entries(cls, values: dict) -> dict:
-        entries_len = len([value for value in values.values() if value is not None])
-        if entries_len == 0:
-            raise UnprocessableEntityError(
-                "At least one field must be provided for update."
-            )
-        return values
+class CustomerCartUpdateSchema(ModelUpdateSchema):
+    products: Annotated[
+        list[ItemQuantitySchema] | None,
+        BeforeValidator(lambda x: length_validator(x, min_len=1)),
+    ] = None
+
+
+class CustomerCartReadSchema(ModelReadSchema):
+    products: list[ProductReadSchema] = Field()
+    product_list: list[ItemQuantitySchema] = Field()
+
+    def model_dump(self, *args, **kwargs) -> dict:
+        return self.serialize_purchase(super().model_dump(*args, **kwargs))
+
+    @model_serializer(mode="wrap")
+    def serialize_purchase(self, handler) -> dict:
+        return self.serialize_data(handler(self))
+
+    def serialize_data(self, data: dict) -> dict:
+        product_list = data.pop("product_list", [])
+        for idx, product_item in enumerate(product_list):
+            product_item["name"] = self.products[idx].name
+            product_item["sale_price"] = self.products[idx].sale_price
+
+        data["products"] = product_list
+        return data
+
+
+class CustomerPatchSchema(ModelUpdateSchema): ...

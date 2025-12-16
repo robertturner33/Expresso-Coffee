@@ -1,63 +1,75 @@
 from ..exceptions import NotFoundError
-from ..repositories.purchases import purchases_repository
-from ..services.products import ProductService, ProductReadSchema, ProductItemCreateSchema
-from ..schemas.purchases import PurchaseCreate, PurchaseReadSchema, PurchaseGetParamsSchema
-
+from ..repositories.purchases import PurchaseRepository
+from ..schemas.purchases import (
+    PurchaseCreateSchema,
+    PurchaseReadSchema,
+    PurchaseGetParamsSchema,
+    PurchaseUpdateSchema,
+)
 
 class PurchaseService:
-    async def create(self, payload: PurchaseCreate):
-        purchase = await purchases_repository.create(payload.model_dump())
-        products = [ProductReadSchema.model_validate(p) for p in purchase.products]
-        product_item_list = ProductService.normalize_items(payload.products, products)
-        return PurchaseReadSchema.model_validate(
-            {**purchase.__dict__, "products": product_item_list}
-        )
+    """Service layer for Purchase use cases."""
 
- 
+    _instance: "PurchaseService | None" = None
 
-    async def get_by_id(self, id: int) -> PurchaseReadSchema:
-        purchase = await purchases_repository.get(id)
+    def __new__(cls) -> "PurchaseService":
+        if instance := cls._instance:
+            return instance
+        cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    async def create(cls, payload: PurchaseCreateSchema) -> PurchaseReadSchema:
+        purchase = await PurchaseRepository.create(**payload.model_dump())
+        return PurchaseReadSchema.model_validate(purchase)
+    
+    @classmethod
+    async def get_by_id(cls, id: int) -> PurchaseReadSchema:
+        purchase = await PurchaseRepository.get(id)
         if purchase is None:
             raise NotFoundError(f"Purchase with id '{id}'")
-        products = [ProductReadSchema.model_validate(p) for p in purchase.products]
-        product_list = [
-            ProductItemCreateSchema.model_validate(
-                {
-                    "product_id": link.product_id,
-                    "quantity": link.quantity,
-                }
-            )
-            for link in purchase.product_list
-        ]
-        product_item_list = ProductService.normalize_items(product_list, products)
-        return PurchaseReadSchema.model_validate({**purchase.__dict__, "products": product_item_list})
+        return PurchaseReadSchema.model_validate(purchase)
 
-    async def bulk_get(self, params: PurchaseGetParamsSchema | None) -> list[PurchaseReadSchema]:
+    @classmethod
+    async def bulk_get(cls, params: PurchaseGetParamsSchema | None ) -> list[PurchaseReadSchema]:
         """
         Retrieve all purchases, optionally filtered by filters.
         Args:
             gift_card_code (str | None): If provided, filters purchases associated with the given gift card code.
         Returns:
-            Sequence[PurchaseReadSchema]: A list of Purchase instances matching the criteria.
+            list[PurchaseReadSchema]: A list of Purchase instances matching the criteria.
         """
-        _params = params.model_dump(exclude_unset=True, exclude_none=True) if params else {}
-        purchases = await purchases_repository.bulk_get(**_params)
-        purchase_read_list = []
-        for purchase in purchases:
-            products = [ProductReadSchema.model_validate(p) for p in purchase.products]
-            product_list = [
-                ProductItemCreateSchema.model_validate(
-                    {
-                        "product_id": link.product_id,
-                        "quantity": link.quantity,
-                    }
-                )
-                for link in purchase.product_list
-            ]
-            product_item_list = ProductService.normalize_items(product_list, products)
-            purchase_read_list.append(
-                PurchaseReadSchema.model_validate({**purchase.__dict__, "products": product_item_list})
-            )
-        return purchase_read_list
+        _params = (
+            params.model_dump(exclude_unset=True, exclude_none=True) if params else {}
+        )
+        return [
+            PurchaseReadSchema.model_validate(purchase) 
+            for purchase in 
+            await PurchaseRepository.bulk_get(**_params)
+        ]
     
-purchases_service = PurchaseService()
+    @classmethod
+    async def update(
+        cls, purchase_id: int, update_obj: PurchaseUpdateSchema
+    ) -> PurchaseReadSchema:
+    
+        dump = update_obj.model_dump(exclude_unset=True, exclude_none=True)
+
+        products = dump.pop("products", None)  
+        drinks = dump.pop("drinks", None)
+
+        
+        purchase = await PurchaseRepository().update(purchase_id, **dump)
+        if not purchase:
+            raise NotFoundError(f"Purchase with id {purchase_id}")
+
+        
+        if products is not None:
+            await PurchaseRepository.replace_products(purchase_id, products)
+
+        if drinks is not None:
+            await PurchaseRepository.replace_drinks(purchase_id, drinks)
+            
+        purchase = await PurchaseRepository().get(purchase_id)
+        return PurchaseReadSchema.model_validate(purchase)
+

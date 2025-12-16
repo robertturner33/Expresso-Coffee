@@ -1,10 +1,11 @@
-from ..repositories.customers import CustomersRepository, Cart
+from ..repositories.customers import CustomersRepository
 from ..schemas.customers import (
     CustomerCreateSchema,
     CustomerReadSchema,
     CustomerUpdateSchema,
+    CustomerCartReadSchema,
+    CustomerCartUpdateSchema,
 )
-from ..schemas.products import ProductItemReadSchema, ProductItemCreateSchema
 from ..exceptions import NotFoundError
 from ..validators import name_validator, email_validator
 
@@ -26,19 +27,18 @@ class CustomerService:
     @classmethod
     async def create(cls, create_obj: CustomerCreateSchema) -> CustomerReadSchema:
         customer = await CustomersRepository.create(**create_obj.model_dump())
-        cart = cls._normalize_cart_items(customer.cart)
-        return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
+        return CustomerReadSchema.model_validate(customer)
 
     @classmethod
     async def add_to_cart(
-        cls, customer_id: int, cart_item_object: ProductItemCreateSchema
-    ) -> list[ProductItemReadSchema]:
+        cls, customer_id: int, cart_item_object: CustomerCartUpdateSchema
+    ) -> CustomerCartReadSchema:
         cart = await CustomersRepository.add_to_cart(
             customer_id, **cart_item_object.model_dump()
         )
         if not cart:
             raise NotFoundError(f"Customer with id {customer_id}")
-        return cls._normalize_cart_items(cart)
+        return CustomerCartReadSchema.model_validate(cart)
 
     @classmethod
     async def update(
@@ -49,23 +49,4 @@ class CustomerService:
         )
         if not customer:
             raise NotFoundError(f"Customer with id {customer_id}")
-        cart = cls._normalize_cart_items(customer.cart)
-        return CustomerReadSchema.model_validate({**customer.__dict__, "cart": cart})
-
-    @classmethod
-    def _normalize_cart_items(cls, cart: Cart) -> list[ProductItemReadSchema]:
-        _cart: list[ProductItemReadSchema] = []
-
-        if len(cart_product_list := cart.product_list):
-            cart_products = cart.products
-            for product_item in cart_product_list:
-                product = next(
-                    p for p in cart_products if p.id == product_item.product_id
-                )
-                _cart.append(
-                    ProductItemReadSchema.model_validate(
-                        {**product.__dict__, "quantity": product_item.quantity}
-                    )
-                )
-
-        return _cart
+        return CustomerReadSchema.model_validate(customer)
