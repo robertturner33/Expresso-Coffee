@@ -41,3 +41,13 @@ class CustomerService:
         return CustomerCartReadSchema.model_validate(cart)
 
 
+    @classmethod
+    async def update(
+        cls, customer_id: int, update_obj: CustomerUpdateSchema
+    ) -> CustomerReadSchema:
+        customer = await CustomersRepository().update(
+            customer_id, **update_obj.model_dump()
+        )
+        if not customer:
+            raise NotFoundError(f"Customer with id {customer_id}")
+        return CustomerReadSchema.model_validate(customer)

@@ -17,4 +17,4 @@ async def add_to_cart(id: int, payload: CustomerCartUpdateSchema) -> CustomerCar
 
 @router.patch("/{id}", response_model=CustomerReadSchema)
 async def update(id: int, payload: CustomerUpdateSchema) -> CustomerReadSchema:
-    return await CustomerService.u(id, payload)
+    return await CustomerService.update(id, payload)
