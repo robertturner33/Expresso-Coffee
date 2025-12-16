@@ -40,5 +40,4 @@ class CustomerService:
             raise NotFoundError(f"Customer with id {customer_id}")
         return CustomerCartReadSchema.model_validate(cart)
 
-    
-    
+
