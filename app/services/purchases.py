@@ -55,7 +55,7 @@ class PurchaseService:
     
         dump = update_obj.model_dump(exclude_unset=True, exclude_none=True)
 
-        products = dump.pop("products", None)   # list or None
+        products = dump.pop("products", None)  
         drinks = dump.pop("drinks", None)
 
         
