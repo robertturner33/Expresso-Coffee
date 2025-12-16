@@ -1,5 +1,5 @@
 from ..repositories.ingredients import IngredientRepository
-from ..schemas.ingredients import IngredientCreate, IngredientReadSchema, IngredientItemCreateSchema, IngredientItemReadSchema
+from ..schemas.ingredients import IngredientCreate, IngredientReadSchema
 
 class IngredientService:
     _instance: 'IngredientService | None' = None
@@ -15,17 +15,4 @@ class IngredientService:
         ingredient  = await IngredientRepository.create(**ingredient_data.model_dump())
         return IngredientReadSchema.model_validate(ingredient)
 
-    @classmethod
-    def normalize_items(cls, ingredients_list: list[IngredientItemCreateSchema], ingredients:list[IngredientReadSchema]) -> list[IngredientItemReadSchema]:
-        _product_list: list[IngredientItemReadSchema] = []
-        if len(ingredients_list := ingredients_list):
-            for ingredient_item in ingredients_list:
-                product = next(
-                    i for i in ingredients if i.id == ingredient_item.id
-                )
-                _product_list.append(
-                    IngredientItemReadSchema.model_validate(
-                        {**product.__dict__, "quantity": ingredient_item.quantity}
-                    )
-                )
-        return _product_list
+   

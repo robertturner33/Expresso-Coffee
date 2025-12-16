@@ -5,7 +5,7 @@ from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import sessionmaker, Session, DeclarativeBase
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError, PendingRollbackError
 from app.utils.load_env import load_app_env
 
 from sqlalchemy.ext.asyncio import (
@@ -209,6 +209,7 @@ class DatabaseConnector:
                 try:
                     yield session
                 except SQLAlchemyError as e:
+                    await session.rollback()
                     raise ORMError(str(e))
         except SQLAlchemyError as e:
             raise DBConnectionError(str(e))
@@ -222,7 +223,14 @@ class DatabaseConnector:
         old and new code can use the same API.
         """
         async with cls.get_async_session() as session:
-            yield session
+            try:
+                try:
+                    yield session
+                except SQLAlchemyError as e:
+                    await session.rollback()
+                    raise ORMError(str(e))
+            except SQLAlchemyError as e:
+                raise DBConnectionError(str(e))
 
     @classmethod
     @asynccontextmanager
