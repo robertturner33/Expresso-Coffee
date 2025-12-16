@@ -39,7 +39,7 @@ valid_promo_codes = [
 
 promo_codes_invalid_fields = [
     {
-        "name": f"invalid{_test_id}1",  # Invalid: starts with lowercase
+        "name": f"invalid{_test_id}1",  
         "description": "50 percent off site wide special",
         "type": "percent",
         "amount": 50.0,
