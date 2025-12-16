@@ -478,3 +478,78 @@ class TestPurchase:
             assert resp.status_code == 200
             assert isinstance(resp_data, list)
             assert resp_data == []
+        
+    class TestUpdate:
+        @staticmethod
+        @mark.asyncio
+        @mark.parametrize("purchase_payload", purchases.valid_purchases)
+        async def test_update_purchase_returns_200_and_updates_purchase_obj(
+            async_client: AsyncClient, purchase_payload, product_ids_fixture, drink_fixture
+        ):
+            """
+            Simple PATCH test for /purchases/{id} endpoint — no validation checks.
+            Ensures quantities in purchase_products / purchase_drinks are updated.
+            """
+            optional_fields = {
+                "promo_code_id",
+                "gift_card_id",
+                "customer_id",
+                "drinks",
+                "payment_method"
+            }
+            expected_additional_fields = {
+                "id",
+                "created_at",
+                "updated_at",
+                "purchase_total",
+            }
+
+            create_payload = purchase_payload.copy()
+
+            create_payload["products"] = [
+                {"id": choice(product_ids_fixture), "quantity": choice([1, 2, 3])}
+            ]
+            create_payload["drinks"] = [
+                {"id": drink_fixture.get("id"), "quantity": choice([1, 2])}
+            ]
+
+            create_resp = await async_client.post("/purchases", json=create_payload)
+            assert create_resp.status_code == 201
+            created = create_resp.json()
+            purchase_id = created["id"]
+
+            old_product_qty = created["products"][0]["quantity"]
+            
+
+            new_product_qty = 3 if old_product_qty != 3 else 2
+
+            update_payload = {
+                "products": [{"id": created["products"][0]["id"], "quantity": new_product_qty}],
+            }
+
+            resp = await async_client.patch(f"/purchases/{purchase_id}", json=update_payload)
+            assert resp.status_code == 200
+            resp_data: dict = resp.json()
+
+            response_data_fields = set(resp_data.keys())
+
+            assert expected_additional_fields == response_data_fields.difference(
+                set(update_payload.keys()), optional_fields
+            )
+
+            assert len(
+                payload_products := sorted(update_payload["products"], key=lambda x: x["id"])
+            ) == len(
+                resp_products := sorted(resp_data["products"], key=lambda x: x["id"])
+            )
+
+
+            for idx, resp_product in enumerate(resp_products):
+                assert payload_products[idx]["id"] == resp_product["id"]
+                assert payload_products[idx]["quantity"] == resp_product["quantity"]
+
+
+            for field in expected_additional_fields:
+                assert resp_data.get(field, None) is not None
+
+            assert resp_data["products"][0]["quantity"] == new_product_qty
