@@ -52,15 +52,7 @@ class PurchaseService:
     async def update(
         cls, purchase_id: int, update_obj: PurchaseUpdateSchema
     ) -> PurchaseReadSchema:
-        # update_data = update_obj.model_dump(
-        #     exclude_unset=True,
-        #     exclude_none=True,
-        #     exclude={"products", "drinks"}
-        # )
-        # purchase = await PurchaseRepository().update(purchase_id, **update_data)
-        # if not purchase:
-        #     raise NotFoundError(f"Purchase with id {purchase_id}")
-        # return PurchaseReadSchema.model_validate(purchase)
+    
         dump = update_obj.model_dump(exclude_unset=True, exclude_none=True)
 
         products = dump.pop("products", None)   # list or None
