@@ -84,7 +84,7 @@ class PurchaseUpdateSchema(ModelUpdateSchema):
         ),
     ] = Field(default_factory=list)
 
-    payment_method: PurchasePaymentTypeEnum = Field()
+    payment_method: PurchasePaymentTypeEnum | None = Field(default=None)
     
 
 class PurchaseReadSchema(ModelReadSchemaWithIDDates):
