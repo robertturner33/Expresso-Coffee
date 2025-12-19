@@ -1,6 +1,5 @@
 from __future__ import annotations
 from ..repositories.drinks import DrinksRepository
-from .ingredients import IngredientService, IngredientReadSchema
 from ..schemas.drinks import DrinkCreateSchema, DrinkReadSchema
 
 
@@ -18,6 +17,5 @@ class DrinksService:
     async def create(cls, create_data: DrinkCreateSchema) -> DrinkReadSchema:
         """Create a new drink."""
         drink = await DrinksRepository.create(**create_data.model_dump())
-        ingredients = [IngredientReadSchema.model_validate(i) for i in drink.ingredients]
-        ingredient_item_list = IngredientService.normalize_items(create_data.ingredients, ingredients)
-        return DrinkReadSchema.model_validate({**drink.__dict__, "ingredients": ingredient_item_list})
+        return DrinkReadSchema.model_validate(drink)
+  
